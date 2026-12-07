@@ -2686,6 +2686,7 @@
       boton.setAttribute('aria-label', boton.title);
       campo.focus();
     });
+    caja.appendChild(boton);
   });
   var campoClave = document.getElementById('clave');
   if (campoClave) campoClave.addEventListener('keydown', function (e) { if (e.key === 'Enter' && typeof login === 'function') login(); });
