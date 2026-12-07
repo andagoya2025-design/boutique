@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Instalar tu tienda · BOUTIQUE · IASYN</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.png">
+<script src="js/config.js"></script>
+<style>
+  :root { --oro: #c9a227; --oro2: #e6c766; --fondo: #0d0d0f; --caja: #17171b; --linea: #2a2a31; --texto: #f2f2f4; --suave: #a7a7b0; --ok: #3ccf7a; --mal: #ff6b6b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: radial-gradient(circle at top, #1c1a12 0%, var(--fondo) 55%); color: var(--texto); min-height: 100vh; -webkit-text-size-adjust: 100%; }
+  .envoltura { max-width: 620px; margin: 0 auto; padding: 22px 16px 60px; }
+  header { text-align: center; margin: 10px 0 22px; }
+  .marca { letter-spacing: 6px; font-weight: 800; font-size: 26px; color: var(--oro); }
+  .sub { color: var(--suave); font-size: 14px; margin-top: 6px; }
+  .reloj { display: inline-block; margin-top: 10px; padding: 5px 12px; border: 1px solid var(--linea); border-radius: 30px; font-size: 12px; color: var(--oro2); }
+  .paso { background: var(--caja); border: 1px solid var(--linea); border-radius: 18px; padding: 18px; margin-bottom: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+  .paso h2 { margin: 0 0 4px; font-size: 17px; display: flex; align-items: center; gap: 10px; }
+  .num { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, var(--oro), var(--oro2)); color: #111; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; flex: none; }
+  .paso.hecho .num { background: var(--ok); }
+  .paso p.ayuda { color: var(--suave); font-size: 13px; margin: 6px 0 12px; line-height: 1.45; }
+  label { display: block; font-size: 13px; font-weight: 700; margin: 12px 0 6px; color: #ddd; }
+  input { width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--linea); background: #0f0f12; color: var(--texto); font-size: 16px; outline: none; }
+  input:focus { border-color: var(--oro); box-shadow: 0 0 0 3px rgba(201,162,39,.18); }
+  input.mal { border-color: var(--mal); }
+  .aviso { font-size: 12.5px; margin-top: 6px; min-height: 16px; color: var(--suave); }
+  .aviso.mal { color: var(--mal); } .aviso.ok { color: var(--ok); }
+  .caja-clave { position: relative; }
+  .caja-clave input { padding-right: 52px; }
+  .ojito { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: none; border: none; font-size: 20px; width: 42px; height: 40px; cursor: pointer; color: var(--suave); }
+  ol.guia { margin: 4px 0 6px 18px; padding: 0; color: #cfcfd6; font-size: 13.5px; line-height: 1.6; }
+  ol.guia b { color: var(--oro2); }
+  a { color: var(--oro2); }
+  .boton { display: block; width: 100%; padding: 15px; border: none; border-radius: 14px; background: linear-gradient(135deg, var(--oro), var(--oro2)); color: #111; font-weight: 800; font-size: 16px; cursor: pointer; margin-top: 14px; text-align: center; text-decoration: none; }
+  .boton:disabled { opacity: .45; cursor: not-allowed; }
+  .boton.secundario { background: transparent; color: var(--oro2); border: 1px solid var(--oro); }
+  .oculto { display: none !important; }
+  .fondo-modal { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .modal { background: var(--caja); border: 1px solid var(--oro); border-radius: 18px; padding: 20px; max-width: 440px; width: 100%; }
+  .modal h3 { margin: 0 0 10px; color: var(--oro2); }
+  .resumen { font-size: 14px; line-height: 1.7; color: #ddd; }
+  .fila-botones { display: flex; gap: 10px; } .fila-botones .boton { margin-top: 16px; }
+  .barra { height: 10px; background: #0f0f12; border-radius: 10px; overflow: hidden; border: 1px solid var(--linea); margin: 12px 0; }
+  .barra div { height: 100%; width: 0; background: linear-gradient(90deg, var(--oro), var(--oro2)); transition: width .5s; }
+  ul.revision { list-style: none; padding: 0; margin: 10px 0 0; font-size: 14px; }
+  ul.revision li { padding: 7px 0; border-bottom: 1px dashed var(--linea); display: flex; gap: 10px; }
+  .listo-titulo { text-align: center; font-size: 22px; color: var(--oro2); margin: 4px 0 2px; }
+  .enlace { background: #0f0f12; border: 1px solid var(--linea); border-radius: 14px; padding: 12px; margin-top: 12px; display: flex; gap: 12px; align-items: center; }
+  .enlace img { width: 92px; height: 92px; border-radius: 8px; background: #fff; padding: 4px; flex: none; }
+  .enlace .t { font-weight: 800; font-size: 14px; } .enlace .u { font-size: 11.5px; color: var(--suave); word-break: break-all; margin: 4px 0 8px; }
+  .mini { display: inline-block; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--oro); color: var(--oro2); background: none; font-size: 12.5px; cursor: pointer; text-decoration: none; margin-right: 6px; }
+  footer { text-align: center; color: #6c6c75; font-size: 12px; margin-top: 26px; }
+</style>
+</head>
+<body>
+<div class="envoltura">
+  <header>
+    <div class="marca">BOUTIQUE</div>
+    <div class="sub">Instala tu tienda en línea con catálogo y panel</div>
+    <div class="reloj">⏱ Unos 5 minutos</div>
+  </header>
+
+  <section class="paso" id="paso1">
+    <h2><span class="num">1</span>Tu licencia</h2>
+    <p class="ayuda">Es el código IAS-… que recibiste al comprar en IASYN Digital.</p>
+    <input id="licencia" placeholder="IAS-XXXX-XXXX" autocomplete="off" autocapitalize="characters">
+    <div class="aviso" id="aviso_licencia"></div>
+  </section>
+
+  <section class="paso" id="paso2">
+    <h2><span class="num">2</span>Tu hoja de Google</h2>
+    <ol class="guia">
+      <li><a id="enlaceCopia" href="#" target="_blank" rel="noopener"><b>Haz una copia</b></a> de la hoja BOUTIQUE con tu cuenta de Google.</li>
+      <li>En tu copia: <b>Extensiones → Apps Script</b>.</li>
+      <li><b>Implementar → Nueva implementación → Aplicación web</b>. Ejecutar como: <b>Yo</b>. Acceso: <b>Cualquier usuario</b>. Acepta los permisos.</li>
+      <li>Copia el enlace que termina en <b>/exec</b> y pégalo aquí.</li>
+    </ol>
+    <label for="exec">Enlace de tu hoja (/exec)</label>
+    <input id="exec" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" inputmode="url">
+    <div class="aviso" id="aviso_exec"></div>
+  </section>
+
+  <section class="paso" id="paso3">
+    <h2><span class="num">3</span>Datos de tu tienda</h2>
+    <label for="nombre_tienda">Nombre de la tienda</label>
+    <input id="nombre_tienda" placeholder="Ej. Moda Ana" maxlength="60">
+    <div class="aviso" id="aviso_nombre_tienda"></div>
+    <label for="whatsapp">WhatsApp de pedidos (con 593)</label>
+    <input id="whatsapp" placeholder="593991234567" inputmode="tel" maxlength="20">
+    <div class="aviso" id="aviso_whatsapp"></div>
+    <label for="ciudad">Ciudad</label>
+    <input id="ciudad" placeholder="Ej. Guayaquil" maxlength="60">
+    <div class="aviso" id="aviso_ciudad"></div>
+    <label for="usuario">Usuario del dueño (para entrar al panel)</label>
+    <input id="usuario" placeholder="Ej. ana" autocomplete="off" autocapitalize="none" maxlength="30">
+    <div class="aviso" id="aviso_usuario"></div>
+    <label for="clave">Clave del dueño</label>
+    <div class="caja-clave"><input id="clave" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password"><button type="button" class="ojito" data-para="clave" aria-label="Mostrar clave">👁</button></div>
+    <div class="aviso" id="aviso_clave"></div>
+    <label for="clave2">Repite la clave</label>
+    <div class="caja-clave"><input id="clave2" type="password" placeholder="La misma clave" autocomplete="new-password"><button type="button" class="ojito" data-para="clave2" aria-label="Mostrar clave">👁</button></div>
+    <div class="aviso" id="aviso_clave2"></div>
+    <button class="boton" id="btnInstalar" type="button">Instalar mi tienda</button>
+  </section>
+
+  <section class="paso oculto" id="avance">
+    <h2><span class="num">⏳</span><span id="tituloAvance">Instalando tu tienda…</span></h2>
+    <div class="barra"><div id="barra"></div></div>
+    <ul class="revision" id="revision"></ul>
+    <p class="ayuda" id="notaAvance">No cierres esta página. Si Google tarda, seguimos revisando solos.</p>
+  </section>
+
+  <section class="paso oculto" id="listo">
+    <div class="listo-titulo">✅ ¡Tu tienda está lista!</div>
+    <p class="ayuda" style="text-align:center">Guarda estos enlaces. También puedes enviártelos por WhatsApp.</p>
+    <div id="enlaces"></div>
+    <a class="boton" id="btnWhatsapp" target="_blank" rel="noopener">Enviarme los enlaces por WhatsApp</a>
+    <a class="boton secundario" id="btnPanel">Entrar a mi panel</a>
+  </section>
+
+  <footer>BOUTIQUE · IASYN Digital · instalador 1.1.0</footer>
+</div>
+
+<div class="fondo-modal oculto" id="modal">
+  <div class="modal">
+    <h3>¿Instalamos tu tienda?</h3>
+    <div class="resumen" id="resumen"></div>
+    <div class="fila-botones">
+      <button class="boton secundario" id="btnCancelar" type="button">Revisar</button>
+      <button class="boton" id="btnConfirmar" type="button">Sí, instalar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Enlace para «Hacer una copia» de la hoja BOUTIQUE-MAESTRO (lo pone el dueño de IASYN).
+  const MAESTRO_COPIA = "";
+  const VERSION_MINIMA = "1.1.0";
+  const SITIO = location.href.replace(/instalar\.html.*$/, "");
+  const $ = id => document.getElementById(id);
+  let codigoX = "", execRevisado = false, instalando = false;
+
+  const params = new URLSearchParams(location.search);
+  if (params.get("lic")) $("licencia").value = params.get("lic").toUpperCase();
+  if (MAESTRO_COPIA) $("enlaceCopia").href = MAESTRO_COPIA;
+  else $("enlaceCopia").addEventListener("click", e => { e.preventDefault(); aviso("exec", "Pide a IASYN el enlace de copia de la hoja BOUTIQUE.", "mal"); });
+
+  function aviso(campo, texto, tipo) {
+    const a = $("aviso_" + campo); if (!a) return;
+    a.textContent = texto || ""; a.className = "aviso" + (tipo ? " " + tipo : "");
+    const i = $(campo); if (i) i.classList.toggle("mal", tipo === "mal");
+  }
+  function versionMayorIgual(v, min) {
+    const a = String(v || "0").split(".").map(Number), b = min.split(".").map(Number);
+    for (let i = 0; i < 3; i++) { if ((a[i] || 0) !== b[i]) return (a[i] || 0) > b[i]; }
+    return true;
+  }
+  function apiDe(x) { return window.BOUTIQUE_BASE + x + "/exec"; }
+  async function pedir(url, opciones, ms) {
+    const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), ms || 25000);
+    try { const r = await fetch(url, { ...(opciones || {}), signal: ctrl.signal }); return await r.json(); }
+    finally { clearTimeout(t); }
+  }
+
+  document.querySelectorAll(".ojito").forEach(b => b.addEventListener("click", () => {
+    const i = $(b.dataset.para), ver = i.type === "password";
+    i.type = ver ? "text" : "password"; b.textContent = ver ? "🙈" : "👁"; b.setAttribute("aria-label", ver ? "Ocultar clave" : "Mostrar clave");
+  }));
+
+  function revisarLicencia() {
+    const v = $("licencia").value.trim().toUpperCase(); $("licencia").value = v;
+    if (!v) { aviso("licencia", "Escribe tu código de licencia.", "mal"); return false; }
+    if (!/^IAS-[A-Z0-9-]{4,}$/.test(v)) { aviso("licencia", "El código empieza con IAS- (ej. IAS-AB12-CD34).", "mal"); return false; }
+    aviso("licencia", "✓ Código con formato correcto.", "ok"); return true;
+  }
+  $("licencia").addEventListener("blur", revisarLicencia);
+
+  async function revisarExec() {
+    execRevisado = false; codigoX = "";
+    const v = $("exec").value.trim();
+    const m = v.match(/^https:\/\/script\.google\.com\/(?:a\/[^/]+\/)?macros\/s\/(AKfy[A-Za-z0-9_-]{20,})\/exec\/?(?:\?.*)?$/);
+    if (!v) { aviso("exec", "Pega el enlace que termina en /exec.", "mal"); return false; }
+    if (!m) { aviso("exec", /\/dev\b/.test(v) ? "Ese enlace termina en /dev. Usa el de Implementar, que termina en /exec." : "Ese enlace no parece de Apps Script. Debe empezar con https://script.google.com/macros/s/ y terminar en /exec.", "mal"); return false; }
+    aviso("exec", "Revisando tu hoja…", "");
+    try {
+      const r = await pedir(apiDe(m[1]) + "?accion=estado&t=" + Date.now());
+      if (!r || r.sistema !== "BOUTIQUE") { aviso("exec", "Ese enlace es de otro sistema, no de BOUTIQUE. Revisa que copiaste la hoja correcta.", "mal"); return false; }
+      if (!versionMayorIgual(r.version, VERSION_MINIMA)) { aviso("exec", "Tu hoja tiene un script viejo (" + r.version + "). Haz una copia nueva de la hoja BOUTIQUE.", "mal"); return false; }
+      codigoX = m[1];
+      if (r.instalado) { aviso("exec", "Esta tienda ya está instalada (" + (r.nombre_tienda || "") + "). No hace falta instalar otra vez.", "ok"); mostrarListo(r.nombre_tienda); return false; }
+      execRevisado = true; aviso("exec", "✓ Hoja BOUTIQUE " + r.version + " lista para instalar.", "ok"); return true;
+    } catch (e) {
+      aviso("exec", "No pudimos abrir tu hoja. Revisa que en Implementar elegiste acceso «Cualquier usuario» y vuelve a pegar el enlace.", "mal"); return false;
+    }
+  }
+  $("exec").addEventListener("change", revisarExec);
+  $("exec").addEventListener("paste", () => setTimeout(revisarExec, 50));
+
+  function revisarDatos() {
+    let ok = true;
+    const n = $("nombre_tienda").value.trim(), w = $("whatsapp").value.replace(/\D/g, ""), u = $("usuario").value.trim().toLowerCase();
+    const c = $("clave").value, c2 = $("clave2").value;
+    if (!n) { aviso("nombre_tienda", "Escribe el nombre de la tienda.", "mal"); ok = false; } else aviso("nombre_tienda", "", "");
+    if (w.length < 10) { aviso("whatsapp", "Escribe el número con código de país, ej. 593991234567.", "mal"); ok = false; } else { $("whatsapp").value = w; aviso("whatsapp", "", ""); }
+    if (!/^[a-z0-9._-]{3,30}$/.test(u)) { aviso("usuario", "De 3 a 30 letras o números, sin espacios.", "mal"); ok = false; } else { $("usuario").value = u; aviso("usuario", "", ""); }
+    if (c.length < 6) { aviso("clave", "Mínimo 6 caracteres.", "mal"); ok = false; } else aviso("clave", "", "");
+    if (c2 !== c) { aviso("clave2", "Las dos claves no son iguales.", "mal"); ok = false; } else aviso("clave2", "", "");
+    return ok;
+  }
+
+  $("btnInstalar").addEventListener("click", async () => {
+    if (instalando) return;
+    const lic = revisarLicencia(), dat = revisarDatos();
+    const ex = execRevisado || await revisarExec();
+    if (!lic || !ex || !dat) { const primero = document.querySelector("input.mal"); if (primero) primero.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    $("resumen").innerHTML = "<b>Tienda:</b> " + esc($("nombre_tienda").value) + "<br><b>WhatsApp:</b> " + esc($("whatsapp").value) +
+      "<br><b>Ciudad:</b> " + esc($("ciudad").value || "—") + "<br><b>Usuario dueño:</b> " + esc($("usuario").value) + "<br><b>Licencia:</b> " + esc($("licencia").value);
+    $("modal").classList.remove("oculto");
+  });
+  $("btnCancelar").addEventListener("click", () => $("modal").classList.add("oculto"));
+  function esc(t) { return String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+  const PASOS = ["Conexión con tu hoja", "Pestañas de la tienda", "Usuario dueño", "Nombre y WhatsApp", "Categorías de ejemplo", "Carpeta de fotos"];
+  function pintarRevision(n, final) {
+    $("revision").innerHTML = PASOS.map((p, i) => "<li><span>" + (i < n ? "✅" : (i === n && !final ? "⏳" : "⬜")) + "</span>" + p + "</li>").join("");
+    $("barra").style.width = Math.round(n / PASOS.length * 100) + "%";
+  }
+
+  $("btnConfirmar").addEventListener("click", async () => {
+    if (instalando) return; instalando = true;
+    $("modal").classList.add("oculto");
+    ["paso1", "paso2", "paso3"].forEach(id => $(id).classList.add("oculto"));
+    $("avance").classList.remove("oculto"); window.scrollTo(0, 0);
+    pintarRevision(0);
+    const api = apiDe(codigoX);
+    try {
+      const est = await pedir(api + "?accion=estado&t=" + Date.now());
+      if (est.instalado) { pintarRevision(PASOS.length, true); return mostrarListo(est.nombre_tienda); }
+    } catch (e) {}
+    pintarRevision(1);
+    const datos = { accion: "instalar", licencia: $("licencia").value.trim(), nombre_tienda: $("nombre_tienda").value.trim(), whatsapp: $("whatsapp").value,
+      ciudad: $("ciudad").value.trim(), usuario: $("usuario").value.trim().toLowerCase(), clave: $("clave").value };
+    let r = null;
+    try { r = await pedir(api, { method: "POST", body: JSON.stringify(datos) }, 60000); } catch (e) { r = null; }
+    if (r && r.ok === false && !r.ya_instalado) {
+      instalando = false; $("avance").classList.add("oculto"); ["paso1", "paso2", "paso3"].forEach(id => $(id).classList.remove("oculto"));
+      if (r.campo) { aviso(r.campo, r.mensaje, "mal"); $(r.campo).scrollIntoView({ behavior: "smooth", block: "center" }); }
+      else aviso("exec", r.mensaje || "No se pudo instalar. Intenta otra vez.", "mal");
+      return;
+    }
+    if (r && (r.ok || r.ya_instalado)) { await animar(); return mostrarListo(datos.nombre_tienda); }
+    // Google tardó o no respondió: no es un error. Revisamos cada 5 s hasta 3 minutos.
+    $("notaAvance").textContent = "Google está tardando un poco. Seguimos revisando tu hoja…";
+    const inicio = Date.now();
+    while (Date.now() - inicio < 180000) {
+      await esperar(5000);
+      try { const e = await pedir(api + "?accion=estado&t=" + Date.now(), null, 15000); if (e.instalado) { await animar(); return mostrarListo(e.nombre_tienda || datos.nombre_tienda); } } catch (e) {}
+    }
+    $("tituloAvance").textContent = "Aún no se completa";
+    $("notaAvance").innerHTML = "Tu hoja no respondió a tiempo. Revisa tu internet y <a href=\"#\" onclick=\"location.reload();return false\">vuelve a intentar</a>. Si ya se instaló, el instalador lo detectará y no repetirá nada.";
+    instalando = false;
+  });
+  const esperar = ms => new Promise(r => setTimeout(r, ms));
+  async function animar() { for (let i = 2; i <= PASOS.length; i++) { pintarRevision(i, i === PASOS.length); await esperar(250); } }
+
+  function mostrarListo(nombre) {
+    ["paso1", "paso2", "paso3", "avance"].forEach(id => $(id).classList.add("oculto"));
+    $("listo").classList.remove("oculto");
+    const x = "?x=" + encodeURIComponent(codigoX);
+    const lista = [["🛍️ Tu tienda", SITIO + "index.html" + x, "Para tus clientes"], ["📖 Catálogo", SITIO + "catalogo.html" + x, "Todos tus productos"], ["🔐 Tu panel", SITIO + "admin.html" + x, "Solo para ti"]];
+    $("enlaces").innerHTML = lista.map(([t, u, d]) =>
+      '<div class="enlace"><img alt="Código QR" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=0&data=' + encodeURIComponent(u) + '">' +
+      '<div><div class="t">' + t + '</div><div class="u">' + esc(u) + '</div><button class="mini" type="button" data-copiar="' + esc(u) + '">Copiar</button><a class="mini" href="' + esc(u) + '" target="_blank" rel="noopener">Abrir</a><div class="aviso">' + d + '</div></div></div>').join("");
+    document.querySelectorAll("[data-copiar]").forEach(b => b.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(b.dataset.copiar); b.textContent = "✓ Copiado"; } catch (e) { prompt("Copia el enlace:", b.dataset.copiar); }
+    }));
+    const texto = "Mi tienda " + (nombre || "") + " ya está lista:\n" + lista.map(([t, u]) => t + ": " + u).join("\n");
+    $("btnWhatsapp").href = "https://wa.me/?text=" + encodeURIComponent(texto);
+    $("btnPanel").href = lista[2][1];
+    window.scrollTo(0, 0);
+  }
+</script>
+</body>
+</html>
