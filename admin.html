@@ -2658,5 +2658,37 @@
   }
 </script>
 
+<style>
+  .clave-caja { position: relative; display: block; }
+  .clave-caja input { padding-right: 52px !important; width: 100%; box-sizing: border-box; }
+  .clave-ojito { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: transparent !important;
+    border: none !important; box-shadow: none !important; width: 42px !important; min-width: 0 !important; height: 38px;
+    padding: 0 !important; margin: 0 !important; font-size: 20px; line-height: 1; cursor: pointer; color: #555; }
+</style>
+<script>
+  // BOUTIQUE: ojito para ver u ocultar la clave en todos los campos de clave.
+  document.querySelectorAll('input[type="password"]').forEach(function (campo) {
+    var caja = document.createElement('span');
+    caja.className = 'clave-caja';
+    campo.parentNode.insertBefore(caja, campo);
+    caja.appendChild(campo);
+    var boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'clave-ojito';
+    boton.title = 'Mostrar clave';
+    boton.setAttribute('aria-label', 'Mostrar clave');
+    boton.textContent = '👁';
+    boton.addEventListener('click', function () {
+      var ver = campo.type === 'password';
+      campo.type = ver ? 'text' : 'password';
+      boton.textContent = ver ? '🙈' : '👁';
+      boton.title = ver ? 'Ocultar clave' : 'Mostrar clave';
+      boton.setAttribute('aria-label', boton.title);
+      campo.focus();
+    });
+  });
+  var campoClave = document.getElementById('clave');
+  if (campoClave) campoClave.addEventListener('keydown', function (e) { if (e.key === 'Enter' && typeof login === 'function') login(); });
+</script>
 </body>
 </html>
