@@ -1231,6 +1231,20 @@
 <script>
   const API_URL = "https://script.google.com/macros/s/AKfycbyXbBGAybeZNJbMm61Q6GY9mybAb1Arni-Rjc5gf1LhgWb1wENkTMBrDDfy6Jqa5Jbd/exec";
 
+  // BOUTIQUE 1.0.0: cada pedido al script lleva el token de la sesión.
+  let tokenSesion = "";
+  const fetchOriginal = window.fetch.bind(window);
+  window.fetch = function(url, opciones) {
+    if (typeof url === "string" && url.indexOf(API_URL) === 0 && tokenSesion) {
+      if (opciones && opciones.method === "POST" && typeof opciones.body === "string") {
+        try { const d = JSON.parse(opciones.body); d.token = tokenSesion; opciones = { ...opciones, body: JSON.stringify(d) }; } catch (e) {}
+      } else {
+        url += (url.indexOf("?") > -1 ? "&" : "?") + "token=" + encodeURIComponent(tokenSesion);
+      }
+    }
+    return fetchOriginal(url, opciones);
+  };
+
   let usuarioActivo = null;
   let imagenBase64 = "";
   let imagenNombre = "";
@@ -1273,6 +1287,7 @@
         return;
       }
 
+      tokenSesion = json.token || "";
       usuarioActivo = json.usuario.usuario;
 
       document.getElementById("loginBox").classList.add("oculto");
