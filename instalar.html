@@ -65,7 +65,7 @@
   <section class="paso" id="paso1">
     <h2><span class="num">1</span>Tu licencia</h2>
     <p class="ayuda">Es el código IAS-… que recibiste al comprar en IASYN Digital.</p>
-    <input id="licencia" placeholder="IAS-XXXX-XXXX" autocomplete="off" autocapitalize="characters">
+    <input id="licencia" placeholder="IAS-261207-AB12C" autocomplete="off" autocapitalize="characters">
     <div class="aviso" id="aviso_licencia"></div>
   </section>
 
@@ -138,6 +138,10 @@
   // Enlace para «Hacer una copia» de la hoja BOUTIQUE-MAESTRO (lo pone el dueño de IASYN).
   const MAESTRO_COPIA = "https://docs.google.com/spreadsheets/d/1NwY_Ew82tddrrFFTiMwjKpfehmzpE02w2uo039WC3Ok/copy";
   const VERSION_MINIMA = "1.1.0";
+  // 1.2.0 · licencia IAS OBLIGATORIA: la revisa y la amarra la TIENDA IASYN (solo licencias de tiendas «tienda»).
+  const TIENDA = "https://script.google.com/macros/s/AKfycbyUnx0LfnjCrKE5ZJH-EY4_0lsUz__mHtYXLu8nA_-n249VPKFT8SEH6HFQ3inPbtSfHg/exec";
+  const VERSION_PANTALLA = "1.2.0";
+  let licValida = "", licRevisando = null, amarrada = false;
   const SITIO = location.href.replace(/instalar\.html.*$/, "");
   const $ = id => document.getElementById(id);
   let codigoX = "", execRevisado = false, instalando = false;
@@ -169,13 +173,35 @@
     i.type = ver ? "text" : "password"; b.textContent = ver ? "🙈" : "👁"; b.setAttribute("aria-label", ver ? "Ocultar clave" : "Mostrar clave");
   }));
 
-  function revisarLicencia() {
-    const v = $("licencia").value.trim().toUpperCase(); $("licencia").value = v;
-    if (!v) { aviso("licencia", "Escribe tu código de licencia.", "mal"); return false; }
-    if (!/^IAS-[A-Z0-9-]{4,}$/.test(v)) { aviso("licencia", "El código empieza con IAS- (ej. IAS-AB12-CD34).", "mal"); return false; }
-    aviso("licencia", "✓ Código con formato correcto.", "ok"); return true;
+  async function alTienda(cuerpo, ms) {
+    return pedir(TIENDA, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(cuerpo) }, ms || 20000);
   }
-  $("licencia").addEventListener("blur", revisarLicencia);
+  async function revisarLicencia() {
+    const v = $("licencia").value.trim().toUpperCase(); $("licencia").value = v;
+    if (licValida && licValida === v) return true;
+    licValida = "";
+    if (!v) { aviso("licencia", "Escribe tu código de licencia. Si no lo tienes, pídelo a IASYN.", "mal"); return false; }
+    if (!/^IAS-\d{6}-[A-Z0-9]{4,8}$/.test(v)) { aviso("licencia", "El código es así: IAS-261207-AB12C.", "mal"); return false; }
+    aviso("licencia", "Revisando tu licencia…", "");
+    for (let i = 0; i < 3; i++) {
+      try {
+        const r = await alTienda({ accion: "validarLicencia", codigo: v });
+        if ($("licencia").value.trim().toUpperCase() !== v) return false;
+        if (r && r.ok && r.producto_tipo !== "tienda") { aviso("licencia", "Esta licencia es de otro producto (" + (r.producto || r.producto_tipo) + "). Necesitas una licencia de Boutique.", "mal"); return false; }
+        if (r && r.ok) { licValida = v; aviso("licencia", "✓ Licencia válida · " + (r.cliente || r.producto || "Boutique") + (r.vence ? " · vence " + r.vence : ""), "ok"); return true; }
+        aviso("licencia", (r && r.mensaje) || "Esa licencia no sirve. Revísala o pídela a IASYN.", "mal"); return false;
+      } catch (e) { await esperar(3000); }
+    }
+    aviso("licencia", "No pudimos revisar tu licencia (sin internet o la tienda tarda). Intenta de nuevo en un momento.", "mal"); return false;
+  }
+  function revisarLicenciaUnaVez() { if (!licRevisando) licRevisando = revisarLicencia().finally(() => { licRevisando = null; }); return licRevisando; }
+  $("licencia").addEventListener("change", revisarLicenciaUnaVez);
+  $("licencia").addEventListener("paste", () => setTimeout(revisarLicenciaUnaVez, 50));
+  if (params.get("lic")) setTimeout(revisarLicenciaUnaVez, 0);
+  async function amarrar() {
+    if (amarrada || !licValida || !codigoX) return;
+    try { const r = await alTienda({ accion: "amarrarLicencia", codigo: licValida, url_exec: apiDe(codigoX), gmail: "", version: VERSION_PANTALLA }, 20000); if (r && r.ok) amarrada = true; } catch (e) {}
+  }
 
   async function revisarExec() {
     execRevisado = false; codigoX = "";
@@ -189,7 +215,7 @@
       if (!r || r.sistema !== "BOUTIQUE") { aviso("exec", "Ese enlace es de otro sistema, no de BOUTIQUE. Revisa que copiaste la hoja correcta.", "mal"); return false; }
       if (!versionMayorIgual(r.version, VERSION_MINIMA)) { aviso("exec", "Tu hoja tiene un script viejo (" + r.version + "). Haz una copia nueva de la hoja BOUTIQUE.", "mal"); return false; }
       codigoX = m[1];
-      if (r.instalado) { aviso("exec", "Esta tienda ya está instalada (" + (r.nombre_tienda || "") + "). No hace falta instalar otra vez.", "ok"); mostrarListo(r.nombre_tienda); return false; }
+      if (r.instalado) { aviso("exec", "Esta tienda ya está instalada (" + (r.nombre_tienda || "") + "). No hace falta instalar otra vez.", "ok"); if (await revisarLicenciaUnaVez()) await amarrar(); mostrarListo(r.nombre_tienda); return false; }
       execRevisado = true; aviso("exec", "✓ Hoja BOUTIQUE " + r.version + " lista para instalar.", "ok"); return true;
     } catch (e) {
       aviso("exec", "No pudimos abrir tu hoja. Revisa que en Implementar elegiste acceso «Cualquier usuario» y vuelve a pegar el enlace.", "mal"); return false;
@@ -212,7 +238,7 @@
 
   $("btnInstalar").addEventListener("click", async () => {
     if (instalando) return;
-    const lic = revisarLicencia(), dat = revisarDatos();
+    const lic = await revisarLicenciaUnaVez(), dat = revisarDatos();
     const ex = execRevisado || await revisarExec();
     if (!lic || !ex || !dat) { const primero = document.querySelector("input.mal"); if (primero) primero.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     $("resumen").innerHTML = "<b>Tienda:</b> " + esc($("nombre_tienda").value) + "<br><b>WhatsApp:</b> " + esc($("whatsapp").value) +
@@ -237,7 +263,7 @@
     const api = apiDe(codigoX);
     try {
       const est = await pedir(api + "?accion=estado&t=" + Date.now());
-      if (est.instalado) { pintarRevision(PASOS.length, true); return mostrarListo(est.nombre_tienda); }
+      if (est.instalado) { pintarRevision(PASOS.length, true); await amarrar(); return mostrarListo(est.nombre_tienda); }
     } catch (e) {}
     pintarRevision(1);
     const datos = { accion: "instalar", licencia: $("licencia").value.trim(), nombre_tienda: $("nombre_tienda").value.trim(), whatsapp: $("whatsapp").value,
@@ -250,13 +276,13 @@
       else aviso("exec", r.mensaje || "No se pudo instalar. Intenta otra vez.", "mal");
       return;
     }
-    if (r && (r.ok || r.ya_instalado)) { await animar(); return mostrarListo(datos.nombre_tienda); }
+    if (r && (r.ok || r.ya_instalado)) { await animar(); await amarrar(); return mostrarListo(datos.nombre_tienda); }
     // Google tardó o no respondió: no es un error. Revisamos cada 5 s hasta 3 minutos.
     $("notaAvance").textContent = "Google está tardando un poco. Seguimos revisando tu hoja…";
     const inicio = Date.now();
     while (Date.now() - inicio < 180000) {
       await esperar(5000);
-      try { const e = await pedir(api + "?accion=estado&t=" + Date.now(), null, 15000); if (e.instalado) { await animar(); return mostrarListo(e.nombre_tienda || datos.nombre_tienda); } } catch (e) {}
+      try { const e = await pedir(api + "?accion=estado&t=" + Date.now(), null, 15000); if (e.instalado) { await animar(); await amarrar(); return mostrarListo(e.nombre_tienda || datos.nombre_tienda); } } catch (e) {}
     }
     $("tituloAvance").textContent = "Aún no se completa";
     $("notaAvance").innerHTML = "Tu hoja no respondió a tiempo. Revisa tu internet y <a href=\"#\" onclick=\"location.reload();return false\">vuelve a intentar</a>. Si ya se instaló, el instalador lo detectará y no repetirá nada.";
