@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Administrador - Toque Urbano</title>
+  <title>Administrador - Boutique</title>
   <link rel="icon" type="image/png" href="favicon.png">
 <style>
     body {
@@ -659,7 +659,7 @@
 <body>
 
 <header>
-  <h1>TOQUE URBANO</h1>
+  <h1>BOUTIQUE</h1>
   <p>Panel Administrador</p>
 </header>
 
@@ -1084,7 +1084,7 @@
       <div class="config-grid">
         <div>
           <label>Nombre de la tienda</label>
-          <input type="text" id="config_nombre_tienda" placeholder="Toque Urbano Boutique" readonly>
+          <input type="text" id="config_nombre_tienda" placeholder="Boutique">
         </div>
 
         <div>
@@ -1094,7 +1094,7 @@
 
         <div>
           <label>Correo</label>
-          <input type="text" id="config_correo" placeholder="correo@empresa.com" readonly>
+          <input type="text" id="config_correo" placeholder="correo@empresa.com">
         </div>
 
         <div>
@@ -1114,10 +1114,10 @@
       </div>
 
       <label>Mensaje de WhatsApp</label>
-      <textarea id="config_mensaje_whatsapp" placeholder="Hola, deseo información sobre Toque Urbano."></textarea>
+      <textarea id="config_mensaje_whatsapp" placeholder="Hola, deseo información sobre Boutique."></textarea>
 
       <label>Texto principal / slogan</label>
-      <textarea id="config_slogan" placeholder="Moda urbana, moderna y elegante para cada ocasión" readonly></textarea>
+      <textarea id="config_slogan" placeholder="Moda urbana, moderna y elegante para cada ocasión"></textarea>
 
       <div class="acciones">
         <button onclick="guardarConfiguracion()">Guardar Configuración</button>
@@ -2639,7 +2639,7 @@
 
   function convertirImagenDrive(url) {
     if (!url) {
-      return "https://via.placeholder.com/500x650?text=Toque+Urbano";
+      return "data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27500%27 height=%27650%27%3E%3Crect width=%27100%25%27 height=%27100%25%27 fill=%27%23111%27/%3E%3Ctext x=%2750%25%27 y=%2750%25%27 fill=%27%23c9a227%27 font-family=%27Arial%27 font-size=%2736%27 text-anchor=%27middle%27%3EBOUTIQUE%3C/text%3E%3C/svg%3E";
     }
 
     let id = "";

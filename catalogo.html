@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Catálogo - Toque Urbano</title>
+  <title>Catálogo - Boutique</title>
 
   <link rel="icon" type="image/png" href="favicon.png">
 
@@ -504,7 +504,7 @@
 <body>
 
 <header>
-  <h1 class="logo-text">TOQUE URBANO</h1>
+  <h1 class="logo-text">BOUTIQUE</h1>
   <div class="logo-sub">BOUTIQUE</div>
 </header>
 
@@ -564,9 +564,9 @@
 </main>
 
 <footer>
-  <h4>Toque Urbano Boutique</h4>
+  <h4>Boutique</h4>
   <p>Moda urbana, moderna y elegante.</p>
-  <p>&copy; 2026 Toque Urbano. Todos los derechos reservados.</p>
+  <p>&copy; 2026 Boutique. Todos los derechos reservados.</p>
 </footer>
 
 <script>
@@ -580,6 +580,14 @@
   const PRODUCTOS_POR_BLOQUE = 50;
   let cantidadVisible = PRODUCTOS_POR_BLOQUE;
 
+
+  // BOUTIQUE: el nombre de la tienda sale de Configuración.
+  function aplicarNombreTienda(nombre) {
+    if (!nombre) return;
+    document.querySelectorAll(".logo-text, header h1").forEach(el => { el.textContent = nombre.toUpperCase(); });
+    document.title = document.title.replace(/Boutique/g, nombre);
+  }
+
   async function cargarDatos() {
     try {
       const catalogoRes = await fetch(API_URL + "?accion=catalogoCompleto");
@@ -592,6 +600,7 @@
       const data = catalogoJson.data || {};
 
       configuracion = data.configuracion || {};
+      aplicarNombreTienda(configuracion.nombre_tienda);
       categoriasGlobal = data.categorias || [];
       productosGlobal = data.productos || [];
 
@@ -725,7 +734,7 @@
 
   function convertirImagenDrive(url) {
     if (!url) {
-      return "https://via.placeholder.com/500x650?text=Toque+Urbano";
+      return "data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27500%27 height=%27650%27%3E%3Crect width=%27100%25%27 height=%27100%25%27 fill=%27%23111%27/%3E%3Ctext x=%2750%25%27 y=%2750%25%27 fill=%27%23c9a227%27 font-family=%27Arial%27 font-size=%2736%27 text-anchor=%27middle%27%3EBOUTIQUE%3C/text%3E%3C/svg%3E";
     }
 
     let id = "";
@@ -806,7 +815,7 @@
     const variante = obtenerVariantePrincipal(producto);
 
     const imagen = convertirImagenDrive(producto.imagen_principal_url || variante.imagen_url);
-    const descripcion = producto.descripcion || "Producto disponible en Toque Urbano.";
+    const descripcion = producto.descripcion || "Producto disponible en Boutique.";
     const categoria = producto.categoria || "General";
     const marca = producto.marca || "Sin marca";
     const nombre = producto.nombre || "Producto";
@@ -818,7 +827,7 @@
     // WhatsApp se mantiene conectado a configuracion/base de datos.
     // No se cambia el número aquí: se lee desde configuracion.whatsapp.
     const whatsapp = configuracion.whatsapp || "593988951244";
-    const mensajeBase = configuracion.mensaje_whatsapp || "Hola, vengo de la página web de Toque Urbano. Me interesa este producto:";
+    const mensajeBase = configuracion.mensaje_whatsapp || "Hola, vengo de la página web de Boutique. Me interesa este producto:";
     const textoWhatsapp = encodeURIComponent(`${mensajeBase} ${nombre}`);
     const linkWhatsapp = `https://wa.me/${whatsapp}?text=${textoWhatsapp}`;
 
