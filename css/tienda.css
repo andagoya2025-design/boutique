@@ -333,7 +333,7 @@ button, input, select { font: inherit; }
 .opcion { display: block; cursor: pointer; }
 .opcion input { position: absolute; opacity: 0; pointer-events: none; }
 .opcion-caja { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; border: 1.5px solid var(--linea); border-radius: 14px; padding: 14px 16px 14px 46px; position: relative; min-height: 60px; }
-.opcion-caja::before { content: ""; position: absolute; left: 16px; top: 17px; width: 18px; height: 18px; border-radius: 50%; border: 2px solid #c9c1b2; }
+.opcion-caja::before { content: ""; box-sizing: border-box; position: absolute; left: 16px; top: 17px; width: 18px; height: 18px; border-radius: 50%; border: 2px solid #c9c1b2; }
 .opcion input:checked + .opcion-caja { border-color: var(--fondo); background: #fbf8f2; }
 .opcion input:checked + .opcion-caja::before { border: 6px solid var(--fondo); }
 .opcion input:focus-visible + .opcion-caja { outline: 3px solid rgba(201, 162, 39, .4); }
