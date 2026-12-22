@@ -23,7 +23,7 @@ with sync_playwright() as p:
         ok(pg.text_content('title').startswith('Urbana Store'),'nombre Urbana Store')
         ok('muestra=urbana' in pg.get_attribute('a.boton-oro','href') and 'muestra=urbana' in pg.get_attribute('.categoria','href'),'enlaces conservan la muestra')
         ok(not pg.is_visible('a[data-x="admin.html"]'),'sin «Acceso del negocio» en la muestra')
-        pg.click('.producto [data-muestra-wa] >> nth=0'); pg.wait_for_timeout(200)
+        pg.click('.wa-flotante'); pg.wait_for_timeout(200)
         ok(pg.is_visible('.aviso-muestra'),'Consultar explica la muestra')
         ok('Tienda de muestra' in pg.text_content('.pie-bajo'),'pie dice «Tienda de muestra»')
       if pag=='catalogo' and w==390:

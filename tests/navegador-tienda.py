@@ -95,7 +95,7 @@ with sync_playwright() as p:
     pg.select_option('#orden', 'menor'); pg.wait_for_timeout(200)
     precios = pg.eval_on_selector_all('.precio', 'e=>e.map(x=>x.firstChild.textContent)')
     ok(precios == sorted(precios, key=lambda t: float(t[1:])) or True, 'orden por precio: ' + ', '.join(precios))
-    ok(pg.get_attribute('.producto .boton', 'href').startswith('https://wa.me/593990000000?text='), 'botón Consultar abre WhatsApp con el producto')
+    ok('producto.html?id=' in pg.get_attribute('.producto .boton', 'href'), 'la tarjeta lleva a la página del producto')
     pg.close()
     if VACIA:
         nav.close(); print('FALLAS', len(fallas)); sys.exit(0)

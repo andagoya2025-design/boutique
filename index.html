@@ -13,10 +13,10 @@
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://drive.google.com">
-  <link rel="stylesheet" href="css/tienda.css?v=1.3.1">
-  <script src="js/config.js?v=1.3.1"></script>
-  <script src="js/licencia.js?v=1.3.1" data-rol="publico" data-producto="Boutique" data-version="1.3.1"></script>
-  <script src="js/tienda.js?v=1.3.1"></script>
+  <link rel="stylesheet" href="css/tienda.css?v=1.4.0">
+  <script src="js/config.js?v=1.4.0"></script>
+  <script src="js/licencia.js?v=1.4.0" data-rol="publico" data-producto="Boutique" data-version="1.4.0"></script>
+  <script src="js/tienda.js?v=1.4.0"></script>
 </head>
 <body>
   <header class="barra">
@@ -57,6 +57,11 @@
     <section class="seccion">
       <div class="cabeza"><h2 id="tituloDestacados">Destacados</h2><a data-x="catalogo.html" href="catalogo.html">Ver catálogo</a></div>
       <div class="productos" id="destacados"><div class="mensaje">Cargando productos…</div></div>
+    </section>
+
+    <section class="seccion oculto" id="seccionLooks">
+      <div class="cabeza"><h2>Arma tu look</h2><a data-x="catalogo.html" href="catalogo.html">Ver todo</a></div>
+      <div class="looks" id="looks"></div>
     </section>
 
     <section class="seccion oculto" id="seccionSobre">
@@ -115,11 +120,51 @@
     promesas(conf);
     categorias(data.categorias || [], data.productos || []);
     destacados(data.productos || [], conf);
+    looks(conf, data.productos || []);
     sobre(conf);
     visita(conf);
   }
 
+  function looks(conf, productos) {
+    var l = Array.isArray(conf.looks) ? conf.looks : [];
+    document.getElementById('seccionLooks').classList.toggle('oculto', !l.length);
+    document.getElementById('looks').innerHTML = l.map(function (k) {
+      var n = (k.productos || []).filter(function (id) { return productos.some(function (x) { return String(x.id_producto) === String(id); }); }).length;
+      return '<a class="look" href="' + esc(T.conX('catalogo.html?look=' + encodeURIComponent(k.id))) + '">' +
+        '<img src="' + esc(T.imagen(k.imagen, 800)) + '" alt="' + esc(k.titulo) + '" loading="lazy" decoding="async" width="400" height="500">' +
+        '<span class="look-texto"><b>' + esc(k.titulo) + '</b><small>Ver ' + n + (n === 1 ? ' prenda' : ' prendas') + ' →</small></span></a>';
+    }).join('');
+  }
+
+  /* Portadas que cambian solas (si la tienda tiene varias). */
+  var giro = null;
+  function carrusel(conf) {
+    var lista = conf.portadas.filter(function (x) { return x && (x.pc || x.cel); }).slice(0, 5);
+    var caja = document.querySelector('.portada');
+    caja.classList.add('portada-carrusel');
+    caja.innerHTML = lista.map(function (x, i) {
+      var pc = T.imagen(x.pc || x.cel, 1600), cel = T.imagen(x.cel || x.pc, 900), enlace = T.conX(x.enlace || 'catalogo.html');
+      return '<div class="diapo' + (i ? '' : ' activa') + '" aria-hidden="' + (i ? 'true' : 'false') + '">' +
+        '<picture><source media="(max-width: 700px)" srcset="' + esc(cel) + '"><img src="' + esc(pc) + '" alt=""' + (i ? ' loading="lazy"' : ' fetchpriority="high"') + ' decoding="async"></picture>' +
+        '<div class="envoltura"><div class="portada-linea"></div>' + (i ? '<h2 class="portada-h">' : '<h1 class="portada-h">') + esc(x.titulo || '') + (i ? '</h2>' : '</h1>') +
+        '<p>' + esc(x.subtitulo || '') + '</p><div class="botones"><a class="boton boton-oro" href="' + esc(enlace) + '">' + esc(x.boton || 'Ver catálogo') + T.ico('flecha') + '</a></div></div></div>';
+    }).join('') + (lista.length > 1 ? '<div class="diapo-puntos">' + lista.map(function (x, i) { return '<button type="button" class="' + (i ? '' : 'activo') + '" data-diapo="' + i + '" aria-label="Portada ' + (i + 1) + '"></button>'; }).join('') + '</div>' : '');
+    var actual = 0, n = lista.length;
+    function ir(i) {
+      actual = (i + n) % n;
+      T.$$('.diapo', caja).forEach(function (d, k) { d.classList.toggle('activa', k === actual); d.setAttribute('aria-hidden', k === actual ? 'false' : 'true'); });
+      T.$$('[data-diapo]', caja).forEach(function (d, k) { d.classList.toggle('activo', k === actual); });
+    }
+    function seguir() { clearInterval(giro); if (n > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) giro = setInterval(function () { if (!document.hidden) ir(actual + 1); }, 6000); }
+    caja.addEventListener('click', function (e) { var b = e.target.closest('[data-diapo]'); if (b) { ir(+b.getAttribute('data-diapo')); seguir(); } });
+    var x0 = null;
+    caja.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    caja.addEventListener('touchend', function (e) { if (x0 === null) return; var d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 40) { ir(actual + (d < 0 ? 1 : -1)); seguir(); } x0 = null; });
+    seguir();
+  }
+
   function portada(conf) {
+    if (Array.isArray(conf.portadas) && conf.portadas.length) { if (!document.querySelector('.portada-carrusel')) carrusel(conf); return; }
     document.getElementById('portadaTitulo').textContent = conf.portada_titulo || 'Nueva colección';
     document.getElementById('portadaSubtitulo').textContent = conf.portada_subtitulo || conf.slogan || '';
     var f = T.imagen(conf.portada_url, 1600), caja = document.getElementById('portadaFoto');

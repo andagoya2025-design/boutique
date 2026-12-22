@@ -9,10 +9,10 @@
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://drive.google.com">
-  <link rel="stylesheet" href="css/tienda.css?v=1.3.1">
-  <script src="js/config.js?v=1.3.1"></script>
-  <script src="js/licencia.js?v=1.3.1" data-rol="publico" data-producto="Boutique" data-version="1.3.1"></script>
-  <script src="js/tienda.js?v=1.3.1"></script>
+  <link rel="stylesheet" href="css/tienda.css?v=1.4.0">
+  <script src="js/config.js?v=1.4.0"></script>
+  <script src="js/licencia.js?v=1.4.0" data-rol="publico" data-producto="Boutique" data-version="1.4.0"></script>
+  <script src="js/tienda.js?v=1.4.0"></script>
 </head>
 <body data-titulo="Catálogo">
   <header class="barra">
@@ -30,6 +30,7 @@
 
   <main class="envoltura" style="padding-top:22px">
     <div class="cabeza"><h2>Catálogo</h2></div>
+    <div id="cabezaEspecial" class="oculto"></div>
     <label class="buscador">
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       <input id="buscar" type="search" placeholder="Buscar: vestido, jean, talla M, negro…" autocomplete="off" aria-label="Buscar productos">
@@ -77,8 +78,8 @@
 (function () {
   'use strict';
   var T = window.Tienda, esc = T.esc;
-  var datos = null, conf = {}, categoria = '', marca = '', texto = '', orden = '', limite = 24;
-  try { categoria = new URLSearchParams(location.search).get('categoria') || ''; } catch (e) {}
+  var datos = null, conf = {}, categoria = '', marca = '', texto = '', orden = '', limite = 24, look = '', soloFav = false;
+  try { var q = new URLSearchParams(location.search); categoria = q.get('categoria') || ''; look = q.get('look') || ''; soloFav = q.get('favoritos') === '1'; orden = /^(menor|mayor|nuevo|oferta)$/.test(q.get('orden') || '') ? q.get('orden') : ''; } catch (e) {}
   document.querySelector('.wa-flotante').innerHTML = T.ico('wa');
 
   function sinTildes(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
@@ -100,12 +101,21 @@
     var sel = document.getElementById('marca');
     sel.innerHTML = '<option value="">Todas las marcas</option>' + marcas.map(function (m) { return '<option value="' + esc(m) + '">' + esc(m) + '</option>'; }).join('');
     sel.value = marca; sel.classList.toggle('oculto', marcas.length < 2);
+    document.getElementById('orden').value = orden;
+    var lk = (conf.looks || []).filter(function (k) { return k.id === look; })[0];
+    if (look && !lk) look = '';
+    var cab = document.getElementById('cabezaEspecial');
+    if (lk) cab.innerHTML = '<div class="look-cabeza"><img src="' + esc(T.imagen(lk.imagen, 600)) + '" alt="" width="120" height="150"><div><small>Arma tu look</small><h2>' + esc(lk.titulo) + '</h2><a href="' + esc(T.conX('catalogo.html')) + '">Ver todo el catálogo</a></div></div>';
+    else if (soloFav) cab.innerHTML = '<div class="look-cabeza solo-texto"><div><small>Tus favoritos ❤️</small><h2>Lo que guardaste</h2><a href="' + esc(T.conX('catalogo.html')) + '">Ver todo el catálogo</a></div></div>';
+    cab.classList.toggle('oculto', !lk && !soloFav);
     mostrar();
   }
 
   function filtrados() {
     var q = sinTildes(texto).split(/\s+/).filter(Boolean);
     var lista = (datos.productos || []).filter(function (p) {
+      if (look) { var lk = (conf.looks || []).filter(function (k) { return k.id === look; })[0]; if (lk && (lk.productos || []).map(String).indexOf(String(p.id_producto)) < 0) return false; }
+      if (soloFav && T.favoritos().indexOf(String(p.id_producto)) < 0) return false;
       if (categoria && p.categoria !== categoria) return false;
       if (marca && String(p.marca || '').trim() !== marca) return false;
       if (!q.length) return true;
@@ -128,15 +138,15 @@
     if (!datos) return;
     T.$$('.chip').forEach(function (b) { var a = b.getAttribute('data-c') === categoria; b.classList.toggle('activo', a); b.setAttribute('aria-selected', a ? 'true' : 'false'); });
     var lista = filtrados(), caja = document.getElementById('resultado');
-    var hayFiltro = !!(categoria || marca || texto || orden);
+    var hayFiltro = !!(categoria || marca || texto || orden || look || soloFav);
     document.getElementById('limpiar').classList.toggle('oculto', !hayFiltro);
     document.getElementById('contador').textContent = lista.length + (lista.length === 1 ? ' producto' : ' productos');
     if (!lista.length) {
-      caja.innerHTML = '<div class="productos"><div class="mensaje">' + (hayFiltro ? 'No encontramos productos con ese filtro.' : 'Muy pronto verás aquí nuestros productos.') + '</div></div>';
+      caja.innerHTML = '<div class="productos"><div class="mensaje">' + (soloFav && !categoria && !texto ? 'Aún no guardas favoritos. Toca el ❤️ de cualquier prenda.' : hayFiltro ? 'No encontramos productos con ese filtro.' : 'Muy pronto verás aquí nuestros productos.') + '</div></div>';
       return;
     }
     var visibles = lista.slice(0, limite), html = '';
-    if (!categoria && !texto && !orden && !marca) {
+    if (!categoria && !texto && !orden && !marca && !look && !soloFav) {
       var grupos = {}, orden_ = [];
       visibles.forEach(function (p) { var c = p.categoria || 'Otros'; if (!grupos[c]) { grupos[c] = []; orden_.push(c); } grupos[c].push(p); });
       orden_.forEach(function (c) { html += '<h3 class="grupo-titulo">' + esc(c) + '</h3><div class="productos">' + grupos[c].map(function (p) { return T.tarjeta(p, conf); }).join('') + '</div>'; });
@@ -149,7 +159,7 @@
   }
 
   function recordarCategoria() {
-    try { var u = new URL(location.href); if (categoria) u.searchParams.set('categoria', categoria); else u.searchParams.delete('categoria'); history.replaceState(null, '', u.toString()); } catch (e) {}
+    try { var u = new URL(location.href); if (categoria) u.searchParams.set('categoria', categoria); else u.searchParams.delete('categoria'); if (!look) u.searchParams.delete('look'); if (!soloFav) u.searchParams.delete('favoritos'); if (!orden) u.searchParams.delete('orden'); history.replaceState(null, '', u.toString()); } catch (e) {}
   }
 
   document.getElementById('chips').addEventListener('click', function (e) {
@@ -161,7 +171,8 @@
   document.getElementById('marca').addEventListener('change', function (e) { marca = e.target.value; limite = 24; mostrar(); });
   document.getElementById('orden').addEventListener('change', function (e) { orden = e.target.value; mostrar(); });
   document.getElementById('limpiar').addEventListener('click', function () {
-    categoria = marca = texto = orden = ''; limite = 24;
+    categoria = marca = texto = orden = look = ''; soloFav = false; limite = 24;
+    document.getElementById('cabezaEspecial').classList.add('oculto');
     document.getElementById('buscar').value = ''; document.getElementById('marca').value = ''; document.getElementById('orden').value = '';
     recordarCategoria(); mostrar();
   });

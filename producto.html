@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Producto</title>
+  <meta name="description" content="Detalle del producto.">
+  <meta name="theme-color" content="#111214">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="preconnect" href="https://script.google.com">
+  <link rel="preconnect" href="https://drive.google.com">
+  <link rel="stylesheet" href="css/tienda.css?v=1.4.0">
+  <script src="js/config.js?v=1.4.0"></script>
+  <script src="js/licencia.js?v=1.4.0" data-rol="publico" data-producto="Boutique" data-version="1.4.0"></script>
+  <script src="js/tienda.js?v=1.4.0"></script>
+</head>
+<body data-titulo="Producto">
+  <header class="barra">
+    <div class="envoltura">
+      <a class="marca" data-x="index.html" href="index.html">
+        <span class="marca-logo">B</span>
+        <span style="min-width:0"><span class="marca-nombre" data-t="nombre" style="display:block">Boutique</span><span class="marca-slogan oculto" data-t="slogan" style="display:block"></span></span>
+      </a>
+      <nav class="menu" aria-label="Menú">
+        <a data-x="index.html" href="index.html">Inicio</a>
+        <a data-x="catalogo.html" href="catalogo.html">Catálogo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="envoltura" style="padding-top:16px">
+    <nav class="migas" aria-label="Ruta"><a data-x="catalogo.html" href="catalogo.html">Catálogo</a><span id="migaCat"></span></nav>
+    <div id="ficha"><div class="mensaje">Cargando producto…</div></div>
+    <section class="seccion oculto" id="seccionCombina">
+      <div class="cabeza"><h2>Completa tu look</h2></div>
+      <div class="productos" id="combina"></div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="envoltura">
+      <div>
+        <h4 data-t="nombre">Boutique</h4>
+        <div data-t="slogan" class="oculto"></div>
+        <div class="redes" data-redes></div>
+      </div>
+      <div>
+        <h4>Tienda</h4>
+        <div><a data-x="index.html" href="index.html">Inicio</a></div>
+        <div><a data-wa class="oculto" target="_blank" rel="noopener">WhatsApp</a></div>
+      </div>
+      <div>
+        <h4>Información</h4>
+        <div><a data-x="privacidad.html" href="privacidad.html">Privacidad de datos</a></div>
+        <div><a data-x="admin.html" href="admin.html" rel="nofollow">Acceso del negocio</a></div>
+      </div>
+      <div class="pie-bajo"><span>© <span data-t="anio"></span> <span data-t="nombre">Boutique</span></span><span data-t="version"></span></div>
+    </div>
+  </footer>
+
+  <div class="visor" id="visor" aria-hidden="true"><button type="button" class="icono-barra visor-x" aria-label="Cerrar">✕</button><div class="visor-marco"><img id="visorImg" alt=""></div><small>Toca la foto para acercar</small></div>
+
+<script>
+(function () {
+  'use strict';
+  var T = window.Tienda, esc = T.esc, conf = {}, p = null, todos = [];
+  var eleccion = { talla: '', color: '', cantidad: 1, fotos: [] };
+  var id = ''; try { id = new URLSearchParams(location.search).get('id') || ''; } catch (e) {}
+
+  function buscar(data) {
+    todos = data.productos || [];
+    return todos.filter(function (x) { return String(x.id_producto) === id; })[0] || todos.filter(function (x) { return String(x.codigo_producto) === id || x.nombre === id; })[0] || null;
+  }
+
+  function pintar(data) {
+    if (!data) { document.getElementById('ficha').innerHTML = '<div class="mensaje">No pudimos cargar el producto. <button class="boton boton-oscuro" onclick="location.reload()">Volver a intentar</button></div>'; return; }
+    conf = data.configuracion || {}; T.aplicar(conf);
+    p = buscar(data);
+    if (!p) { document.getElementById('ficha').innerHTML = '<div class="mensaje">Este producto ya no está disponible. <a class="boton boton-oscuro" href="' + esc(T.conX('catalogo.html')) + '">Ver catálogo</a></div>'; return; }
+    document.title = p.nombre + ' · ' + (conf.nombre_tienda || 'Boutique');
+    var cat = p.categoria ? ' › <a href="' + esc(T.conX('catalogo.html?categoria=' + encodeURIComponent(p.categoria))) + '">' + esc(p.categoria) + '</a>' : '';
+    document.getElementById('migaCat').innerHTML = cat;
+    var colores = Array.isArray(p.colores) ? p.colores : [];
+    eleccion.color = colores.length ? colores[0].nombre : (T.variante(p).color || '');
+    var ts = T.tallas(p); eleccion.talla = ts.length === 1 ? ts[0] : '';
+    eleccion.fotos = T.galeria(p);
+    var pr = T.precios(p), ag = T.agotado(p), stock = T.stockDe(p), guia = T.guiaTallas(p);
+    document.getElementById('ficha').innerHTML =
+      '<div class="ficha">' +
+        '<div class="galeria"><div class="galeria-pista" id="pista"></div><div class="galeria-puntos" id="puntos"></div><div class="galeria-minis" id="minis"></div>' +
+          (ag ? '<span class="etiqueta agotado">Agotado</span>' : pr.descuento ? '<span class="etiqueta">-' + pr.descuento + ' %</span>' : '') + '</div>' +
+        '<div class="ficha-info">' +
+          (p.categoria ? '<div class="ficha-cat">' + esc(p.categoria) + (p.genero && String(p.genero).toLowerCase() !== String(p.categoria).toLowerCase() ? ' · ' + esc(p.genero) : '') + '</div>' : '') +
+          '<h1>' + esc(p.nombre) + '</h1>' +
+          '<div class="precio grande">' + T.precioHTML(pr) + '</div>' +
+          (pr.descuento ? '<div class="ahorro">Ahorras ' + T.dinero(pr.precio - pr.final) + '</div>' : '') +
+          (colores.length ? '<div class="opcion"><div class="opcion-titulo">Color: <b id="colorNombre">' + esc(eleccion.color) + '</b></div><div class="colores">' + colores.map(function (c, i) {
+            return '<button type="button" class="color' + (i ? '' : ' activo') + '" data-color="' + i + '" aria-label="' + esc(c.nombre) + '" title="' + esc(c.nombre) + '" style="--c:' + esc(/^#[0-9a-f]{6}$/i.test(c.hex) ? c.hex : '#ccc') + '"></button>'; }).join('') + '</div></div>' : '') +
+          (ts.length ? '<div class="opcion"><div class="opcion-titulo">Talla' + (ts.length > 1 ? ': <b id="tallaNombre">elige una</b>' : ': <b>' + esc(ts[0]) + '</b>') +
+            (guia ? '<button type="button" class="enlace-guia" id="verGuia">' + T.ico('regla') + 'Guía de tallas</button>' : '') + '</div>' +
+            (ts.length > 1 ? '<div class="tallas">' + ts.map(function (t) { return '<button type="button" class="talla" data-talla="' + esc(t) + '"' + (ag ? ' disabled' : '') + '>' + esc(t) + '</button>'; }).join('') + '</div>' : '') + '</div>' : '') +
+          (!ag && stock > 0 && stock <= 3 ? '<div class="pocas">¡Quedan solo ' + stock + '!</div>' : '') +
+          '<div class="comprar">' +
+            (ag ? '' : '<div class="cantidad grande"><button type="button" id="menos" aria-label="Menos">−</button><span id="cant">1</span><button type="button" id="mas" aria-label="Más">+</button></div>') +
+            '<button type="button" class="boton boton-oro ancho" id="agregar"' + (ag ? ' disabled' : '') + '>' + T.ico('bolsa') + (ag ? 'Agotado' : 'Agregar<span class="txt-largo"> al pedido</span>') + '</button>' +
+            '<button type="button" class="fav grande" data-fav="' + esc(p.id_producto) + '" aria-pressed="' + (T.esFavorito(p.id_producto) ? 'true' : 'false') + '" aria-label="Guardar en favoritos">' + T.ico('corazon') + '</button>' +
+          '</div>' +
+          '<button type="button" class="boton boton-wa ancho" id="pedirYa">' + T.ico('wa') + (ag ? 'Avísame cuando llegue' : 'Comprar ya por WhatsApp') + '</button>' +
+          '<div class="aviso-talla oculto" id="avisoTalla">Elige tu talla para continuar.</div>' +
+          (p.descripcion ? '<div class="descripcion"><h2>Descripción</h2><p>' + esc(p.descripcion) + '</p></div>' : '') +
+          ventajas() +
+        '</div>' +
+      '</div>';
+    pintarGaleria(eleccion.fotos);
+    eventos(colores, ts, stock, ag);
+    combina();
+  }
+
+  function ventajas() {
+    var l = [1, 2, 3].map(function (i) { return conf['promesa_' + i] ? '<li>' + T.ico(['wa', 'camion', 'estrella'][i - 1]) + '<span><b>' + esc(conf['promesa_' + i]) + '</b>' + (conf['promesa_' + i + '_detalle'] ? ' · ' + esc(conf['promesa_' + i + '_detalle']) : '') + '</span></li>' : ''; }).join('');
+    return l ? '<ul class="ventajas">' + l + '</ul>' : '';
+  }
+
+  function pintarGaleria(fotos) {
+    var pista = document.getElementById('pista'), nombre = p.nombre;
+    if (!fotos.length) { pista.innerHTML = '<div class="galeria-vacia">' + esc((conf.nombre_tienda || 'BOUTIQUE').toUpperCase()) + '</div>'; document.getElementById('minis').innerHTML = ''; document.getElementById('puntos').innerHTML = ''; return; }
+    pista.innerHTML = fotos.map(function (f, i) { return '<button type="button" class="galeria-foto" data-ver="' + i + '" aria-label="Ver foto ' + (i + 1) + ' en grande"><img src="' + esc(f) + '" alt="' + esc(nombre) + ' · foto ' + (i + 1) + '"' + (i ? ' loading="lazy"' : ' fetchpriority="high"') + ' decoding="async" width="900" height="1125"></button>'; }).join('');
+    document.getElementById('minis').innerHTML = fotos.length > 1 ? fotos.map(function (f, i) { return '<button type="button" class="mini' + (i ? '' : ' activo') + '" data-ir="' + i + '" aria-label="Foto ' + (i + 1) + '"><img src="' + esc(T.mediana(f)) + '" alt="" loading="lazy" width="96" height="120"></button>'; }).join('') : '';
+    document.getElementById('puntos').innerHTML = fotos.length > 1 ? fotos.map(function (f, i) { return '<span class="' + (i ? '' : 'activo') + '"></span>'; }).join('') : '';
+    pista.scrollLeft = 0;
+  }
+
+  function irA(i) { var pista = document.getElementById('pista'); pista.scrollTo({ left: i * pista.clientWidth, behavior: 'smooth' }); }
+  function marcar() {
+    var pista = document.getElementById('pista'), i = Math.round(pista.scrollLeft / Math.max(1, pista.clientWidth));
+    T.$$('#minis .mini').forEach(function (m, k) { m.classList.toggle('activo', k === i); });
+    T.$$('#puntos span').forEach(function (m, k) { m.classList.toggle('activo', k === i); });
+  }
+
+  function eventos(colores, ts, stock, ag) {
+    var pista = document.getElementById('pista'), espera;
+    pista.addEventListener('scroll', function () { clearTimeout(espera); espera = setTimeout(marcar, 60); });
+    document.getElementById('minis').addEventListener('click', function (e) { var b = e.target.closest('[data-ir]'); if (b) irA(+b.getAttribute('data-ir')); });
+    pista.addEventListener('click', function (e) { var b = e.target.closest('[data-ver]'); if (b) abrirVisor(eleccion.fotos[+b.getAttribute('data-ver')]); });
+    T.$$('.color').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var c = colores[+b.getAttribute('data-color')];
+        T.$$('.color').forEach(function (x) { x.classList.toggle('activo', x === b); });
+        eleccion.color = c.nombre; document.getElementById('colorNombre').textContent = c.nombre;
+        var base = T.galeria(p), f = T.imagen(c.imagen, 1200);
+        eleccion.fotos = +b.getAttribute('data-color') === 0 ? base : [f].filter(Boolean);
+        pintarGaleria(eleccion.fotos);
+      });
+    });
+    T.$$('.talla').forEach(function (b) {
+      b.addEventListener('click', function () {
+        T.$$('.talla').forEach(function (x) { x.classList.toggle('activo', x === b); });
+        eleccion.talla = b.getAttribute('data-talla'); var n = document.getElementById('tallaNombre'); if (n) n.textContent = eleccion.talla;
+        document.getElementById('avisoTalla').classList.add('oculto');
+      });
+    });
+    var guia = document.getElementById('verGuia'); if (guia) guia.onclick = function () { T.mostrarGuia(p); };
+    var maxi = Math.max(1, Math.min(stock || 1, 20));
+    if (!ag) {
+      document.getElementById('menos').onclick = function () { eleccion.cantidad = Math.max(1, eleccion.cantidad - 1); document.getElementById('cant').textContent = eleccion.cantidad; };
+      document.getElementById('mas').onclick = function () { eleccion.cantidad = Math.min(maxi, eleccion.cantidad + 1); document.getElementById('cant').textContent = eleccion.cantidad; if (eleccion.cantidad === maxi) T.aviso('Es lo que tenemos disponible'); };
+    }
+    function faltaTalla() {
+      if (ts.length > 1 && !eleccion.talla) { var a = document.getElementById('avisoTalla'); a.classList.remove('oculto'); a.scrollIntoView({ block: 'center', behavior: 'smooth' }); return true; }
+      return false;
+    }
+    document.getElementById('agregar').onclick = function () {
+      if (ag || faltaTalla()) return;
+      var pr = T.precios(p);
+      T.agregarAlCarrito({ id: String(p.id_producto), nombre: p.nombre, talla: eleccion.talla, color: colores.length > 1 ? eleccion.color : '', cantidad: eleccion.cantidad, precio: pr.final, foto: eleccion.fotos[0] || '', max: maxi });
+    };
+    document.getElementById('pedirYa').onclick = function () {
+      if (!ag && faltaTalla()) return;
+      var pr = T.precios(p);
+      var texto = (ag ? 'Hola, me avisan cuando llegue: ' : (conf.mensaje_whatsapp || 'Hola, quiero comprar:') + ' ') + p.nombre +
+        (eleccion.talla ? ' · Talla ' + eleccion.talla : '') + (colores.length > 1 ? ' · ' + eleccion.color : '') + (ag ? '' : ' · x' + eleccion.cantidad + ' · ' + T.dinero(pr.final * eleccion.cantidad));
+      var enlace = T.wa(conf.whatsapp, texto);
+      if (enlace) window.open(enlace, '_blank', 'noopener');
+      else if (T.MUESTRA) T.avisoMuestra('Tienda de muestra: aquí tu cliente te escribe a tu WhatsApp con este producto, la talla, el color y el precio.');
+    };
+  }
+
+  function combina() {
+    var ids = Array.isArray(p.combina) ? p.combina.map(String) : [];
+    var lista = ids.map(function (i) { return todos.filter(function (x) { return String(x.id_producto) === i; })[0]; }).filter(Boolean);
+    if (lista.length < 4) todos.forEach(function (x) { if (lista.length < 4 && x !== p && lista.indexOf(x) < 0 && x.categoria === p.categoria && !T.agotado(x)) lista.push(x); });
+    if (lista.length < 4) todos.forEach(function (x) { if (lista.length < 4 && x !== p && lista.indexOf(x) < 0 && !T.agotado(x)) lista.push(x); });
+    document.getElementById('combina').innerHTML = lista.slice(0, 4).map(function (x) { return T.tarjeta(x, conf); }).join('');
+    document.getElementById('seccionCombina').classList.toggle('oculto', !lista.length);
+  }
+
+  /* Visor con zoom: toca para acercar en el punto que tocaste, toca otra vez para alejar. */
+  var visor = document.getElementById('visor'), vImg = document.getElementById('visorImg');
+  function abrirVisor(f) { if (!f) return; vImg.src = f; vImg.classList.remove('zoom'); visor.classList.add('abierto'); visor.setAttribute('aria-hidden', 'false'); document.body.classList.add('sin-scroll'); }
+  function cerrarVisor() { visor.classList.remove('abierto'); visor.setAttribute('aria-hidden', 'true'); document.body.classList.remove('sin-scroll'); }
+  visor.querySelector('.visor-x').onclick = cerrarVisor;
+  vImg.addEventListener('click', function (e) {
+    var r = vImg.getBoundingClientRect();
+    vImg.style.transformOrigin = ((e.clientX - r.left) / r.width * 100) + '% ' + ((e.clientY - r.top) / r.height * 100) + '%';
+    vImg.classList.toggle('zoom');
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') cerrarVisor(); });
+
+  document.addEventListener('DOMContentLoaded', function () { T.cargar(pintar); });
+})();
+</script>
+</body>
+</html>

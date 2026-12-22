@@ -10,8 +10,8 @@
   "tiktok": "",
   "correo": "",
   "logo_url": "muestra/urbana/logo.jpg",
-  "portada_url": "muestra/urbana/portada.jpg",
-  "imagen_compartir": "muestra/urbana/portada.jpg",
+  "portada_url": "muestra/urbana/portada_coleccion_pc.jpg",
+  "imagen_compartir": "muestra/urbana/portada_coleccion_pc.jpg",
   "portada_titulo": "Nueva colección",
   "portada_subtitulo": "Moda para hombre y mujer, lista para ti.",
   "promesa_1": "Atención por WhatsApp",
@@ -30,7 +30,97 @@
   "color_principal": "#c9a227",
   "color_fondo": "#111111",
   "color_acento": "#b8925a",
-  "version": "muestra"
+  "version": "muestra",
+  "portadas": [
+   {
+    "pc": "muestra/urbana/portada_coleccion_pc.jpg",
+    "cel": "muestra/urbana/portada_coleccion_cel.jpg",
+    "titulo": "Nueva colección",
+    "subtitulo": "Moda para hombre y mujer, lista para ti.",
+    "boton": "Ver colección",
+    "enlace": "catalogo.html"
+   },
+   {
+    "pc": "muestra/urbana/portada_ofertas_pc.jpg",
+    "cel": "muestra/urbana/portada_ofertas_cel.jpg",
+    "titulo": "Hasta −20 % en básicos",
+    "subtitulo": "Polos, vestidos y deportivos con precio especial.",
+    "boton": "Ver ofertas",
+    "enlace": "catalogo.html?orden=oferta"
+   },
+   {
+    "pc": "muestra/urbana/portada_envios_pc.jpg",
+    "cel": "muestra/urbana/portada_envios_cel.jpg",
+    "titulo": "Envíos a todo el país",
+    "subtitulo": "Arma tu pedido y te lo llevamos en 24 a 48 horas.",
+    "boton": "Comprar ahora",
+    "enlace": "catalogo.html"
+   }
+  ],
+  "barra_promo": "Envíos a todo el país · Cambios de talla en 7 días",
+  "looks": [
+   {
+    "id": "oficina",
+    "titulo": "Oficina elegante",
+    "imagen": "muestra/urbana/look_mujer_oficina.jpg",
+    "productos": [
+     "MU-02",
+     "MU-06",
+     "MU-10"
+    ]
+   },
+   {
+    "id": "noche",
+    "titulo": "Noche especial",
+    "imagen": "muestra/urbana/look_mujer_noche.jpg",
+    "productos": [
+     "MU-01",
+     "MU-10"
+    ]
+   },
+   {
+    "id": "casual",
+    "titulo": "Casual de fin de semana",
+    "imagen": "muestra/urbana/look_hombre_casual.jpg",
+    "productos": [
+     "MU-04",
+     "MU-07",
+     "MU-08"
+    ]
+   },
+   {
+    "id": "urbano",
+    "titulo": "Urbano",
+    "imagen": "muestra/urbana/look_hombre_urbano.jpg",
+    "productos": [
+     "MU-05",
+     "MU-07",
+     "MU-09",
+     "MU-08"
+    ]
+   },
+   {
+    "id": "malecon",
+    "titulo": "Atardecer en el malecón",
+    "imagen": "muestra/urbana/look_pareja_malecon.jpg",
+    "productos": [
+     "MU-01",
+     "MU-03",
+     "MU-07"
+    ]
+   },
+   {
+    "id": "amigos",
+    "titulo": "Salida con amigos",
+    "imagen": "muestra/urbana/look_amigos.jpg",
+    "productos": [
+     "MU-04",
+     "MU-02",
+     "MU-05",
+     "MU-08"
+    ]
+   }
+  ]
  },
  "categorias": [
   {
@@ -82,7 +172,7 @@
    "categoria": "Mujer",
    "marca": "",
    "genero": "Mujer",
-   "descripcion": "",
+   "descripcion": "Vestido midi de tirantes finos con escote suave y falda con caída. Elegante para la noche y fácil de combinar con sandalias o tacones.",
    "imagen_principal_url": "muestra/urbana/vestido_midi_negro.jpg",
    "estado": "activo",
    "destacado": "si",
@@ -101,6 +191,23 @@
      "talla": "S · M · L",
      "imagen_url": "muestra/urbana/vestido_midi_negro.jpg"
     }
+   ],
+   "galeria": [
+    "muestra/urbana/vestido_midi_negro.jpg",
+    "muestra/urbana/vestido_midi_negro_puesta.jpg",
+    "muestra/urbana/vestido_midi_negro_espalda.jpg",
+    "muestra/urbana/vestido_midi_negro_detalle.jpg"
+   ],
+   "colores": [
+    {
+     "nombre": "Negro",
+     "hex": "#141414",
+     "imagen": "muestra/urbana/vestido_midi_negro.jpg"
+    }
+   ],
+   "combina": [
+    "MU-10",
+    "MU-08"
    ]
   },
   {
@@ -110,7 +217,7 @@
    "categoria": "Mujer",
    "marca": "",
    "genero": "Mujer",
-   "descripcion": "",
+   "descripcion": "Blusa satinada de manga larga con brillo sutil y botones al frente. Queda perfecta con jean o pantalón de vestir.",
    "imagen_principal_url": "muestra/urbana/blusa_satinada_vino.jpg",
    "estado": "activo",
    "destacado": "si",
@@ -129,6 +236,23 @@
      "talla": "S · M · L",
      "imagen_url": "muestra/urbana/blusa_satinada_vino.jpg"
     }
+   ],
+   "galeria": [
+    "muestra/urbana/blusa_satinada_vino.jpg",
+    "muestra/urbana/blusa_satinada_vino_puesta.jpg",
+    "muestra/urbana/blusa_satinada_vino_espalda.jpg",
+    "muestra/urbana/blusa_satinada_vino_detalle.jpg"
+   ],
+   "colores": [
+    {
+     "nombre": "Vino",
+     "hex": "#6e1a2b",
+     "imagen": "muestra/urbana/blusa_satinada_vino.jpg"
+    }
+   ],
+   "combina": [
+    "MU-06",
+    "MU-10"
    ]
   },
   {
@@ -138,7 +262,7 @@
    "categoria": "Hombre",
    "marca": "",
    "genero": "Hombre",
-   "descripcion": "",
+   "descripcion": "Camisa oxford clásica de manga larga con bolsillo al pecho. Fresca, cómoda y lista para la oficina o el fin de semana.",
    "imagen_principal_url": "muestra/urbana/camisa_oxford_celeste.jpg",
    "estado": "activo",
    "destacado": "si",
@@ -157,6 +281,28 @@
      "talla": "S · M · L · XL",
      "imagen_url": "muestra/urbana/camisa_oxford_celeste.jpg"
     }
+   ],
+   "galeria": [
+    "muestra/urbana/camisa_oxford_celeste.jpg",
+    "muestra/urbana/camisa_oxford_celeste_puesta.jpg",
+    "muestra/urbana/camisa_oxford_celeste_espalda.jpg",
+    "muestra/urbana/camisa_oxford_celeste_detalle.jpg"
+   ],
+   "colores": [
+    {
+     "nombre": "Celeste",
+     "hex": "#a9c6e8",
+     "imagen": "muestra/urbana/camisa_oxford_celeste.jpg"
+    },
+    {
+     "nombre": "Blanca",
+     "hex": "#f7f7f5",
+     "imagen": "muestra/urbana/camisa_oxford_blanca.jpg"
+    }
+   ],
+   "combina": [
+    "MU-07",
+    "MU-08"
    ]
   },
   {
@@ -166,7 +312,7 @@
    "categoria": "Hombre",
    "marca": "",
    "genero": "Hombre",
-   "descripcion": "",
+   "descripcion": "Polo de piqué suave con cuello y tres botones. Un básico que combina con todo.",
    "imagen_principal_url": "muestra/urbana/polo_azul_marino.jpg",
    "estado": "activo",
    "destacado": "no",
@@ -185,6 +331,34 @@
      "talla": "M · L · XL",
      "imagen_url": "muestra/urbana/polo_azul_marino.jpg"
     }
+   ],
+   "galeria": [
+    "muestra/urbana/polo_azul_marino.jpg",
+    "muestra/urbana/polo_azul_marino_puesta.jpg",
+    "muestra/urbana/polo_azul_marino_espalda.jpg",
+    "muestra/urbana/polo_azul_marino_detalle.jpg"
+   ],
+   "colores": [
+    {
+     "nombre": "Azul marino",
+     "hex": "#1b2540",
+     "imagen": "muestra/urbana/polo_azul_marino.jpg"
+    },
+    {
+     "nombre": "Blanco",
+     "hex": "#f7f7f5",
+     "imagen": "muestra/urbana/polo_blanco.jpg"
+    },
+    {
+     "nombre": "Vino",
+     "hex": "#6e1a2b",
+     "imagen": "muestra/urbana/polo_vino.jpg"
+    }
+   ],
+   "combina": [
+    "MU-07",
+    "MU-08",
+    "MU-09"
    ]
   },
   {
@@ -194,7 +368,7 @@
    "categoria": "Hombre",
    "marca": "",
    "genero": "Hombre",
-   "descripcion": "",
+   "descripcion": "Chompa bomber con cierre, puños y cuello en rib. Ligera, ideal para las noches frescas.",
    "imagen_principal_url": "muestra/urbana/chompa_bomber_oliva.jpg",
    "estado": "agotado",
    "destacado": "no",
@@ -213,6 +387,24 @@
      "talla": "M · L",
      "imagen_url": "muestra/urbana/chompa_bomber_oliva.jpg"
     }
+   ],
+   "galeria": [
+    "muestra/urbana/chompa_bomber_oliva.jpg",
+    "muestra/urbana/chompa_bomber_oliva_puesta.jpg",
+    "muestra/urbana/chompa_bomber_oliva_espalda.jpg",
+    "muestra/urbana/chompa_bomber_oliva_detalle.jpg"
+   ],
+   "colores": [
+    {
+     "nombre": "Verde oliva",
+     "hex": "#56602f",
+     "imagen": "muestra/urbana/chompa_bomber_oliva.jpg"
+    }
+   ],
+   "combina": [
+    "MU-07",
+    "MU-09",
+    "MU-08"
    ]
   },
   {
@@ -222,7 +414,7 @@
    "categoria": "Jeans",
    "marca": "",
    "genero": "Mujer",
-   "descripcion": "",
+   "descripcion": "Jean mom de tiro alto, corte relajado y tobillo afinado. Cómodo y favorecedor.",
    "imagen_principal_url": "muestra/urbana/jean_mom_beige.jpg",
    "estado": "activo",
    "destacado": "si",
@@ -241,6 +433,29 @@
      "talla": "26 al 32",
      "imagen_url": "muestra/urbana/jean_mom_beige.jpg"
     }
+   ],
+   "galeria": [
+    "muestra/urbana/jean_mom_beige.jpg",
+    "muestra/urbana/jean_mom_beige_puesta.jpg",
+    "muestra/urbana/jean_mom_beige_espalda.jpg",
+    "muestra/urbana/jean_mom_beige_detalle.jpg"
+   ],
+   "colores": [
+    {
+     "nombre": "Beige",
+     "hex": "#d9ccb4",
+     "imagen": "muestra/urbana/jean_mom_beige.jpg"
+    },
+    {
+     "nombre": "Azul claro",
+     "hex": "#9db8d6",
+     "imagen": "muestra/urbana/jean_mom_azul_claro.jpg"
+    }
+   ],
+   "combina": [
+    "MU-02",
+    "MU-10",
+    "MU-08"
    ]
   },
   {
@@ -250,7 +465,7 @@
    "categoria": "Jeans",
    "marca": "",
    "genero": "Hombre",
-   "descripcion": "",
+   "descripcion": "Jean de corte recto en denim oscuro con costuras en contraste. Un clásico para cualquier ocasión.",
    "imagen_principal_url": "muestra/urbana/jean_recto_azul_oscuro.jpg",
    "estado": "activo",
    "destacado": "no",
@@ -269,6 +484,24 @@
      "talla": "28 al 36",
      "imagen_url": "muestra/urbana/jean_recto_azul_oscuro.jpg"
     }
+   ],
+   "galeria": [
+    "muestra/urbana/jean_recto_azul_oscuro.jpg",
+    "muestra/urbana/jean_recto_azul_oscuro_puesta.jpg",
+    "muestra/urbana/jean_recto_azul_oscuro_espalda.jpg",
+    "muestra/urbana/jean_recto_azul_oscuro_detalle.jpg"
+   ],
+   "colores": [
+    {
+     "nombre": "Azul oscuro",
+     "hex": "#1d2a44",
+     "imagen": "muestra/urbana/jean_recto_azul_oscuro.jpg"
+    }
+   ],
+   "combina": [
+    "MU-03",
+    "MU-04",
+    "MU-08"
    ]
   },
   {
@@ -278,7 +511,7 @@
    "categoria": "Calzado",
    "marca": "",
    "genero": "Unisex",
-   "descripcion": "",
+   "descripcion": "Deportivos blancos de cuero liso con suela cómoda. Van con jean, vestido o traje.",
    "imagen_principal_url": "muestra/urbana/deportivos_blancos.jpg",
    "estado": "activo",
    "destacado": "si",
@@ -297,6 +530,23 @@
      "talla": "36 al 43",
      "imagen_url": "muestra/urbana/deportivos_blancos.jpg"
     }
+   ],
+   "galeria": [
+    "muestra/urbana/deportivos_blancos.jpg",
+    "muestra/urbana/deportivos_blancos_puesta.jpg",
+    "muestra/urbana/deportivos_blancos_espalda.jpg",
+    "muestra/urbana/deportivos_blancos_detalle.jpg"
+   ],
+   "colores": [
+    {
+     "nombre": "Blanco",
+     "hex": "#f4f4f2",
+     "imagen": "muestra/urbana/deportivos_blancos.jpg"
+    }
+   ],
+   "combina": [
+    "MU-07",
+    "MU-04"
    ]
   },
   {
@@ -306,7 +556,7 @@
    "categoria": "Accesorios",
    "marca": "",
    "genero": "Unisex",
-   "descripcion": "",
+   "descripcion": "Gorra de algodón con visera curva y ajuste trasero. Un toque urbano para tu look.",
    "imagen_principal_url": "muestra/urbana/gorra_negra.jpg",
    "estado": "activo",
    "destacado": "no",
@@ -325,6 +575,23 @@
      "talla": "Única",
      "imagen_url": "muestra/urbana/gorra_negra.jpg"
     }
+   ],
+   "galeria": [
+    "muestra/urbana/gorra_negra.jpg",
+    "muestra/urbana/gorra_negra_puesta.jpg",
+    "muestra/urbana/gorra_negra_espalda.jpg",
+    "muestra/urbana/gorra_negra_detalle.jpg"
+   ],
+   "colores": [
+    {
+     "nombre": "Negro",
+     "hex": "#141414",
+     "imagen": "muestra/urbana/gorra_negra.jpg"
+    }
+   ],
+   "combina": [
+    "MU-05",
+    "MU-04"
    ]
   },
   {
@@ -334,7 +601,7 @@
    "categoria": "Accesorios",
    "marca": "",
    "genero": "Mujer",
-   "descripcion": "",
+   "descripcion": "Bolso de mano de cuero liso con asas cortas y herrajes dorados. Espacioso y elegante.",
    "imagen_principal_url": "muestra/urbana/bolso_mano_cafe.jpg",
    "estado": "activo",
    "destacado": "si",
@@ -353,6 +620,28 @@
      "talla": "Única",
      "imagen_url": "muestra/urbana/bolso_mano_cafe.jpg"
     }
+   ],
+   "galeria": [
+    "muestra/urbana/bolso_mano_cafe.jpg",
+    "muestra/urbana/bolso_mano_cafe_puesta.jpg",
+    "muestra/urbana/bolso_mano_cafe_espalda.jpg",
+    "muestra/urbana/bolso_mano_cafe_detalle.jpg"
+   ],
+   "colores": [
+    {
+     "nombre": "Café",
+     "hex": "#a0582a",
+     "imagen": "muestra/urbana/bolso_mano_cafe.jpg"
+    },
+    {
+     "nombre": "Negro",
+     "hex": "#141414",
+     "imagen": "muestra/urbana/bolso_mano_negro.jpg"
+    }
+   ],
+   "combina": [
+    "MU-01",
+    "MU-02"
    ]
   }
  ]

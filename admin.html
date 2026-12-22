@@ -654,9 +654,9 @@
     }
 
   </style>
-  <script src="js/config.js?v=1.3.1"></script>
-  <script src="js/licencia.js?v=1.3.1" data-rol="negocio" data-producto="Boutique" data-version="1.3.1"></script>
-  <script src="js/tienda.js?v=1.3.1"></script>
+  <script src="js/config.js?v=1.4.0"></script>
+  <script src="js/licencia.js?v=1.4.0" data-rol="negocio" data-producto="Boutique" data-version="1.4.0"></script>
+  <script src="js/tienda.js?v=1.4.0"></script>
 </head>
 
 <body>
@@ -664,7 +664,7 @@
 <header>
   <h1 data-t="nombre">BOUTIQUE</h1>
   <p>Panel del negocio</p>
-  <p id="versionPanel" class="version-panel">Pantalla 1.3.1</p>
+  <p id="versionPanel" class="version-panel">Pantalla 1.4.0</p>
 </header>
 
 <main>
@@ -2402,7 +2402,7 @@
   function mostrarVersionCloud(v) {
     const el = document.getElementById("versionPanel"); if (!el) return;
     const viejo = !v || (window.Tienda && v.split(".").map(Number).reduce((a, n, i) => a || (n !== [1, 2, 0][i] ? (n < [1, 2, 0][i] ? 1 : 2) : 0), 0) === 1);
-    el.textContent = "Pantalla 1.3.1 · Cloud " + (v || "?") + (viejo ? " · actualice el script" : " ✔");
+    el.textContent = "Pantalla 1.4.0 · Cloud " + (v || "?") + (viejo ? " · actualice el script" : " ✔");
     el.classList.toggle("version-vieja", !!viejo);
   }
 
