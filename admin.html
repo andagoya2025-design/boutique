@@ -654,15 +654,17 @@
     }
 
   </style>
-  <script src="js/config.js"></script>
-  <script src="js/licencia.js?v=1.2.0" data-rol="negocio" data-producto="Boutique" data-version="1.2.0"></script>
+  <script src="js/config.js?v=1.3.0"></script>
+  <script src="js/licencia.js?v=1.3.0" data-rol="negocio" data-producto="Boutique" data-version="1.3.0"></script>
+  <script src="js/tienda.js?v=1.3.0"></script>
 </head>
 
 <body>
 
 <header>
-  <h1>BOUTIQUE</h1>
-  <p>Panel Administrador</p>
+  <h1 data-t="nombre">BOUTIQUE</h1>
+  <p>Panel del negocio</p>
+  <p id="versionPanel" class="version-panel">Pantalla 1.3.0</p>
 </header>
 
 <main>
@@ -694,6 +696,8 @@
       <button onclick="mostrarSeccion('seccionPapelera')">Papelera</button>
       <button onclick="mostrarSeccion('seccionConfiguracion')">Configuración</button>
       <button onclick="mostrarSeccion('seccionUsuarios')">Usuarios</button>
+      <button onclick="mostrarSeccion('seccionActividad')">Actividad</button>
+      <a class="btn-ver-tienda" id="verTienda" data-x="index.html" href="index.html" target="_blank" rel="noopener">Ver mi tienda</a>
       <button onclick="cerrarSesion()" class="btn-peligro">Cerrar Sesión</button>
     </div>
 
@@ -1077,56 +1081,22 @@
     </section>
 
     <section id="seccionConfiguracion" class="oculto">
-      <h2>Configuración General</h2>
-
-      <p class="nota">
-        Esta sección permite cambiar datos generales de la tienda sin tocar código ni Google Sheets.
-      </p>
-
-      <div class="config-grid">
-        <div>
-          <label>Nombre de la tienda</label>
-          <input type="text" id="config_nombre_tienda" placeholder="Boutique">
-        </div>
-
-        <div>
-          <label>WhatsApp</label>
-          <input type="text" id="config_whatsapp" placeholder="593988951244">
-        </div>
-
-        <div>
-          <label>Correo</label>
-          <input type="text" id="config_correo" placeholder="correo@empresa.com">
-        </div>
-
-        <div>
-          <label>Instagram</label>
-          <input type="text" id="config_instagram" placeholder="https://instagram.com/...">
-        </div>
-
-        <div>
-          <label>Facebook</label>
-          <input type="text" id="config_facebook" placeholder="https://facebook.com/...">
-        </div>
-
-        <div>
-          <label>TikTok</label>
-          <input type="text" id="config_tiktok" placeholder="https://tiktok.com/@...">
-        </div>
-      </div>
-
-      <label>Mensaje de WhatsApp</label>
-      <textarea id="config_mensaje_whatsapp" placeholder="Hola, deseo información sobre Boutique."></textarea>
-
-      <label>Texto principal / slogan</label>
-      <textarea id="config_slogan" placeholder="Moda urbana, moderna y elegante para cada ocasión"></textarea>
-
+      <h2>Configuración de la tienda</h2>
+      <p class="nota">Todo lo que cambies aquí se ve en tu tienda en 2 minutos. Lo que dejes vacío no aparece.</p>
+      <div class="avance"><div class="avance-texto" id="avanceTexto">Tu tienda está lista al 0 %</div><div class="avance-barra"><span id="avanceBarra"></span></div><div class="avance-falta" id="avanceFalta"></div></div>
+      <div id="configGrupos"></div>
       <div class="acciones">
-        <button onclick="guardarConfiguracion()">Guardar Configuración</button>
-        <button onclick="cargarConfiguracionAdmin()" class="btn-secundario">Recargar Configuración</button>
+        <button onclick="guardarConfiguracion()" id="btnGuardarConfig">Guardar configuración</button>
+        <button onclick="cargarConfiguracionAdmin()" class="btn-secundario">Volver a cargar</button>
       </div>
-
       <div id="mensajeConfiguracion"></div>
+    </section>
+
+    <section id="seccionActividad" class="oculto">
+      <h2>Actividad</h2>
+      <p class="nota">Quién entró y qué cambió en la tienda (últimos 200 movimientos). Solo lo ve el administrador.</p>
+      <div class="tabla-contenedor"><table><thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Detalle</th></tr></thead><tbody id="tablaActividad"></tbody></table></div>
+      <div id="mensajeActividad"></div>
     </section>
 
 
@@ -1295,6 +1265,8 @@
       document.getElementById("loginBox").classList.add("oculto");
       document.getElementById("adminBox").classList.remove("oculto");
 
+      fetch(API_URL + "?accion=configuracion").then(r => r.json()).then(j => { if (j && j.ok) { mostrarVersionCloud((j.data || {}).version || ""); if (window.Tienda) window.Tienda.aplicar(j.data || {}); } }).catch(() => {});
+      if (json.usuario && json.usuario.rol !== "admin") document.querySelectorAll("[onclick=\"mostrarSeccion('seccionConfiguracion')\"], [onclick=\"mostrarSeccion('seccionActividad')\"], [onclick=\"mostrarSeccion('seccionUsuarios')\"]").forEach(b => b.classList.add("oculto"));
       await cargarCategorias();
       await cargarProductosAdmin();
       await cargarCategoriasAdmin();
@@ -1315,7 +1287,8 @@
       "seccionDestacados",
       "seccionPapelera",
       "seccionConfiguracion",
-      "seccionUsuarios"
+      "seccionUsuarios",
+      "seccionActividad"
     ];
 
     secciones.forEach(seccion => {
@@ -1332,6 +1305,7 @@
     if (id === "seccionPapelera") cargarPapelera();
     if (id === "seccionConfiguracion") cargarConfiguracionAdmin();
     if (id === "seccionUsuarios") cargarUsuariosAdmin();
+    if (id === "seccionActividad") cargarActividad();
   }
 
   async function cargarCategorias() {
@@ -1395,23 +1369,23 @@
 
       const tr = document.createElement("tr");
       tr.innerHTML = `
-        <td><img src="${imagen}" class="mini-img" alt="${producto.nombre || 'Producto'}"></td>
+        <td><img src="${esc(imagen)}" class="mini-img" alt="${esc(producto.nombre || 'Producto')}"></td>
         <td>
-          <strong>${producto.nombre || ''}</strong><br>
-          <small>${producto.codigo_producto || ''}</small>
+          <strong>${esc(producto.nombre || '')}</strong><br>
+          <small>${esc(producto.codigo_producto || '')}</small>
         </td>
-        <td>${producto.marca || ''}</td>
-        <td>${producto.categoria || ''}</td>
-        <td>${precio}</td>
-        <td>${stock}</td>
-        <td><span class="estado ${estadoClase}">${producto.estado || ''}</span></td>
-        <td>${producto.destacado || 'no'}</td>
+        <td>${esc(producto.marca || '')}</td>
+        <td>${esc(producto.categoria || '')}</td>
+        <td>${esc(precio)}</td>
+        <td>${esc(stock)}</td>
+        <td><span class="estado ${estadoClase}">${esc(producto.estado || '')}</span></td>
+        <td>${esc(producto.destacado || 'no')}</td>
         <td>
-          <button onclick="editarProducto('${producto.id_producto}')">Editar</button>
-          <button onclick="cambiarEstadoRapido('${producto.id_producto}', 'activo')" class="btn-ok">Activar</button>
-          <button onclick="cambiarEstadoRapido('${producto.id_producto}', 'agotado')" class="btn-secundario">Agotado</button>
-          <button onclick="cambiarEstadoRapido('${producto.id_producto}', 'oculto')" class="btn-peligro">Ocultar</button>
-          <button onclick="eliminarProductoLogico('${producto.id_producto}')" class="btn-peligro">Eliminar</button>
+          <button onclick="editarProducto('${idSeguro(producto.id_producto)}')">Editar</button>
+          <button onclick="cambiarEstadoRapido('${idSeguro(producto.id_producto)}', 'activo')" class="btn-ok">Activar</button>
+          <button onclick="cambiarEstadoRapido('${idSeguro(producto.id_producto)}', 'agotado')" class="btn-secundario">Agotado</button>
+          <button onclick="cambiarEstadoRapido('${idSeguro(producto.id_producto)}', 'oculto')" class="btn-peligro">Ocultar</button>
+          <button onclick="eliminarProductoLogico('${idSeguro(producto.id_producto)}')" class="btn-peligro">Eliminar</button>
         </td>
       `;
 
@@ -1617,17 +1591,17 @@
       const tr = document.createElement("tr");
       tr.innerHTML = `
         <td>
-          <strong>${categoria.nombre || ''}</strong><br>
-          <small>${categoria.id_categoria || ''}</small>
+          <strong>${esc(categoria.nombre || '')}</strong><br>
+          <small>${esc(categoria.id_categoria || '')}</small>
         </td>
-        <td>${categoria.descripcion || ''}</td>
-        <td><span class="estado ${estadoClase}">${categoria.estado || ''}</span></td>
-        <td>${categoria.orden || ''}</td>
+        <td>${esc(categoria.descripcion || '')}</td>
+        <td><span class="estado ${estadoClase}">${esc(categoria.estado || '')}</span></td>
+        <td>${esc(categoria.orden || '')}</td>
         <td>
-          <button onclick="editarCategoria('${categoria.id_categoria}')">Editar</button>
-          <button onclick="cambiarEstadoCategoriaRapido('${categoria.id_categoria}', 'activo')" class="btn-ok">Activar</button>
-          <button onclick="cambiarEstadoCategoriaRapido('${categoria.id_categoria}', 'oculto')" class="btn-peligro">Ocultar</button>
-          <button onclick="eliminarCategoriaLogica('${categoria.id_categoria}')" class="btn-peligro">Eliminar</button>
+          <button onclick="editarCategoria('${idSeguro(categoria.id_categoria)}')">Editar</button>
+          <button onclick="cambiarEstadoCategoriaRapido('${idSeguro(categoria.id_categoria)}', 'activo')" class="btn-ok">Activar</button>
+          <button onclick="cambiarEstadoCategoriaRapido('${idSeguro(categoria.id_categoria)}', 'oculto')" class="btn-peligro">Ocultar</button>
+          <button onclick="eliminarCategoriaLogica('${idSeguro(categoria.id_categoria)}')" class="btn-peligro">Eliminar</button>
         </td>
       `;
 
@@ -1833,49 +1807,29 @@
   }
 
 
-  function previsualizarImagenCategoria() {
+  async function previsualizarImagenCategoria() {
     const archivo = document.getElementById("cat_imagenArchivo").files[0];
-
     if (!archivo) return;
-
-    catImagenNombre = archivo.name;
-    catImagenTipo = archivo.type;
-
-    const lector = new FileReader();
-
-    lector.onload = function(e) {
-      const resultado = e.target.result;
-      document.getElementById("catPreviewImg").src = resultado;
+    try {
+      const f = await achicarFoto(archivo);
+      catImagenNombre = f.nombre; catImagenTipo = f.tipo; catImagenBase64 = f.base64;
+      document.getElementById("catPreviewImg").src = f.url;
       document.getElementById("catPreviewBox").style.display = "block";
-
-      catImagenBase64 = resultado.split(",")[1];
-
-      // Si se selecciona archivo, dejamos la URL opcional vacía para evitar confusión.
       document.getElementById("cat_imagen_url").value = "";
-    };
-
-    lector.readAsDataURL(archivo);
+      mostrarMensaje("mensajeCategorias", "Foto lista · " + tamano(f.despues) + (f.antes > f.despues ? " (achicada de " + tamano(f.antes) + ")" : ""), "ok");
+    } catch (e) { mostrarMensaje("mensajeCategorias", e.message, "error"); }
   }
 
-  function previsualizarImagen() {
+  async function previsualizarImagen() {
     const archivo = document.getElementById("imagenArchivo").files[0];
-
     if (!archivo) return;
-
-    imagenNombre = archivo.name;
-    imagenTipo = archivo.type;
-
-    const lector = new FileReader();
-
-    lector.onload = function(e) {
-      const resultado = e.target.result;
-      document.getElementById("previewImg").src = resultado;
+    try {
+      const f = await achicarFoto(archivo);
+      imagenNombre = f.nombre; imagenTipo = f.tipo; imagenBase64 = f.base64;
+      document.getElementById("previewImg").src = f.url;
       document.getElementById("previewBox").style.display = "block";
-
-      imagenBase64 = resultado.split(",")[1];
-    };
-
-    lector.readAsDataURL(archivo);
+      mostrarMensaje("mensajeAdmin", "Foto lista · " + tamano(f.despues) + (f.antes > f.despues ? " (achicada de " + tamano(f.antes) + ")" : ""), "ok");
+    } catch (e) { mostrarMensaje("mensajeAdmin", e.message, "error"); }
   }
 
   async function guardarProducto() {
@@ -2000,6 +1954,38 @@
     mostrarMensaje("mensajeLogin", "Sesión cerrada.", "ok");
   }
 
+  // 1.3.0 · todo lo que viene de la hoja se escapa antes de mostrarlo.
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+  function idSeguro(t) { return String(t == null ? "" : t).replace(/[^A-Za-z0-9_.-]/g, ""); }
+
+  // 1.3.0 · fotos achicadas en el celular antes de subir (máximo 1600 px y ~1 MB).
+  function achicarFoto(archivo) {
+    return new Promise((ok, mal) => {
+      if (!archivo || !/^image\//.test(archivo.type)) return mal(new Error("El archivo debe ser una foto."));
+      const lector = new FileReader();
+      lector.onerror = () => mal(new Error("No se pudo leer la foto."));
+      lector.onload = e => {
+        const img = new Image();
+        img.onerror = () => mal(new Error("No se pudo abrir la foto."));
+        img.onload = () => {
+          let lado = 1600, calidad = 0.85, url = "";
+          for (let i = 0; i < 6; i++) {
+            const k = Math.min(1, lado / Math.max(img.width, img.height));
+            const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+            const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+            url = c.toDataURL("image/jpeg", calidad);
+            if (url.length * 0.75 <= 1024 * 1024) break;
+            calidad -= 0.1; lado = Math.round(lado * 0.85);
+          }
+          ok({ url, base64: url.split(",")[1], tipo: "image/jpeg", nombre: String(archivo.name || "foto").replace(/\.[^.]+$/, "") + ".jpg", antes: archivo.size, despues: Math.round(url.split(",")[1].length * 0.75) });
+        };
+        img.src = e.target.result;
+      };
+      lector.readAsDataURL(archivo);
+    });
+  }
+  function tamano(b) { return b >= 1048576 ? (b / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(b / 1024)) + " KB"; }
+
   function mostrarMensaje(id, texto, tipo) {
     const div = document.getElementById(id);
     div.className = "mensaje " + tipo;
@@ -2070,18 +2056,18 @@
 
       const tr = document.createElement("tr");
       tr.innerHTML = `
-        <td><img src="${imagen}" class="mini-img" alt="${producto.nombre || 'Producto'}"></td>
-        <td><strong>${producto.nombre || ''}</strong><br><small>${producto.codigo_producto || ''}</small></td>
-        <td>${producto.categoria || ''}</td>
-        <td><span class="estado ${estadoClase}">${producto.estado || ''}</span></td>
+        <td><img src="${esc(imagen)}" class="mini-img" alt="${esc(producto.nombre || 'Producto')}"></td>
+        <td><strong>${esc(producto.nombre || '')}</strong><br><small>${esc(producto.codigo_producto || '')}</small></td>
+        <td>${esc(producto.categoria || '')}</td>
+        <td><span class="estado ${estadoClase}">${esc(producto.estado || '')}</span></td>
         <td>${esDestacado ? '<span class="estrella">⭐ Sí</span>' : 'No'}</td>
         <td>
           ${
             esDestacado
-              ? `<button onclick="cambiarDestacadoRapido('${producto.id_producto}', 'no')" class="btn-secundario">Quitar destacado</button>`
-              : `<button onclick="cambiarDestacadoRapido('${producto.id_producto}', 'si')" class="btn-ok">Marcar destacado</button>`
+              ? `<button onclick="cambiarDestacadoRapido('${idSeguro(producto.id_producto)}', 'no')" class="btn-secundario">Quitar destacado</button>`
+              : `<button onclick="cambiarDestacadoRapido('${idSeguro(producto.id_producto)}', 'si')" class="btn-ok">Marcar destacado</button>`
           }
-          <button onclick="editarProducto('${producto.id_producto}')">Editar producto</button>
+          <button onclick="editarProducto('${idSeguro(producto.id_producto)}')">Editar producto</button>
         </td>
       `;
 
@@ -2218,11 +2204,11 @@
 
       const tr = document.createElement("tr");
       tr.innerHTML = `
-        <td><img src="${imagen}" class="mini-img" alt="${producto.nombre || 'Producto'}"></td>
-        <td><strong>${producto.nombre || ''}</strong><br><small>${producto.codigo_producto || ''}</small></td>
-        <td>${producto.categoria || ''}</td>
-        <td>${precio}</td>
-        <td><button onclick="restaurarProducto('${producto.id_producto}')" class="btn-ok">Restaurar</button></td>
+        <td><img src="${esc(imagen)}" class="mini-img" alt="${esc(producto.nombre || 'Producto')}"></td>
+        <td><strong>${esc(producto.nombre || '')}</strong><br><small>${esc(producto.codigo_producto || '')}</small></td>
+        <td>${esc(producto.categoria || '')}</td>
+        <td>${esc(precio)}</td>
+        <td><button onclick="restaurarProducto('${idSeguro(producto.id_producto)}')" class="btn-ok">Restaurar</button></td>
       `;
 
       tbody.appendChild(tr);
@@ -2241,10 +2227,10 @@
     categorias.forEach(categoria => {
       const tr = document.createElement("tr");
       tr.innerHTML = `
-        <td><strong>${categoria.nombre || ''}</strong><br><small>${categoria.id_categoria || ''}</small></td>
-        <td>${categoria.descripcion || ''}</td>
-        <td>${categoria.orden || ''}</td>
-        <td><button onclick="restaurarCategoria('${categoria.id_categoria}')" class="btn-ok">Restaurar</button></td>
+        <td><strong>${esc(categoria.nombre || '')}</strong><br><small>${esc(categoria.id_categoria || '')}</small></td>
+        <td>${esc(categoria.descripcion || '')}</td>
+        <td>${esc(categoria.orden || '')}</td>
+        <td><button onclick="restaurarCategoria('${idSeguro(categoria.id_categoria)}')" class="btn-ok">Restaurar</button></td>
       `;
 
       tbody.appendChild(tr);
@@ -2314,70 +2300,161 @@
     }
   }
 
+  // 1.3.0 · Configuración por grupos, con % de avance y fotos (logo, portada, compartir).
+  const GRUPOS_CONFIG = [
+    { titulo: "Datos de la tienda", campos: [
+      ["nombre_tienda", "Nombre de la tienda", "Ej.: Moda Valentina", 1],
+      ["slogan", "Frase corta", "Ej.: Moda que te define", 1],
+      ["logo_url", "Logo", "", 1, "foto"],
+      ["color_principal", "Color principal", "", 0, "color"],
+      ["color_fondo", "Color de la barra y el pie", "", 0, "color"],
+      ["color_acento", "Color de los enlaces", "", 0, "color"] ] },
+    { titulo: "Portada", campos: [
+      ["portada_url", "Foto de portada (horizontal)", "", 1, "foto"],
+      ["portada_titulo", "Título grande", "Ej.: Nueva colección", 1],
+      ["portada_subtitulo", "Texto debajo del título", "Ej.: Estilo que te define", 0, "area"] ] },
+    { titulo: "Lo que prometes (solo lo que sí cumples)", nota: "Ej.: «Envíos a Guayaquil», «Cambios en 7 días». Si lo dejas vacío no aparece.", campos: [
+      ["promesa_1", "Promesa 1", "Ej.: Atención por WhatsApp", 0], ["promesa_1_detalle", "Detalle 1", "", 0],
+      ["promesa_2", "Promesa 2", "Ej.: Envíos a todo el país", 0], ["promesa_2_detalle", "Detalle 2", "", 0],
+      ["promesa_3", "Promesa 3", "Ej.: Tienda física en Guayaquil", 0], ["promesa_3_detalle", "Detalle 3", "", 0] ] },
+    { titulo: "Sobre nosotros", campos: [
+      ["sobre_titulo", "Título", "Sobre nosotros", 0], ["sobre_texto", "Texto", "Cuenta en 2 o 3 líneas quiénes son", 1, "area"] ] },
+    { titulo: "Dirección y horario", campos: [
+      ["direccion", "Dirección", "Ej.: Av. 9 de Octubre y Boyacá, local 12", 1], ["ciudad", "Ciudad", "Ej.: Guayaquil", 1],
+      ["horario", "Horario", "Ej.: Lunes a sábado 10:00 a 19:00", 1, "area"],
+      ["mapa_url", "Mapa de Google (opcional)", "Pega el enlace de «Insertar un mapa» (empieza con https://www.google.com/maps/embed)", 0] ] },
+    { titulo: "WhatsApp y redes", campos: [
+      ["whatsapp", "WhatsApp del negocio", "Ej.: 0991234567", 1, "tel"],
+      ["mensaje_whatsapp", "Primer mensaje del cliente", "Hola, vengo de la página web. Me interesa este producto:", 0, "area"],
+      ["instagram", "Instagram", "Ej.: @mitienda", 1], ["facebook", "Facebook", "Ej.: mitienda o enlace", 0],
+      ["tiktok", "TikTok", "Ej.: @mitienda", 0], ["correo", "Correo", "Ej.: ventas@mitienda.com", 0, "email"] ] },
+    { titulo: "Google y compartir", campos: [
+      ["descripcion_google", "Descripción para Google", "Ej.: Ropa para dama en Guayaquil. Vestidos, jeans y accesorios.", 1, "area"],
+      ["imagen_compartir", "Foto al compartir el enlace", "", 0, "foto"] ] }
+  ];
+  let configActual = {};
+
+  function pintarConfiguracion(conf) {
+    configActual = conf || {};
+    const caja = document.getElementById("configGrupos");
+    caja.innerHTML = GRUPOS_CONFIG.map((g, i) => `
+      <details class="grupo-config" ${i < 2 ? "open" : ""}>
+        <summary>${esc(g.titulo)}<span class="grupo-estado" data-grupo="${i}"></span></summary>
+        ${g.nota ? `<p class="nota">${esc(g.nota)}</p>` : ""}
+        <div class="config-grid">${g.campos.map(c => campoConfig(c, configActual[c[0]])).join("")}</div>
+      </details>`).join("");
+    caja.querySelectorAll("[data-clave]").forEach(el => el.addEventListener("input", calcularAvance));
+    calcularAvance();
+  }
+
+  function campoConfig(c, valor) {
+    const [clave, etiqueta, ayuda, , tipo] = c, v = valor == null ? "" : String(valor), id = "config_" + clave;
+    if (tipo === "foto") {
+      const img = v ? convertirImagenDrive(v) : "";
+      return `<div class="campo-foto"><label>${esc(etiqueta)}</label>
+        <div class="foto-config"><img id="${id}_vista" src="${esc(img)}" alt="" class="${img ? "" : "oculto"}"><span id="${id}_vacio" class="${img ? "oculto" : ""}">Sin foto</span></div>
+        <input type="hidden" id="${id}" data-clave="${clave}" value="${esc(v)}">
+        <label class="btn-foto">Elegir foto<input type="file" accept="image/*" onchange="subirFotoConfig('${clave}', this)"></label>
+        ${v ? `<button type="button" class="btn-secundario" onclick="quitarFotoConfig('${clave}')">Quitar</button>` : ""}
+        <small id="${id}_info"></small></div>`;
+    }
+    if (tipo === "color") return `<div><label>${esc(etiqueta)}</label><input type="color" id="${id}" data-clave="${clave}" value="${esc(/^#[0-9a-f]{6}$/i.test(v) ? v : "#c9a227")}"></div>`;
+    if (tipo === "area") return `<div class="campo-ancho"><label for="${id}">${esc(etiqueta)}</label><textarea id="${id}" data-clave="${clave}" placeholder="${esc(ayuda)}">${esc(v)}</textarea></div>`;
+    return `<div><label for="${id}">${esc(etiqueta)}</label><input type="${tipo === "tel" ? "tel" : tipo === "email" ? "email" : "text"}" id="${id}" data-clave="${clave}" placeholder="${esc(ayuda)}" value="${esc(v)}"></div>`;
+  }
+
+  function calcularAvance() {
+    let total = 0, listos = 0; const faltan = [];
+    GRUPOS_CONFIG.forEach((g, i) => {
+      let gt = 0, gl = 0;
+      g.campos.forEach(c => { if (!c[3]) return; gt++; total++; const el = document.getElementById("config_" + c[0]); if (el && String(el.value).trim()) { gl++; listos++; } else faltan.push(c[1]); });
+      const marca = document.querySelector(`[data-grupo="${i}"]`); if (marca) marca.textContent = gt ? (gl === gt ? " ✓" : ` ${gl}/${gt}`) : "";
+    });
+    const pct = total ? Math.round(listos * 100 / total) : 100;
+    document.getElementById("avanceTexto").textContent = pct === 100 ? "Tu tienda está completa ✓" : "Tu tienda está lista al " + pct + " %";
+    document.getElementById("avanceBarra").style.width = pct + "%";
+    document.getElementById("avanceFalta").textContent = faltan.length ? "Falta: " + faltan.slice(0, 4).join(", ") + (faltan.length > 4 ? "…" : "") : "";
+  }
+
+  async function subirFotoConfig(clave, input) {
+    const archivo = input.files && input.files[0]; if (!archivo) return;
+    const id = "config_" + clave, info = document.getElementById(id + "_info");
+    try {
+      info.textContent = "Achicando la foto…";
+      const f = await achicarFoto(archivo);
+      document.getElementById(id + "_vista").src = f.url; document.getElementById(id + "_vista").classList.remove("oculto"); document.getElementById(id + "_vacio").classList.add("oculto");
+      info.textContent = "Subiendo · " + tamano(f.despues) + "…";
+      const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ accion: "subirImagenConfig", clave, imagen_base64: f.base64, imagen_tipo: f.tipo, imagen_nombre: clave + "-" + f.nombre }) });
+      const json = await res.json();
+      if (!json.ok) { info.textContent = json.mensaje || "No se pudo subir la foto."; return; }
+      document.getElementById(id).value = json.url || ""; configActual[clave] = json.url || "";
+      info.textContent = "Foto lista · " + tamano(f.despues) + (f.antes > f.despues ? " (achicada de " + tamano(f.antes) + ")" : "");
+      calcularAvance();
+    } catch (e) { info.textContent = /subirImagenConfig|no existe|desconocida/i.test(e.message) ? "Actualice el script de la hoja a la versión 1.2.0." : e.message; }
+    input.value = "";
+  }
+  function quitarFotoConfig(clave) {
+    const id = "config_" + clave; document.getElementById(id).value = "";
+    document.getElementById(id + "_vista").classList.add("oculto"); document.getElementById(id + "_vacio").classList.remove("oculto");
+    document.getElementById(id + "_info").textContent = "Se quitará al guardar."; calcularAvance();
+  }
+
+  function mostrarVersionCloud(v) {
+    const el = document.getElementById("versionPanel"); if (!el) return;
+    const viejo = !v || (window.Tienda && v.split(".").map(Number).reduce((a, n, i) => a || (n !== [1, 2, 0][i] ? (n < [1, 2, 0][i] ? 1 : 2) : 0), 0) === 1);
+    el.textContent = "Pantalla 1.3.0 · Cloud " + (v || "?") + (viejo ? " · actualice el script" : " ✔");
+    el.classList.toggle("version-vieja", !!viejo);
+  }
+
   async function cargarConfiguracionAdmin() {
     try {
+      mostrarMensaje("mensajeConfiguracion", "Cargando…", "ok");
       const res = await fetch(API_URL + "?accion=configuracion");
       const json = await res.json();
-
-      if (!json.ok) {
-        mostrarMensaje("mensajeConfiguracion", json.mensaje || "No se pudo cargar configuración.", "error");
-        return;
-      }
-
-      const config = json.data || {};
-
-      document.getElementById("config_nombre_tienda").value = config.nombre_tienda || "";
-      document.getElementById("config_whatsapp").value = config.whatsapp || "";
-      document.getElementById("config_correo").value = config.correo || "";
-      document.getElementById("config_instagram").value = config.instagram || "";
-      document.getElementById("config_facebook").value = config.facebook || "";
-      document.getElementById("config_tiktok").value = config.tiktok || "";
-      document.getElementById("config_mensaje_whatsapp").value = config.mensaje_whatsapp || "";
-      document.getElementById("config_slogan").value = config.slogan || "";
-
-      mostrarMensaje("mensajeConfiguracion", "Configuración cargada correctamente.", "ok");
-
+      if (!json.ok) { mostrarMensaje("mensajeConfiguracion", json.mensaje || "No se pudo cargar la configuración.", "error"); return; }
+      pintarConfiguracion(json.data || {});
+      mostrarVersionCloud((json.data || {}).version || "");
+      document.getElementById("mensajeConfiguracion").className = ""; document.getElementById("mensajeConfiguracion").innerText = "";
     } catch (error) {
-      mostrarMensaje("mensajeConfiguracion", "Error al cargar configuración.", "error");
+      mostrarMensaje("mensajeConfiguracion", "No se pudo conectar. Revise su internet.", "error");
       console.error(error);
     }
   }
 
+  function abrirCampo(clave) {
+    const el = document.getElementById("config_" + clave); if (!el) return;
+    const g = el.closest("details"); if (g) g.open = true;
+    el.focus(); el.scrollIntoView({ block: "center" });
+  }
+
   async function guardarConfiguracion() {
-    const valores = {
-      nombre_tienda: document.getElementById("config_nombre_tienda").value.trim(),
-      whatsapp: document.getElementById("config_whatsapp").value.trim(),
-      correo: document.getElementById("config_correo").value.trim(),
-      instagram: document.getElementById("config_instagram").value.trim(),
-      facebook: document.getElementById("config_facebook").value.trim(),
-      tiktok: document.getElementById("config_tiktok").value.trim(),
-      mensaje_whatsapp: document.getElementById("config_mensaje_whatsapp").value.trim(),
-      slogan: document.getElementById("config_slogan").value.trim()
-    };
-
+    const valores = {};
+    document.querySelectorAll("#configGrupos [data-clave]").forEach(el => { valores[el.getAttribute("data-clave")] = String(el.value || "").trim(); });
+    if (valores.whatsapp && valores.whatsapp.replace(/\D/g, "").length < 9) { abrirCampo("whatsapp"); mostrarMensaje("mensajeConfiguracion", "Revise el WhatsApp: escriba el número completo, por ejemplo 0991234567.", "error"); return; }
+    if (valores.correo && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(valores.correo)) { abrirCampo("correo"); mostrarMensaje("mensajeConfiguracion", "Revise el correo.", "error"); return; }
+    if (valores.mapa_url && !/^https:\/\/(www\.)?google\.[a-z.]+\/maps\/embed/i.test(valores.mapa_url)) { abrirCampo("mapa_url"); mostrarMensaje("mensajeConfiguracion", "El mapa debe ser el enlace de «Insertar un mapa» de Google Maps (empieza con https://www.google.com/maps/embed).", "error"); return; }
+    const boton = document.getElementById("btnGuardarConfig"); boton.disabled = true; boton.textContent = "Guardando…";
     try {
-      const res = await fetch(API_URL, {
-        method: "POST",
-        body: JSON.stringify({
-          accion: "actualizarConfiguracion",
-          usuario: usuarioActivo || "admin",
-          valores
-        })
-      });
-
+      const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ accion: "actualizarConfiguracion", usuario: usuarioActivo || "admin", valores }) });
       const json = await res.json();
-
-      if (!json.ok) {
-        mostrarMensaje("mensajeConfiguracion", json.mensaje || "No se pudo guardar configuración.", "error");
-        return;
-      }
-
-      mostrarMensaje("mensajeConfiguracion", "Configuración guardada correctamente.", "ok");
-
+      if (!json.ok) { mostrarMensaje("mensajeConfiguracion", json.mensaje || "No se pudo guardar.", "error"); return; }
+      mostrarMensaje("mensajeConfiguracion", "Guardado ✓ Tu tienda se actualiza en 2 minutos.", "ok");
     } catch (error) {
-      mostrarMensaje("mensajeConfiguracion", "Error al conectar con el servidor.", "error");
+      mostrarMensaje("mensajeConfiguracion", "No se pudo conectar. Revise su internet.", "error");
       console.error(error);
-    }
+    } finally { boton.disabled = false; boton.textContent = "Guardar configuración"; }
+  }
+
+  async function cargarActividad() {
+    const tbody = document.getElementById("tablaActividad");
+    tbody.innerHTML = '<tr><td colspan="4">Cargando…</td></tr>';
+    try {
+      const res = await fetch(API_URL + "?accion=registroAdmin");
+      const json = await res.json();
+      if (!json.ok) { tbody.innerHTML = '<tr><td colspan="4">' + esc(json.mensaje || "No se pudo cargar la actividad.") + '</td></tr>'; return; }
+      const filas = json.data || [];
+      tbody.innerHTML = filas.length ? filas.map(r => `<tr><td>${esc(r.fecha)}</td><td>${esc(r.usuario)}</td><td>${esc(r.accion)}</td><td>${esc(r.detalle)}</td></tr>`).join("") : '<tr><td colspan="4">Aún no hay movimientos.</td></tr>';
+    } catch (e) { tbody.innerHTML = '<tr><td colspan="4">No se pudo conectar.</td></tr>'; }
   }
 
 
@@ -2421,20 +2498,20 @@
 
       const tr = document.createElement("tr");
       tr.innerHTML = `
-        <td>${u.id_usuario || ''}</td>
-        <td><strong>${u.usuario || ''}</strong></td>
-        <td>${u.nombre || ''}</td>
-        <td><span class="rol-badge">${u.rol || ''}</span></td>
-        <td><span class="estado ${estadoClase}">${u.estado || ''}</span></td>
-        <td>${u.ultimo_acceso || ''}</td>
+        <td>${esc(u.id_usuario || '')}</td>
+        <td><strong>${esc(u.usuario || '')}</strong></td>
+        <td>${esc(u.nombre || '')}</td>
+        <td><span class="rol-badge">${esc(u.rol || '')}</span></td>
+        <td><span class="estado ${estadoClase}">${esc(u.estado || '')}</span></td>
+        <td>${esc(u.ultimo_acceso || '')}</td>
         <td>
-          <button onclick="editarUsuarioAdmin('${u.id_usuario}')">Editar</button>
+          <button onclick="editarUsuarioAdmin('${idSeguro(u.id_usuario)}')">Editar</button>
           ${
             String(u.estado || "").toLowerCase() === "activo"
-              ? `<button onclick="cambiarEstadoUsuarioAdmin('${u.id_usuario}', 'inactivo')" class="btn-secundario">Desactivar</button>`
-              : `<button onclick="cambiarEstadoUsuarioAdmin('${u.id_usuario}', 'activo')" class="btn-ok">Activar</button>`
+              ? `<button onclick="cambiarEstadoUsuarioAdmin('${idSeguro(u.id_usuario)}', 'inactivo')" class="btn-secundario">Desactivar</button>`
+              : `<button onclick="cambiarEstadoUsuarioAdmin('${idSeguro(u.id_usuario)}', 'activo')" class="btn-ok">Activar</button>`
           }
-          <button onclick="cambiarClaveUsuarioAdmin('${u.id_usuario}')" class="btn-secundario">Cambiar clave</button>
+          <button onclick="cambiarClaveUsuarioAdmin('${idSeguro(u.id_usuario)}')" class="btn-secundario">Cambiar clave</button>
         </td>
       `;
 
@@ -2661,6 +2738,25 @@
 </script>
 
 <style>
+  .version-panel { margin: 6px 0 0; font-size: 13px; opacity: .85; }
+  .version-panel.version-vieja { color: #f2b544; opacity: 1; font-weight: 700; }
+  .btn-ver-tienda { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #c9a227; color: #8a6d12; text-decoration: none; font-weight: 700; }
+  .avance { background: #fff8e6; border: 1px solid #f0dca0; border-radius: 14px; padding: 14px; margin: 12px 0 16px; }
+  .avance-texto { font-weight: 800; font-size: 16px; }
+  .avance-barra { height: 10px; background: #efe4c4; border-radius: 6px; overflow: hidden; margin: 8px 0 6px; }
+  .avance-barra span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #c9a227, #e6c766); transition: width .3s; }
+  .avance-falta { font-size: 13.5px; color: #6b5d3a; }
+  .grupo-config { border: 1px solid #e5e5e5; border-radius: 14px; padding: 4px 14px 14px; margin-bottom: 12px; background: #fff; }
+  .grupo-config summary { cursor: pointer; font-weight: 800; font-size: 16px; min-height: 48px; display: flex; align-items: center; gap: 8px; }
+  .grupo-estado { font-weight: 600; color: #6b6b75; font-size: 14px; }
+  .campo-ancho { grid-column: 1 / -1; }
+  .campo-foto { display: flex; flex-direction: column; gap: 8px; }
+  .foto-config { width: 100%; max-width: 260px; aspect-ratio: 16 / 9; border-radius: 12px; background: #f2f2f2; display: flex; align-items: center; justify-content: center; overflow: hidden; color: #888; font-size: 14px; }
+  .foto-config img { width: 100%; height: 100%; object-fit: contain; }
+  .btn-foto { display: inline-flex !important; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border-radius: 10px; background: #111; color: #fff; font-weight: 700; cursor: pointer; width: fit-content; }
+  .btn-foto input { display: none; }
+  .campo-foto small { font-size: 13px; color: #555; }
+  input[type="color"] { min-height: 44px; padding: 4px; width: 100%; }
   .clave-caja { position: relative; display: block; }
   .clave-caja input { padding-right: 52px !important; width: 100%; box-sizing: border-box; }
   .clave-ojito { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: transparent !important;
