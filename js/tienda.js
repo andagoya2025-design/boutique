@@ -6,9 +6,13 @@
  * Freno: localStorage boutique_sin_cache = '1' (siempre pide al servidor). */
 (function (g) {
   'use strict';
-  var VERSION = '1.3.0';
+  var VERSION = '1.3.1';
   var X = g.BOUTIQUE_X || '';
-  var LLAVE = 'boutique_cat_' + (X || 'original');
+  /* 1.3.1 · Tienda de muestra fija (?muestra=urbana): datos y fotos dentro de la página, sin hoja ni panel. */
+  var MUESTRA = '';
+  try { MUESTRA = (new URLSearchParams(location.search).get('muestra') || '').toLowerCase(); } catch (e) {}
+  if (!/^[a-z0-9-]{2,30}$/.test(MUESTRA)) MUESTRA = '';
+  var LLAVE = 'boutique_cat_' + (MUESTRA ? 'muestra_' + MUESTRA : (X || 'original'));
 
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function leerLS(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
@@ -36,6 +40,7 @@
     if (t.indexOf('/file/d/') > -1) id = t.split('/file/d/')[1].split('/')[0];
     else if (/drive\.google\.com/.test(t) && t.indexOf('id=') > -1) id = t.split('id=')[1].split('&')[0];
     if (id) return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + (ancho || 800);
+    if (/^muestra\/[a-z0-9-]+\/[\w.-]+\.(jpg|png|webp)$/i.test(t)) return t;
     return /^(https:|data:image\/)/.test(t) ? t : '';
   }
   function numero(v) { var n = Number(String(v == null ? '' : v).replace(',', '.')); return isNaN(n) ? 0 : n; }
@@ -52,10 +57,18 @@
     if (tipo === 'tiktok') return 'https://www.tiktok.com/@' + encodeURIComponent(v);
     return '';
   }
-  function conX(h) { return X ? h + (h.indexOf('?') > -1 ? '&' : '?') + 'x=' + encodeURIComponent(X) : h; }
+  function conX(h) {
+    if (MUESTRA) return h + (h.indexOf('?') > -1 ? '&' : '?') + 'muestra=' + encodeURIComponent(MUESTRA);
+    return X ? h + (h.indexOf('?') > -1 ? '&' : '?') + 'x=' + encodeURIComponent(X) : h;
+  }
 
   /* ---------- Datos: una consulta + lo último visto ---------- */
   function cargar(cb) {
+    if (MUESTRA) {
+      fetch('muestra/' + MUESTRA + '/datos.json?v=' + VERSION).then(function (r) { return r.json(); })
+        .then(function (j) { cb(j && j.configuracion ? j : null, false); }).catch(function () { cb(null, false); });
+      return;
+    }
     var guardado = localStorage.getItem('boutique_sin_cache') === '1' ? null : leerLS(LLAVE);
     if (guardado && guardado.data) cb(guardado.data, true);
     var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
@@ -92,15 +105,19 @@
     var foto = imagen(conf.imagen_compartir || conf.portada_url || conf.logo_url, 1200); if (foto) meta('og:image', foto, true);
     var mensaje = conf.mensaje_whatsapp || ('Hola, vengo de la página de ' + nombre + '.');
     $$('[data-wa]').forEach(function (a) {
-      var l = wa(conf.whatsapp, mensaje); if (l) { a.href = l; a.classList.remove('oculto'); } else a.classList.add('oculto');
+      var l = wa(conf.whatsapp, mensaje);
+      if (l) { a.href = l; a.classList.remove('oculto'); }
+      else if (MUESTRA) { a.href = '#'; a.setAttribute('data-muestra-wa', ''); a.removeAttribute('target'); a.classList.remove('oculto'); }
+      else a.classList.add('oculto');
     });
+    if (MUESTRA) $$('a[data-x="admin.html"]').forEach(function (a) { var d = a.closest('div'); (d || a).classList.add('oculto'); });
     var redes = [['instagram', 'ig', 'Instagram'], ['facebook', 'fb', 'Facebook'], ['tiktok', 'tt', 'TikTok']].map(function (r) {
       var l = red(r[0], conf[r[0]]); return l ? '<a class="red" href="' + esc(l) + '" target="_blank" rel="noopener" aria-label="' + r[2] + '">' + ico(r[1]) + '</a>' : '';
     }).join('');
     if (conf.correo && /@/.test(conf.correo)) redes += '<a class="red" href="mailto:' + esc(conf.correo) + '" aria-label="Correo">' + ico('correo') + '</a>';
     $$('[data-redes]').forEach(function (e) { e.innerHTML = redes; e.classList.toggle('oculto', !redes); });
     $$('[data-t="anio"]').forEach(function (e) { e.textContent = new Date().getFullYear(); });
-    $$('[data-t="version"]').forEach(function (e) { e.textContent = 'Versión ' + VERSION; });
+    $$('[data-t="version"]').forEach(function (e) { e.textContent = (MUESTRA ? 'Tienda de muestra · ' : '') + 'Versión ' + VERSION; });
     $$('a[data-x]').forEach(function (a) { a.href = conX(a.getAttribute('data-x')); });
   }
   function pintarLogo(nombre, logo) {
@@ -139,7 +156,8 @@
       '<div class="producto-info"><h3>' + esc(nombre) + '</h3>' +
       (detalle ? '<div class="producto-detalle">' + esc(detalle) + '</div>' : '') +
       '<div class="precio">' + (precio ? (descuento ? dinero(oferta) + '<s>' + dinero(precio) + '</s>' : dinero(precio)) : 'Consultar precio') + '</div>' +
-      (enlace ? '<a class="boton" href="' + esc(enlace) + '" target="_blank" rel="noopener">' + ico('wa') + (agotado ? 'Preguntar' : 'Consultar') + '</a>' : '') +
+      (enlace ? '<a class="boton" href="' + esc(enlace) + '" target="_blank" rel="noopener">' + ico('wa') + (agotado ? 'Preguntar' : 'Consultar') + '</a>'
+        : MUESTRA ? '<a class="boton" href="#" data-muestra-wa>' + ico('wa') + (agotado ? 'Preguntar' : 'Consultar') + '</a>' : '') +
       '</div></article>';
   }
 
@@ -167,5 +185,16 @@
 
   document.addEventListener('DOMContentLoaded', nombreRapido);
 
-  g.Tienda = { VERSION: VERSION, esc: esc, ico: ico, imagen: imagen, dinero: dinero, numero: numero, wa: wa, conX: conX, cargar: cargar, aplicar: aplicar, tarjeta: tarjeta, variante: variante, $: $, $$: $$ };
+  /* En la muestra, los botones de WhatsApp explican lo que pasaría en la tienda real. */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-muestra-wa]'); if (!b) return;
+    e.preventDefault();
+    var v = $('.aviso-muestra'); if (v) v.remove();
+    v = document.createElement('div'); v.className = 'aviso-version aviso-muestra'; v.setAttribute('role', 'status');
+    v.innerHTML = '<span>Tienda de muestra: aquí tu cliente te escribe directo a tu WhatsApp con el producto, la talla y el precio.</span><button type="button">Entendido</button>';
+    v.querySelector('button').onclick = function () { v.remove(); };
+    document.body.appendChild(v); setTimeout(function () { if (v.parentNode) v.remove(); }, 6000);
+  });
+
+  g.Tienda = { VERSION: VERSION, MUESTRA: MUESTRA, esc: esc, ico: ico, imagen: imagen, dinero: dinero, numero: numero, wa: wa, conX: conX, cargar: cargar, aplicar: aplicar, tarjeta: tarjeta, variante: variante, $: $, $$: $$ };
 })(window);

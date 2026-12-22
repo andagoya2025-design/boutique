@@ -144,3 +144,5 @@ button, input, select { font: inherit; }
   .promesa .circulo { width: 36px; height: 36px; }
   .portada .envoltura { padding-top: 48px; padding-bottom: 60px; }
 }
+.aviso-muestra { max-width: calc(100% - 24px); width: 520px; bottom: 86px; align-items: center; }
+.aviso-muestra span { flex: 1; }

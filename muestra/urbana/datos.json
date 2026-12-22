@@ -1,0 +1,359 @@
+{
+ "muestra": true,
+ "configuracion": {
+  "nombre_tienda": "Urbana Store",
+  "slogan": "Moda para todos",
+  "whatsapp": "",
+  "mensaje_whatsapp": "Hola, vengo de la página de Urbana Store. Me interesa:",
+  "instagram": "",
+  "facebook": "",
+  "tiktok": "",
+  "correo": "",
+  "logo_url": "muestra/urbana/logo.jpg",
+  "portada_url": "muestra/urbana/portada.jpg",
+  "imagen_compartir": "muestra/urbana/portada.jpg",
+  "portada_titulo": "Nueva colección",
+  "portada_subtitulo": "Moda para hombre y mujer, lista para ti.",
+  "promesa_1": "Atención por WhatsApp",
+  "promesa_1_detalle": "Te ayudamos a elegir tu talla",
+  "promesa_2": "Envíos a todo el país",
+  "promesa_2_detalle": "Servientrega 24–48 h",
+  "promesa_3": "Tienda en Guayaquil",
+  "promesa_3_detalle": "Ven y pruébatelo",
+  "sobre_titulo": "Sobre nosotros",
+  "sobre_texto": "Somos una tienda guayaquileña de moda para hombre y mujer: prendas cómodas, modernas y a buen precio.",
+  "direccion": "Av. 9 de Octubre y Boyacá",
+  "ciudad": "Guayaquil",
+  "horario": "Lunes a sábado 10:00 a 19:00",
+  "mapa_url": "",
+  "descripcion_google": "Urbana Store · tienda de muestra hecha con Boutique de IASYN.",
+  "color_principal": "#c9a227",
+  "color_fondo": "#111111",
+  "color_acento": "#b8925a",
+  "version": "muestra"
+ },
+ "categorias": [
+  {
+   "id_categoria": "MC-1",
+   "nombre": "Mujer",
+   "descripcion": "",
+   "imagen_url": "muestra/urbana/cat-mujer.jpg",
+   "estado": "activo",
+   "orden": 1
+  },
+  {
+   "id_categoria": "MC-2",
+   "nombre": "Hombre",
+   "descripcion": "",
+   "imagen_url": "muestra/urbana/cat-hombre.jpg",
+   "estado": "activo",
+   "orden": 2
+  },
+  {
+   "id_categoria": "MC-3",
+   "nombre": "Jeans",
+   "descripcion": "",
+   "imagen_url": "muestra/urbana/cat-jeans.jpg",
+   "estado": "activo",
+   "orden": 3
+  },
+  {
+   "id_categoria": "MC-4",
+   "nombre": "Calzado",
+   "descripcion": "",
+   "imagen_url": "muestra/urbana/cat-calzado.jpg",
+   "estado": "activo",
+   "orden": 4
+  },
+  {
+   "id_categoria": "MC-5",
+   "nombre": "Accesorios",
+   "descripcion": "",
+   "imagen_url": "muestra/urbana/cat-accesorios.jpg",
+   "estado": "activo",
+   "orden": 5
+  }
+ ],
+ "productos": [
+  {
+   "id_producto": "MU-01",
+   "codigo_producto": "US-001",
+   "nombre": "Vestido midi negro",
+   "categoria": "Mujer",
+   "marca": "",
+   "genero": "Mujer",
+   "descripcion": "",
+   "imagen_principal_url": "muestra/urbana/vestido_midi_negro.jpg",
+   "estado": "activo",
+   "destacado": "si",
+   "precio": 34.9,
+   "precio_oferta": 27.9,
+   "stock": 5,
+   "color": "Negro",
+   "talla": "S · M · L",
+   "fecha_creacion": "2026-12-12",
+   "variantes": [
+    {
+     "precio": 34.9,
+     "precio_oferta": 27.9,
+     "stock": 5,
+     "color": "Negro",
+     "talla": "S · M · L",
+     "imagen_url": "muestra/urbana/vestido_midi_negro.jpg"
+    }
+   ]
+  },
+  {
+   "id_producto": "MU-02",
+   "codigo_producto": "US-002",
+   "nombre": "Blusa satinada vino",
+   "categoria": "Mujer",
+   "marca": "",
+   "genero": "Mujer",
+   "descripcion": "",
+   "imagen_principal_url": "muestra/urbana/blusa_satinada_vino.jpg",
+   "estado": "activo",
+   "destacado": "si",
+   "precio": 24.9,
+   "precio_oferta": "",
+   "stock": 6,
+   "color": "Vino",
+   "talla": "S · M · L",
+   "fecha_creacion": "2026-12-13",
+   "variantes": [
+    {
+     "precio": 24.9,
+     "precio_oferta": "",
+     "stock": 6,
+     "color": "Vino",
+     "talla": "S · M · L",
+     "imagen_url": "muestra/urbana/blusa_satinada_vino.jpg"
+    }
+   ]
+  },
+  {
+   "id_producto": "MU-03",
+   "codigo_producto": "US-003",
+   "nombre": "Camisa oxford celeste",
+   "categoria": "Hombre",
+   "marca": "",
+   "genero": "Hombre",
+   "descripcion": "",
+   "imagen_principal_url": "muestra/urbana/camisa_oxford_celeste.jpg",
+   "estado": "activo",
+   "destacado": "si",
+   "precio": 29.9,
+   "precio_oferta": "",
+   "stock": 6,
+   "color": "Celeste",
+   "talla": "S · M · L · XL",
+   "fecha_creacion": "2026-12-14",
+   "variantes": [
+    {
+     "precio": 29.9,
+     "precio_oferta": "",
+     "stock": 6,
+     "color": "Celeste",
+     "talla": "S · M · L · XL",
+     "imagen_url": "muestra/urbana/camisa_oxford_celeste.jpg"
+    }
+   ]
+  },
+  {
+   "id_producto": "MU-04",
+   "codigo_producto": "US-004",
+   "nombre": "Polo azul marino",
+   "categoria": "Hombre",
+   "marca": "",
+   "genero": "Hombre",
+   "descripcion": "",
+   "imagen_principal_url": "muestra/urbana/polo_azul_marino.jpg",
+   "estado": "activo",
+   "destacado": "no",
+   "precio": 19.9,
+   "precio_oferta": 15.9,
+   "stock": 8,
+   "color": "Azul marino",
+   "talla": "M · L · XL",
+   "fecha_creacion": "2026-12-15",
+   "variantes": [
+    {
+     "precio": 19.9,
+     "precio_oferta": 15.9,
+     "stock": 8,
+     "color": "Azul marino",
+     "talla": "M · L · XL",
+     "imagen_url": "muestra/urbana/polo_azul_marino.jpg"
+    }
+   ]
+  },
+  {
+   "id_producto": "MU-05",
+   "codigo_producto": "US-005",
+   "nombre": "Chompa bomber oliva",
+   "categoria": "Hombre",
+   "marca": "",
+   "genero": "Hombre",
+   "descripcion": "",
+   "imagen_principal_url": "muestra/urbana/chompa_bomber_oliva.jpg",
+   "estado": "agotado",
+   "destacado": "no",
+   "precio": 49.9,
+   "precio_oferta": "",
+   "stock": 0,
+   "color": "Verde oliva",
+   "talla": "M · L",
+   "fecha_creacion": "2026-12-16",
+   "variantes": [
+    {
+     "precio": 49.9,
+     "precio_oferta": "",
+     "stock": 0,
+     "color": "Verde oliva",
+     "talla": "M · L",
+     "imagen_url": "muestra/urbana/chompa_bomber_oliva.jpg"
+    }
+   ]
+  },
+  {
+   "id_producto": "MU-06",
+   "codigo_producto": "US-006",
+   "nombre": "Jean mom beige",
+   "categoria": "Jeans",
+   "marca": "",
+   "genero": "Mujer",
+   "descripcion": "",
+   "imagen_principal_url": "muestra/urbana/jean_mom_beige.jpg",
+   "estado": "activo",
+   "destacado": "si",
+   "precio": 32.9,
+   "precio_oferta": "",
+   "stock": 5,
+   "color": "Beige",
+   "talla": "26 al 32",
+   "fecha_creacion": "2026-12-17",
+   "variantes": [
+    {
+     "precio": 32.9,
+     "precio_oferta": "",
+     "stock": 5,
+     "color": "Beige",
+     "talla": "26 al 32",
+     "imagen_url": "muestra/urbana/jean_mom_beige.jpg"
+    }
+   ]
+  },
+  {
+   "id_producto": "MU-07",
+   "codigo_producto": "US-007",
+   "nombre": "Jean recto azul oscuro",
+   "categoria": "Jeans",
+   "marca": "",
+   "genero": "Hombre",
+   "descripcion": "",
+   "imagen_principal_url": "muestra/urbana/jean_recto_azul_oscuro.jpg",
+   "estado": "activo",
+   "destacado": "no",
+   "precio": 34.9,
+   "precio_oferta": "",
+   "stock": 7,
+   "color": "Azul oscuro",
+   "talla": "28 al 36",
+   "fecha_creacion": "2026-12-18",
+   "variantes": [
+    {
+     "precio": 34.9,
+     "precio_oferta": "",
+     "stock": 7,
+     "color": "Azul oscuro",
+     "talla": "28 al 36",
+     "imagen_url": "muestra/urbana/jean_recto_azul_oscuro.jpg"
+    }
+   ]
+  },
+  {
+   "id_producto": "MU-08",
+   "codigo_producto": "US-008",
+   "nombre": "Deportivos blancos",
+   "categoria": "Calzado",
+   "marca": "",
+   "genero": "Unisex",
+   "descripcion": "",
+   "imagen_principal_url": "muestra/urbana/deportivos_blancos.jpg",
+   "estado": "activo",
+   "destacado": "si",
+   "precio": 45.0,
+   "precio_oferta": 38.0,
+   "stock": 4,
+   "color": "Blanco",
+   "talla": "36 al 43",
+   "fecha_creacion": "2026-12-19",
+   "variantes": [
+    {
+     "precio": 45.0,
+     "precio_oferta": 38.0,
+     "stock": 4,
+     "color": "Blanco",
+     "talla": "36 al 43",
+     "imagen_url": "muestra/urbana/deportivos_blancos.jpg"
+    }
+   ]
+  },
+  {
+   "id_producto": "MU-09",
+   "codigo_producto": "US-009",
+   "nombre": "Gorra negra",
+   "categoria": "Accesorios",
+   "marca": "",
+   "genero": "Unisex",
+   "descripcion": "",
+   "imagen_principal_url": "muestra/urbana/gorra_negra.jpg",
+   "estado": "activo",
+   "destacado": "no",
+   "precio": 12.9,
+   "precio_oferta": "",
+   "stock": 10,
+   "color": "Negro",
+   "talla": "Única",
+   "fecha_creacion": "2026-12-20",
+   "variantes": [
+    {
+     "precio": 12.9,
+     "precio_oferta": "",
+     "stock": 10,
+     "color": "Negro",
+     "talla": "Única",
+     "imagen_url": "muestra/urbana/gorra_negra.jpg"
+    }
+   ]
+  },
+  {
+   "id_producto": "MU-10",
+   "codigo_producto": "US-010",
+   "nombre": "Bolso de mano café",
+   "categoria": "Accesorios",
+   "marca": "",
+   "genero": "Mujer",
+   "descripcion": "",
+   "imagen_principal_url": "muestra/urbana/bolso_mano_cafe.jpg",
+   "estado": "activo",
+   "destacado": "si",
+   "precio": 39.9,
+   "precio_oferta": "",
+   "stock": 3,
+   "color": "Café",
+   "talla": "Única",
+   "fecha_creacion": "2026-12-21",
+   "variantes": [
+    {
+     "precio": 39.9,
+     "precio_oferta": "",
+     "stock": 3,
+     "color": "Café",
+     "talla": "Única",
+     "imagen_url": "muestra/urbana/bolso_mano_cafe.jpg"
+    }
+   ]
+  }
+ ]
+}
