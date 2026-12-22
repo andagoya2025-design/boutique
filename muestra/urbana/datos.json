@@ -120,6 +120,42 @@
      "MU-08"
     ]
    }
+  ],
+  "envio_zonas": [
+   {
+    "nombre": "Guayaquil Norte",
+    "costo": 3,
+    "tiempo": "24 h"
+   },
+   {
+    "nombre": "Guayaquil Sur y Centro",
+    "costo": 3.5,
+    "tiempo": "24 h"
+   },
+   {
+    "nombre": "Samborondón y Vía a la Costa",
+    "costo": 4.5,
+    "tiempo": "24 a 48 h"
+   },
+   {
+    "nombre": "Otras provincias (Servientrega)",
+    "costo": 6.5,
+    "tiempo": "48 a 72 h"
+   }
+  ],
+  "envio_gratis_desde": "80",
+  "retiro_tienda": "si",
+  "pago_transferencia": "si",
+  "pago_contraentrega": "si",
+  "pago_tienda": "si",
+  "cuentas_bancarias": [
+   {
+    "banco": "Banco de muestra",
+    "tipo": "Ahorros",
+    "numero": "0000-000000",
+    "titular": "Urbana Store (tienda de muestra)",
+    "cedula": ""
+   }
   ]
  },
  "categorias": [
@@ -318,7 +354,7 @@
    "destacado": "no",
    "precio": 19.9,
    "precio_oferta": 15.9,
-   "stock": 8,
+   "stock": 22,
    "color": "Azul marino",
    "talla": "M · L · XL",
    "fecha_creacion": "2026-12-15",
@@ -326,7 +362,7 @@
     {
      "precio": 19.9,
      "precio_oferta": 15.9,
-     "stock": 8,
+     "stock": 22,
      "color": "Azul marino",
      "talla": "M · L · XL",
      "imagen_url": "muestra/urbana/polo_azul_marino.jpg"
@@ -359,7 +395,18 @@
     "MU-07",
     "MU-08",
     "MU-09"
-   ]
+   ],
+   "stock_variantes": {
+    "M|Azul marino": 3,
+    "M|Blanco": 3,
+    "M|Vino": 0,
+    "L|Azul marino": 3,
+    "L|Blanco": 3,
+    "L|Vino": 3,
+    "XL|Azul marino": 3,
+    "XL|Blanco": 1,
+    "XL|Vino": 3
+   }
   },
   {
    "id_producto": "MU-05",
@@ -643,6 +690,12 @@
     "MU-01",
     "MU-02"
    ]
+  }
+ ],
+ "cupones_muestra": [
+  {
+   "codigo": "URBANA10",
+   "valor": 10
   }
  ]
 }

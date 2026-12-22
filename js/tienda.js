@@ -6,7 +6,7 @@
  * Freno: localStorage boutique_sin_cache = '1' (siempre pide al servidor). */
 (function (g) {
   'use strict';
-  var VERSION = '1.5.0';
+  var VERSION = '2.0.0';
   var X = g.BOUTIQUE_X || '';
   /* 1.3.1 · Tienda de muestra fija (?muestra=urbana): datos y fotos dentro de la página, sin hoja ni panel. */
   var MUESTRA = '';
@@ -179,6 +179,8 @@
     return { precio: precio, final: final, descuento: final < precio ? Math.round((1 - final / precio) * 100) : 0 };
   }
   function stockDe(p) { var v = variante(p); return numero(v.stock != null ? v.stock : p.stock); }
+  function mapaStock(p) { var m = p.stock_variantes; if (typeof m === 'string') { try { m = JSON.parse(m); } catch (e) { m = null; } } return m && typeof m === 'object' && !Array.isArray(m) && Object.keys(m).length ? m : null; }
+  function stockVariante(p, talla, color) { var m = mapaStock(p); if (!m) return stockDe(p); var k = (talla || '') + '|' + (color || ''); return k in m ? numero(m[k]) : 0; }
   function agotado(p) { return String(p.estado || '').toLowerCase() === 'agotado' || stockDe(p) <= 0; }
   function urlProducto(p) { return conX('producto.html?id=' + encodeURIComponent(p.id_producto || p.codigo_producto || p.nombre)); }
   function precioHTML(pr) { return pr.precio ? (pr.descuento ? dinero(pr.final) + '<s>' + dinero(pr.precio) + '</s>' : dinero(pr.precio)) : 'Consultar precio'; }
@@ -258,6 +260,13 @@
         '<b>' + dinero(numero(x.precio) * numero(x.cantidad)) + '</b></div>' +
         '<button type="button" class="quitar" data-quitar="' + i + '">Quitar</button></div></div>';
     }).join('');
+    if (ventaCompleta()) {
+      pie.innerHTML = '<div class="total"><span>Subtotal</span><b>' + dinero(totalCarrito(l)) + '</b></div>' +
+        '<small class="nota-pedido">El envío y los descuentos se calculan en el siguiente paso.</small>' +
+        '<a class="boton boton-oro ancho" href="' + esc(conX('checkout.html')) + '">Finalizar compra ' + ico('flecha') + '</a>' +
+        '<button type="button" class="boton boton-linea-osc ancho" data-cerrar-carrito>Seguir comprando</button>';
+      return;
+    }
     pie.innerHTML = '<div class="total"><span>Total</span><b>' + dinero(totalCarrito(l)) + '</b></div>' +
       '<label class="campo"><span>Tu nombre</span><input id="pedidoNombre" autocomplete="name" maxlength="60" placeholder="Ej.: María López"></label>' +
       '<label class="campo"><span>Ciudad o sector de entrega</span><input id="pedidoCiudad" autocomplete="address-level2" maxlength="80" placeholder="Ej.: Guayaquil, Urdesa"></label>' +
@@ -275,6 +284,18 @@
     if (ciudad.trim()) t += '\nEntrega: ' + ciudad.trim();
     return t;
   }
+  /* 2.0.0 · Con script 2.0 (o en la muestra) se compra en checkout.html: envío, pago, cupón y «Mi pedido». */
+  function versionScript() { return String(CONF.version || ''); }
+  function ventaCompleta() { if (MUESTRA) return true; var v = versionScript().split('.').map(Number); return (v[0] || 0) >= 2; }
+  /* Visitas: una por sesión (solo tiendas reales). */
+  function contarVisita() {
+    if (MUESTRA || !g.BOUTIQUE_API) return;
+    try { if (sessionStorage.getItem('boutique_visita')) return; sessionStorage.setItem('boutique_visita', '1'); } catch (e) { return; }
+    try { fetch(g.BOUTIQUE_API + '?accion=visita', { mode: 'no-cors' }).catch(function () {}); } catch (e) {}
+  }
+  /* Instalar como app */
+  if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {} }
+
   /* 1.5.0 · El pedido se guarda en la hoja (número #0012) y se abre WhatsApp con ese número.
      Si el script es anterior o no hay internet, igual se envía por WhatsApp, sin número. */
   var enviando = false;
@@ -380,7 +401,7 @@
   setTimeout(revisarVersion, 4000);
   setInterval(revisarVersion, 15 * 60 * 1000);
 
-  document.addEventListener('DOMContentLoaded', function () { nombreRapido(); montarCabecera(); });
+  document.addEventListener('DOMContentLoaded', function () { nombreRapido(); montarCabecera(); if (/index\.html$|\/$/.test(location.pathname)) contarVisita(); });
 
   /* En la muestra, los botones de WhatsApp explican lo que pasaría en la tienda real. */
   document.addEventListener('click', function (e) {
@@ -393,5 +414,5 @@
     document.body.appendChild(v); setTimeout(function () { if (v.parentNode) v.remove(); }, 6000);
   });
 
-  g.Tienda = { VERSION: VERSION, MUESTRA: MUESTRA, galeria: galeria, tallas: tallas, precios: precios, precioHTML: precioHTML, agotado: agotado, stockDe: stockDe, urlProducto: urlProducto, mediana: mediana, favoritos: favoritos, esFavorito: esFavorito, agregarAlCarrito: agregarAlCarrito, abrirCarrito: abrirCarrito, guiaTallas: guiaTallas, mostrarGuia: mostrarGuia, modal: modal, aviso: aviso, avisoMuestra: avisoMuestra, leerLS: leerLS, esc: esc, ico: ico, imagen: imagen, dinero: dinero, numero: numero, wa: wa, conX: conX, cargar: cargar, aplicar: aplicar, tarjeta: tarjeta, variante: variante, $: $, $$: $$ };
+  g.Tienda = { VERSION: VERSION, MUESTRA: MUESTRA, mapaStock: mapaStock, stockVariante: stockVariante, carrito: carrito, guardarCarrito: guardarCarrito, totalCarrito: totalCarrito, ventaCompleta: ventaCompleta, CONF: function () { return CONF; }, guardarLS: guardarLS, galeria: galeria, tallas: tallas, precios: precios, precioHTML: precioHTML, agotado: agotado, stockDe: stockDe, urlProducto: urlProducto, mediana: mediana, favoritos: favoritos, esFavorito: esFavorito, agregarAlCarrito: agregarAlCarrito, abrirCarrito: abrirCarrito, guiaTallas: guiaTallas, mostrarGuia: mostrarGuia, modal: modal, aviso: aviso, avisoMuestra: avisoMuestra, leerLS: leerLS, esc: esc, ico: ico, imagen: imagen, dinero: dinero, numero: numero, wa: wa, conX: conX, cargar: cargar, aplicar: aplicar, tarjeta: tarjeta, variante: variante, $: $, $$: $$ };
 })(window);

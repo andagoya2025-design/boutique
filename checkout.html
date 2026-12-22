@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Finalizar compra</title>
+  <meta name="description" content="Finaliza tu compra.">
+  <meta name="theme-color" content="#111214">
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icono-192.png">
+  <link rel="preconnect" href="https://script.google.com">
+  <link rel="preconnect" href="https://drive.google.com">
+  <link rel="stylesheet" href="css/tienda.css?v=2.0.0">
+  <script src="js/config.js?v=2.0.0"></script>
+  <script src="js/licencia.js?v=2.0.0" data-rol="publico" data-producto="Boutique" data-version="2.0.0"></script>
+  <script src="js/tienda.js?v=2.0.0"></script>
+</head>
+<body data-titulo="Finalizar compra" class="pagina-compra">
+  <header class="barra">
+    <div class="envoltura">
+      <a class="marca" data-x="index.html" href="index.html">
+        <span class="marca-logo">B</span>
+        <span style="min-width:0"><span class="marca-nombre" data-t="nombre" style="display:block">Boutique</span><span class="marca-slogan oculto" data-t="slogan" style="display:block"></span></span>
+      </a>
+      <nav class="menu" aria-label="Menú">
+        <a data-x="index.html" href="index.html">Inicio</a>
+        <a data-x="catalogo.html" href="catalogo.html">Catálogo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="envoltura compra" id="compra">
+    <nav class="migas"><a data-x="catalogo.html" href="catalogo.html">← Seguir comprando</a></nav>
+    <h1 class="compra-titulo">Finalizar compra</h1>
+    <div class="compra-grid">
+      <div class="compra-pasos">
+        <section class="caja-paso" id="pasoDatos">
+          <h2><span class="num">1</span>Tus datos</h2>
+          <div class="campos2">
+            <label class="campo"><span>Nombre y apellido</span><input id="cNombre" autocomplete="name" maxlength="60" placeholder="Ej.: María López"></label>
+            <label class="campo"><span>WhatsApp</span><input id="cTelefono" type="tel" inputmode="tel" autocomplete="tel" maxlength="15" placeholder="Ej.: 0991234567"></label>
+          </div>
+        </section>
+        <section class="caja-paso" id="pasoEntrega">
+          <h2><span class="num">2</span>Entrega</h2>
+          <div class="opciones" id="opcionesEntrega"></div>
+          <div id="camposEnvio" class="oculto">
+            <label class="campo"><span>Zona de envío</span><select id="cZona"></select></label>
+            <label class="campo"><span>Dirección</span><input id="cDireccion" autocomplete="street-address" maxlength="160" placeholder="Calle, número, manzana, villa…"></label>
+            <label class="campo"><span>Referencia (opcional)</span><input id="cReferencia" maxlength="120" placeholder="Ej.: frente al parque, portón negro"></label>
+          </div>
+        </section>
+        <section class="caja-paso" id="pasoPago">
+          <h2><span class="num">3</span>Pago</h2>
+          <div class="opciones" id="opcionesPago"></div>
+        </section>
+      </div>
+      <aside class="caja-paso resumen-compra">
+        <h2>Tu pedido</h2>
+        <ul class="resumen-items" id="resumenItems"></ul>
+        <div class="cupon"><input id="cCupon" maxlength="20" placeholder="Cupón de descuento" autocomplete="off"><button type="button" class="boton boton-linea-osc" id="aplicarCupon">Aplicar</button></div>
+        <small id="cuponInfo" class="nota-pedido"></small>
+        <div class="totales">
+          <div><span>Subtotal</span><b id="tSubtotal">$0.00</b></div>
+          <div id="filaDescuento" class="oculto"><span>Descuento</span><b id="tDescuento" class="verde">−$0.00</b></div>
+          <div id="filaEnvio"><span>Envío</span><b id="tEnvio">—</b></div>
+          <div class="total-final"><span>Total</span><b id="tTotal">$0.00</b></div>
+        </div>
+        <div class="aviso-compra oculto" id="errorCompra" role="alert"></div>
+        <button type="button" class="boton boton-oro ancho grande" id="confirmar">Confirmar pedido</button>
+        <small class="nota-pedido">Al confirmar aceptas nuestra <a data-x="privacidad.html" href="privacidad.html">política de privacidad</a>. Tus datos solo se usan para tu pedido.</small>
+      </aside>
+    </div>
+  </main>
+
+  <main class="envoltura compra oculto" id="hecho"></main>
+
+<script>
+(function () {
+  'use strict';
+  var T = window.Tienda, esc = T.esc, conf = {}, envioCosto = null, descuento = 0, cuponOk = '', enviando = false, cuponesMuestra = [];
+
+  function subtotal() { return T.totalCarrito(); }
+  function entrega() { var r = document.querySelector('[name="entrega"]:checked'); return r ? r.value : ''; }
+  function pago() { var r = document.querySelector('[name="pago"]:checked'); return r ? r.value : ''; }
+  function zonas() { return Array.isArray(conf.envio_zonas) ? conf.envio_zonas : []; }
+  function cuentas() { return Array.isArray(conf.cuentas_bancarias) ? conf.cuentas_bancarias : []; }
+  function si(v) { return String(v || '').toLowerCase() === 'si'; }
+  function tel(n) { var d = String(n || '').replace(/\D/g, ''); return d; }
+
+  function pintar(data) {
+    if (!data) { document.getElementById('compra').innerHTML = '<div class="mensaje">No pudimos cargar la tienda. <button class="boton boton-oscuro" onclick="location.reload()">Volver a intentar</button></div>'; return; }
+    conf = data.configuracion || {}; T.aplicar(conf); cuponesMuestra = data.cupones_muestra || [];
+    if (!T.ventaCompleta()) { document.getElementById('compra').innerHTML = '<div class="mensaje">Esta tienda recibe los pedidos por WhatsApp. <a class="boton boton-oscuro" href="' + esc(T.conX('catalogo.html')) + '">Volver al catálogo</a></div>'; return; }
+    var l = T.carrito();
+    if (!l.length) { document.getElementById('compra').innerHTML = '<div class="mensaje">Tu pedido está vacío. <a class="boton boton-oscuro" href="' + esc(T.conX('catalogo.html')) + '">Ver catálogo</a></div>'; return; }
+    var d = T.leerLS('boutique_cliente') || {};
+    [['cNombre', d.nombre], ['cTelefono', d.telefono], ['cDireccion', d.direccion], ['cReferencia', d.referencia]].forEach(function (x) { var el = document.getElementById(x[0]); if (!el.value) el.value = x[1] || ''; });
+    if (document.getElementById('opcionesEntrega').children.length && document.querySelector('[name="entrega"]')) { var prev = entrega(); d.entrega = prev || d.entrega; d.zona = document.getElementById('cZona').value || d.zona; }
+    var lugar = [conf.direccion, conf.ciudad].filter(Boolean).join(', ');
+    var ops = [];
+    if (si(conf.retiro_tienda)) ops.push(['retiro', 'Retiro en la tienda', lugar || 'Te avisamos cuando esté listo', 'Gratis']);
+    if (zonas().length) ops.push(['envio', 'Envío a domicilio', 'Elige tu zona', Number(conf.envio_gratis_desde) > 0 ? 'Gratis desde ' + T.dinero(conf.envio_gratis_desde) : '']);
+    document.getElementById('opcionesEntrega').innerHTML = ops.map(function (o, i) { return opcion('entrega', o[0], o[1], o[2], o[3], i === 0 && ops.length === 1 || d.entrega === o[0]); }).join('') || '<p class="nota-pedido">La tienda aún no configuró la entrega. Escríbenos por WhatsApp.</p>';
+    document.getElementById('cZona').innerHTML = '<option value="">Elige tu zona…</option>' + zonas().map(function (z) { return '<option value="' + esc(z.nombre) + '"' + (d.zona === z.nombre ? ' selected' : '') + '>' + esc(z.nombre) + ' · ' + (Number(z.costo) ? T.dinero(z.costo) : 'Gratis') + (z.tiempo ? ' · ' + esc(z.tiempo) : '') + '</option>'; }).join('');
+    document.getElementById('resumenItems').innerHTML = l.map(function (x) { return '<li><img src="' + esc(T.mediana(x.foto || '')) + '" alt="" width="52" height="65" onerror="this.style.visibility=\'hidden\'"><div><b>' + esc(x.nombre) + '</b><small>' + esc([x.talla ? 'Talla ' + x.talla : '', x.color].filter(Boolean).join(' · ')) + ' · ×' + x.cantidad + '</small></div><span>' + T.dinero(x.precio * x.cantidad) + '</span></li>'; }).join('');
+    pintarPago(); cambioEntrega(); totales();
+  }
+  function opcion(nombre, valor, titulo, detalle, extra, marcada) {
+    return '<label class="opcion"><input type="radio" name="' + nombre + '" value="' + valor + '"' + (marcada ? ' checked' : '') + '><span class="opcion-caja"><b>' + esc(titulo) + '</b><small>' + esc(detalle) + '</small>' + (extra ? '<em>' + esc(extra) + '</em>' : '') + '</span></label>';
+  }
+  function pintarPago() {
+    var e = entrega(), ops = [], previo = pago();
+    if (si(conf.pago_transferencia) && cuentas().length) ops.push(['transferencia', 'Transferencia o depósito', 'Te mostramos la cuenta y subes la foto del comprobante']);
+    if (e === 'envio' && si(conf.pago_contraentrega)) ops.push(['contraentrega', 'Pago contra entrega', 'Pagas al recibir tu pedido']);
+    if (e === 'retiro' && si(conf.pago_tienda)) ops.push(['tienda', 'Pago en la tienda', 'Pagas cuando retiras']);
+    document.getElementById('opcionesPago').innerHTML = ops.length ? ops.map(function (o) { return opcion('pago', o[0], o[1], o[2], '', o[0] === previo || ops.length === 1); }).join('') : '<p class="nota-pedido">' + (e ? 'No hay formas de pago para esta entrega. Escríbenos por WhatsApp.' : 'Primero elige la entrega.') + '</p>';
+  }
+  function cambioEntrega() {
+    var e = entrega();
+    document.getElementById('camposEnvio').classList.toggle('oculto', e !== 'envio');
+    pintarPago(); calcularEnvio();
+  }
+  function calcularEnvio() {
+    var e = entrega();
+    if (e === 'retiro') envioCosto = 0;
+    else if (e === 'envio') { var z = zonas().filter(function (x) { return x.nombre === document.getElementById('cZona').value; })[0]; envioCosto = z ? Number(z.costo) || 0 : null; var g = Number(conf.envio_gratis_desde) || 0; if (z && g > 0 && subtotal() >= g) envioCosto = 0; }
+    else envioCosto = null;
+    totales();
+  }
+  function totales() {
+    var st = subtotal(), env = envioCosto == null ? 0 : envioCosto;
+    document.getElementById('tSubtotal').textContent = T.dinero(st);
+    document.getElementById('filaDescuento').classList.toggle('oculto', !descuento);
+    document.getElementById('tDescuento').textContent = '−' + T.dinero(descuento);
+    document.getElementById('tEnvio').textContent = envioCosto == null ? (entrega() === 'envio' ? 'Elige tu zona' : '—') : envioCosto ? T.dinero(envioCosto) : 'Gratis';
+    document.getElementById('tTotal').textContent = T.dinero(Math.max(0, st - descuento) + env);
+  }
+  function error(texto, campo) {
+    var e = document.getElementById('errorCompra'); e.textContent = texto; e.classList.toggle('oculto', !texto);
+    var mapa = { cliente: 'cNombre', telefono: 'cTelefono', zona: 'cZona', direccion: 'cDireccion', cupon: 'cCupon', entrega: 'opcionesEntrega', pago: 'opcionesPago' };
+    if (campo && mapa[campo]) { var el = document.getElementById(mapa[campo]); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); if (el.focus) try { el.focus({ preventScroll: true }); } catch (x) {} }
+  }
+
+  async function aplicarCupon() {
+    var cod = document.getElementById('cCupon').value.trim().toUpperCase(), info = document.getElementById('cuponInfo');
+    descuento = 0; cuponOk = ''; totales();
+    if (!cod) { info.textContent = ''; return; }
+    info.textContent = 'Revisando cupón…';
+    if (T.MUESTRA) {
+      var c = cuponesMuestra.filter(function (x) { return x.codigo === cod; })[0];
+      if (!c) { info.textContent = 'Ese cupón no existe. Prueba con ' + (cuponesMuestra[0] ? cuponesMuestra[0].codigo : '') + '.'; return; }
+      descuento = Math.round(subtotal() * c.valor) / 100; cuponOk = cod; info.textContent = '✓ Cupón aplicado: −' + T.dinero(descuento); totales(); return;
+    }
+    try {
+      var j = await (await fetch(window.BOUTIQUE_API + '?accion=validarCupon&codigo=' + encodeURIComponent(cod) + '&subtotal=' + subtotal())).json();
+      if (!j.ok) { info.textContent = j.mensaje || 'Cupón no válido.'; return; }
+      descuento = Number(j.descuento) || 0; cuponOk = j.codigo || cod; info.textContent = '✓ ' + (j.mensaje || 'Cupón aplicado'); totales();
+    } catch (e) { info.textContent = 'No pudimos revisar el cupón. Intenta de nuevo.'; }
+  }
+
+  async function confirmar() {
+    if (enviando) return;
+    var nombre = document.getElementById('cNombre').value.trim(), telefono = tel(document.getElementById('cTelefono').value);
+    var e = entrega(), z = document.getElementById('cZona').value, dir = document.getElementById('cDireccion').value.trim(), ref = document.getElementById('cReferencia').value.trim(), pg = pago();
+    if (!nombre) return error('Escribe tu nombre.', 'cliente');
+    if (telefono.length < 9) return error('Escribe tu número de WhatsApp completo.', 'telefono');
+    if (!e) return error('Elige si retiras en la tienda o te lo enviamos.', 'entrega');
+    if (e === 'envio' && !z) return error('Elige tu zona de envío.', 'zona');
+    if (e === 'envio' && dir.length < 5) return error('Escribe tu dirección de entrega.', 'direccion');
+    if (!pg) return error('Elige cómo vas a pagar.', 'pago');
+    error('');
+    T.guardarLS('boutique_cliente', { nombre: nombre, telefono: telefono, entrega: e, zona: z, direccion: dir, referencia: ref });
+    var l = T.carrito(), btn = document.getElementById('confirmar');
+    enviando = true; btn.disabled = true; btn.textContent = 'Enviando tu pedido…';
+    var datos = { accion: 'crearPedido', checkout: true, cliente: nombre, telefono: telefono, entrega: e, zona: z, direccion: dir, referencia: ref, pago: pg, cupon: cuponOk,
+      items: l.map(function (x) { return { id: x.id, talla: x.talla, color: x.color, cantidad: x.cantidad }; }) };
+    try {
+      var r;
+      if (T.MUESTRA) {
+        var n = (Number(T.leerLS('boutique_num_muestra')) || 0) + 1; T.guardarLS('boutique_num_muestra', n);
+        var st = subtotal(), env = envioCosto || 0;
+        r = { ok: true, numero: String(n).padStart(4, '0'), codigo: 'muestra', subtotal: st, descuento: descuento, costo_envio: env, total: Math.max(0, st - descuento) + env, cuentas: pg === 'transferencia' ? cuentas() : [],
+          items: l.map(function (x) { return { id: x.id, nombre: x.nombre, talla: x.talla, color: x.color, cantidad: x.cantidad, subtotal: x.precio * x.cantidad }; }) };
+        T.guardarLS('boutique_pedido_muestra_' + r.numero, { numero: r.numero, fecha: new Date().toISOString(), estado: 'nuevo', cliente: nombre, items: r.items, subtotal: r.subtotal, descuento: r.descuento, cupon: cuponOk, costo_envio: env, total: r.total, entrega: e, zona: z, direccion: dir, pago: pg, comprobante: false, guia: '', historial: [{ estado: 'nuevo', fecha: new Date().toISOString() }], cuentas: r.cuentas, tienda: { nombre: conf.nombre_tienda, direccion: conf.direccion, ciudad: conf.ciudad, horario: conf.horario } });
+      } else {
+        var ctrl = typeof AbortController === 'function' ? new AbortController() : null, reloj = setTimeout(function () { if (ctrl) ctrl.abort(); }, 20000);
+        r = await (await fetch(window.BOUTIQUE_API, { method: 'POST', body: JSON.stringify(datos), signal: ctrl ? ctrl.signal : undefined })).json();
+        clearTimeout(reloj);
+      }
+      if (!r.ok) { error(r.mensaje || 'No pudimos enviar tu pedido.', r.campo); return; }
+      var mis = T.leerLS('boutique_mis_pedidos') || []; mis.unshift({ n: r.numero, c: r.codigo, t: r.total, f: Date.now(), x: window.BOUTIQUE_X || '', m: T.MUESTRA || '' }); T.guardarLS('boutique_mis_pedidos', mis.slice(0, 20));
+      T.guardarCarrito([]);
+      hecho(r, pg, nombre);
+    } catch (x) { error('No pudimos conectar. Revisa tu internet e intenta de nuevo. Tu pedido sigue guardado aquí.'); }
+    finally { enviando = false; btn.disabled = false; btn.textContent = 'Confirmar pedido'; }
+  }
+
+  function enlacePedido(r) { var u = new URL('pedido.html', location.href); u.search = ''; u.searchParams.set('n', r.numero); u.searchParams.set('c', r.codigo); if (window.BOUTIQUE_X) u.searchParams.set('x', window.BOUTIQUE_X); if (T.MUESTRA) u.searchParams.set('muestra', T.MUESTRA); return u.toString(); }
+  function hecho(r, pg, nombre) {
+    var link = enlacePedido(r);
+    var texto = 'Hola, soy ' + nombre + '. Hice el pedido #' + r.numero + ' en ' + (conf.nombre_tienda || 'la tienda') + ' por ' + T.dinero(r.total) + '. Mi pedido: ' + link;
+    var wa = T.wa(conf.whatsapp, texto);
+    var cuentasHtml = (r.cuentas || []).map(function (c) {
+      return '<div class="cuenta-banco"><b>' + esc(c.banco) + '</b><span>' + esc(c.tipo || 'Cuenta') + ' · <strong>' + esc(c.numero) + '</strong> <button type="button" class="copiar" data-copiar="' + esc(c.numero) + '">Copiar</button></span><small>' + esc(c.titular || '') + (c.cedula ? ' · C.I./RUC ' + esc(c.cedula) : '') + '</small></div>';
+    }).join('');
+    var caja = document.getElementById('hecho');
+    caja.innerHTML = '<div class="hecho-caja"><div class="confirmado-ico">✓</div><h1>¡Pedido #' + esc(r.numero) + ' recibido!</h1>' +
+      '<p class="nota-pedido grande-txt">Total <b>' + T.dinero(r.total) + '</b>' + (r.costo_envio ? ' (incluye envío ' + T.dinero(r.costo_envio) + ')' : '') + '.</p>' +
+      (pg === 'transferencia' ? '<div class="paso-pago"><h2>1. Transfiere ' + T.dinero(r.total) + ' a:</h2>' + cuentasHtml + '<h2>2. Sube la foto del comprobante</h2>' +
+        '<label class="boton boton-oro ancho subir-comp">Subir comprobante<input type="file" accept="image/*" id="compArchivo"></label><small class="nota-pedido" id="compInfo">También puedes subirlo después desde «Mi pedido».</small></div>'
+        : '<p>' + (pg === 'contraentrega' ? 'Pagas al recibir tu pedido. Te escribimos para coordinar la entrega.' : 'Pagas cuando retiras en la tienda. Te avisamos cuando esté listo.') + '</p>') +
+      '<div class="hecho-botones"><a class="boton boton-oscuro ancho" href="' + esc(link) + '">Ver mi pedido</a>' +
+      (wa ? '<a class="boton boton-wa ancho" href="' + esc(wa) + '" target="_blank" rel="noopener">' + T.ico('wa') + 'Avisar por WhatsApp</a>' : T.MUESTRA ? '<button type="button" class="boton boton-wa ancho" data-muestra-wa>' + T.ico('wa') + 'Avisar por WhatsApp</button>' : '') + '</div>' +
+      '<small class="nota-pedido">Guarda este enlace para ver cómo va tu pedido. También lo encuentras en esta misma página de la tienda.</small></div>';
+    document.getElementById('compra').classList.add('oculto'); caja.classList.remove('oculto'); window.scrollTo(0, 0);
+    var inp = document.getElementById('compArchivo'); if (inp) inp.onchange = function () { subirComp(inp, r); };
+  }
+  window.BoutiqueCopiar = function (t) { try { navigator.clipboard.writeText(t); T.aviso('Número copiado'); } catch (e) {} };
+  document.addEventListener('click', function (e) { var b = e.target.closest('[data-copiar]'); if (b) window.BoutiqueCopiar(b.getAttribute('data-copiar')); });
+
+  window.BoutiqueSubirComprobante = subirComp;
+  function achicar(archivo) {
+    return new Promise(function (ok, mal) {
+      var lector = new FileReader(); lector.onerror = function () { mal(new Error('No se pudo leer la foto.')); };
+      lector.onload = function (e) { var img = new Image(); img.onerror = function () { mal(new Error('Ese archivo no es una foto.')); };
+        img.onload = function () { var k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+          var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', .82).split(',')[1]); };
+        img.src = e.target.result; };
+      lector.readAsDataURL(archivo);
+    });
+  }
+  async function subirComp(inp, r) {
+    var info = document.getElementById('compInfo'), f = inp.files && inp.files[0]; if (!f) return;
+    info.textContent = 'Subiendo tu comprobante…';
+    try {
+      if (T.MUESTRA) { var m = T.leerLS('boutique_pedido_muestra_' + r.numero); if (m) { m.comprobante = true; m.historial.push({ estado: 'comprobante', fecha: new Date().toISOString() }); T.guardarLS('boutique_pedido_muestra_' + r.numero, m); } info.textContent = '✓ Comprobante recibido (muestra). En la tienda real, el negocio lo ve en su panel.'; return; }
+      var b64 = await achicar(f);
+      var j = await (await fetch(window.BOUTIQUE_API, { method: 'POST', body: JSON.stringify({ accion: 'subirComprobante', numero: r.numero, codigo: r.codigo, imagen_base64: b64, imagen_tipo: 'image/jpeg' }) })).json();
+      info.textContent = j.ok ? '✓ ' + j.mensaje : (j.mensaje || 'No se pudo subir. Intenta de nuevo.');
+    } catch (e) { info.textContent = e.message || 'No se pudo subir. Intenta de nuevo.'; }
+    inp.value = '';
+  }
+
+  document.addEventListener('change', function (e) {
+    if (e.target.name === 'entrega') cambioEntrega();
+    if (e.target.id === 'cZona') calcularEnvio();
+  });
+  document.getElementById('aplicarCupon').onclick = aplicarCupon;
+  document.getElementById('cCupon').addEventListener('keydown', function (e) { if (e.key === 'Enter') aplicarCupon(); });
+  document.getElementById('confirmar').onclick = confirmar;
+  document.addEventListener('DOMContentLoaded', function () { T.cargar(pintar); });
+})();
+</script>
+</body>
+</html>

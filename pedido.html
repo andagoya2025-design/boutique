@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Mi pedido</title>
+  <meta name="description" content="Estado de tu pedido.">
+  <meta name="theme-color" content="#111214">
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icono-192.png">
+  <link rel="preconnect" href="https://script.google.com">
+  <link rel="preconnect" href="https://drive.google.com">
+  <link rel="stylesheet" href="css/tienda.css?v=2.0.0">
+  <script src="js/config.js?v=2.0.0"></script>
+  <script src="js/licencia.js?v=2.0.0" data-rol="publico" data-producto="Boutique" data-version="2.0.0"></script>
+  <script src="js/tienda.js?v=2.0.0"></script>
+</head>
+<body data-titulo="Mi pedido" class="pagina-compra">
+  <header class="barra">
+    <div class="envoltura">
+      <a class="marca" data-x="index.html" href="index.html">
+        <span class="marca-logo">B</span>
+        <span style="min-width:0"><span class="marca-nombre" data-t="nombre" style="display:block">Boutique</span><span class="marca-slogan oculto" data-t="slogan" style="display:block"></span></span>
+      </a>
+      <nav class="menu" aria-label="Menú">
+        <a data-x="index.html" href="index.html">Inicio</a>
+        <a data-x="catalogo.html" href="catalogo.html">Catálogo</a>
+      </nav>
+    </div>
+  </header>
+  <main class="envoltura compra" id="miPedido"><div class="mensaje">Cargando tu pedido…</div></main>
+  <main class="envoltura compra oculto" id="misPedidos"></main>
+
+<script>
+(function () {
+  'use strict';
+  var T = window.Tienda, esc = T.esc, q = new URLSearchParams(location.search), num = q.get('n') || '', cod = q.get('c') || '', conf = {}, reloj = null;
+  var PASOS = { nuevo: 0, verificado: 1, enviado: 2, entregado: 3 };
+
+  function textoEstado(p) {
+    var retiro = p.entrega === 'retiro', transf = p.pago === 'transferencia';
+    return [['Recibido', 'Tu pedido llegó a la tienda'],
+      [transf ? 'Pago verificado' : 'Confirmado', transf ? 'La tienda revisó tu comprobante' : 'La tienda confirmó tu pedido'],
+      [retiro ? 'Listo para retirar' : 'Enviado', retiro ? 'Ya puedes pasar por tu pedido' : 'Tu pedido va en camino'],
+      ['Entregado', '¡Que lo disfrutes!']];
+  }
+  function fecha(f) { try { var d = new Date(f); return d.toLocaleDateString('es-EC', { day: '2-digit', month: 'short' }) + ' · ' + d.toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
+
+  function pintar(p) {
+    var caja = document.getElementById('miPedido'), paso = PASOS[p.estado] != null ? PASOS[p.estado] : 0, pasos = textoEstado(p);
+    var fechas = {}; (p.historial || []).forEach(function (h) { fechas[h.estado === 'pagado' ? 'verificado' : h.estado] = h.fecha; });
+    var claves = ['nuevo', 'verificado', 'enviado', 'entregado'];
+    var tienda = p.tienda || {}, wa = T.wa(tienda.whatsapp || conf.whatsapp, 'Hola, consulto por mi pedido #' + p.numero + '.');
+    var faltaComp = p.pago === 'transferencia' && p.estado === 'nuevo' && !p.comprobante;
+    caja.innerHTML = '<nav class="migas"><a data-x="catalogo.html" href="' + esc(T.conX('catalogo.html')) + '">← Volver a la tienda</a></nav>' +
+      '<div class="pedido-cabeza"><div><small>Pedido</small><h1>#' + esc(p.numero) + '</h1><span class="nota-pedido">' + esc(fecha(p.fecha)) + '</span></div><b class="pedido-total">' + T.dinero(p.total) + '</b></div>' +
+      (p.estado === 'cancelado' ? '<div class="aviso-compra">Este pedido fue cancelado. Si tienes dudas, escríbenos por WhatsApp.</div>' :
+      '<ol class="linea-tiempo">' + pasos.map(function (s, i) { var estado = i < paso ? 'hecho' : i === paso ? 'actual' : ''; return '<li class="' + estado + '"><span class="punto">' + (i < paso || (i === paso && i === 3) ? '✓' : i + 1) + '</span><div><b>' + esc(s[0]) + '</b><small>' + esc(fechas[claves[i]] ? fecha(fechas[claves[i]]) : s[1]) + '</small></div></li>'; }).join('') + '</ol>') +
+      (p.guia ? '<div class="caja-paso"><b>Número de guía:</b> ' + esc(p.guia) + '</div>' : '') +
+      (faltaComp ? '<div class="caja-paso paso-pago"><h2>Falta tu comprobante</h2><p class="nota-pedido">Transfiere <b>' + T.dinero(p.total) + '</b> y sube la foto para que la tienda verifique tu pago.</p>' +
+        (p.cuentas || []).map(function (c) { return '<div class="cuenta-banco"><b>' + esc(c.banco) + '</b><span>' + esc(c.tipo || 'Cuenta') + ' · <strong>' + esc(c.numero) + '</strong> <button type="button" class="copiar" data-copiar="' + esc(c.numero) + '">Copiar</button></span><small>' + esc(c.titular || '') + (c.cedula ? ' · C.I./RUC ' + esc(c.cedula) : '') + '</small></div>'; }).join('') +
+        '<label class="boton boton-oro ancho subir-comp">Subir comprobante<input type="file" accept="image/*" id="compArchivo"></label><small class="nota-pedido" id="compInfo"></small></div>' :
+        p.pago === 'transferencia' && p.estado === 'nuevo' ? '<div class="caja-paso">✓ Recibimos tu comprobante. La tienda lo está revisando.</div>' : '') +
+      '<div class="caja-paso"><h2>Tu compra</h2><ul class="resumen-items">' + (p.items || []).map(function (x) { return '<li><div><b>' + esc(x.nombre) + '</b><small>' + esc([x.talla ? 'Talla ' + x.talla : '', x.color].filter(Boolean).join(' · ')) + ' · ×' + esc(x.cantidad) + '</small></div><span>' + T.dinero(x.subtotal) + '</span></li>'; }).join('') + '</ul>' +
+        '<div class="totales"><div><span>Subtotal</span><b>' + T.dinero(p.subtotal) + '</b></div>' + (p.descuento ? '<div><span>Descuento' + (p.cupon ? ' (' + esc(p.cupon) + ')' : '') + '</span><b class="verde">−' + T.dinero(p.descuento) + '</b></div>' : '') +
+        (p.entrega === 'envio' ? '<div><span>Envío · ' + esc(p.zona) + '</span><b>' + (p.costo_envio ? T.dinero(p.costo_envio) : 'Gratis') + '</b></div>' : '') +
+        '<div class="total-final"><span>Total</span><b>' + T.dinero(p.total) + '</b></div></div>' +
+        '<p class="nota-pedido">' + (p.entrega === 'retiro' ? 'Retiro en la tienda' + (tienda.direccion ? ': ' + esc([tienda.direccion, tienda.ciudad].filter(Boolean).join(', ')) : '') + (tienda.horario ? ' · ' + esc(tienda.horario) : '') : 'Envío a: ' + esc(p.direccion || p.zona)) + '<br>Pago: ' + esc({ transferencia: 'Transferencia', contraentrega: 'Contra entrega', tienda: 'En la tienda' }[p.pago] || '—') + '</p></div>' +
+      (wa ? '<a class="boton boton-wa ancho" href="' + esc(wa) + '" target="_blank" rel="noopener">' + T.ico('wa') + 'Escribir a la tienda</a>' : T.MUESTRA ? '<button type="button" class="boton boton-wa ancho" data-muestra-wa>' + T.ico('wa') + 'Escribir a la tienda</button>' : '') +
+      (T.MUESTRA ? '<p class="nota-pedido">Pedido de muestra: en una tienda real, el estado cambia solo cuando el negocio lo actualiza en su panel.</p>' : '<p class="nota-pedido">Esta página se actualiza sola.</p>');
+    var inp = document.getElementById('compArchivo');
+    if (inp) inp.onchange = async function () {
+      var info = document.getElementById('compInfo'), f = inp.files && inp.files[0]; if (!f) return; info.textContent = 'Subiendo tu comprobante…';
+      try {
+        if (T.MUESTRA) { p.comprobante = true; (p.historial = p.historial || []).push({ estado: 'comprobante', fecha: new Date().toISOString() }); T.guardarLS('boutique_pedido_muestra_' + p.numero, p); pintar(p); return; }
+        var b64 = await achicar(f);
+        var j = await (await fetch(window.BOUTIQUE_API, { method: 'POST', body: JSON.stringify({ accion: 'subirComprobante', numero: num, codigo: cod, imagen_base64: b64, imagen_tipo: 'image/jpeg' }) })).json();
+        if (j.ok) cargar(); else info.textContent = j.mensaje || 'No se pudo subir.';
+      } catch (e) { info.textContent = e.message || 'No se pudo subir.'; }
+    };
+  }
+  function achicar(archivo) {
+    return new Promise(function (ok, mal) {
+      var lector = new FileReader(); lector.onerror = function () { mal(new Error('No se pudo leer la foto.')); };
+      lector.onload = function (e) { var img = new Image(); img.onerror = function () { mal(new Error('Ese archivo no es una foto.')); };
+        img.onload = function () { var k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+          var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', .82).split(',')[1]); };
+        img.src = e.target.result; };
+      lector.readAsDataURL(archivo);
+    });
+  }
+  async function cargar() {
+    if (T.MUESTRA) { var m = T.leerLS('boutique_pedido_muestra_' + num); if (m) pintar(m); else noEncontrado(); return; }
+    try {
+      var j = await (await fetch(window.BOUTIQUE_API + '?accion=verPedido&numero=' + encodeURIComponent(num) + '&codigo=' + encodeURIComponent(cod))).json();
+      if (!j.ok) { noEncontrado(j.mensaje); return; }
+      pintar(j.data);
+      clearTimeout(reloj); if (['entregado', 'cancelado'].indexOf(j.data.estado) < 0) reloj = setTimeout(function () { if (!document.hidden) cargar(); else reloj = setTimeout(cargar, 30000); }, 30000);
+    } catch (e) { document.getElementById('miPedido').innerHTML = '<div class="mensaje">No pudimos conectar. <button class="boton boton-oscuro" onclick="location.reload()">Volver a intentar</button></div>'; }
+  }
+  function noEncontrado(m) {
+    document.getElementById('miPedido').classList.add('oculto');
+    var mis = (T.leerLS('boutique_mis_pedidos') || []).filter(function (x) { return (x.x || '') === (window.BOUTIQUE_X || '') && (x.m || '') === (T.MUESTRA || ''); });
+    var c = document.getElementById('misPedidos'); c.classList.remove('oculto');
+    c.innerHTML = '<h1 class="compra-titulo">Mis pedidos</h1>' + (num ? '<div class="aviso-compra">' + esc(m || 'No encontramos ese pedido.') + '</div>' : '') +
+      (mis.length ? '<div class="caja-paso"><ul class="resumen-items">' + mis.map(function (x) { var u = 'pedido.html?n=' + encodeURIComponent(x.n) + '&c=' + encodeURIComponent(x.c); return '<li><div><b>Pedido #' + esc(x.n) + '</b><small>' + esc(new Date(x.f).toLocaleDateString('es-EC')) + '</small></div><a class="boton boton-linea-osc" href="' + esc(T.conX(u)) + '">Ver · ' + T.dinero(x.t) + '</a></li>'; }).join('') + '</ul></div>'
+        : '<div class="mensaje">Aquí verás los pedidos que hagas desde este teléfono.</div>') +
+      '<a class="boton boton-oscuro" href="' + esc(T.conX('catalogo.html')) + '">Ir a la tienda</a>';
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest('[data-copiar]'); if (b) { try { navigator.clipboard.writeText(b.getAttribute('data-copiar')); T.aviso('Número copiado'); } catch (x) {} } });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && !T.MUESTRA && num) cargar(); });
+  document.addEventListener('DOMContentLoaded', function () { T.cargar(function (d) { if (d) { conf = d.configuracion || {}; T.aplicar(conf); } }); if (num) cargar(); else noEncontrado(); });
+})();
+</script>
+</body>
+</html>

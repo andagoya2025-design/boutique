@@ -1,4 +1,4 @@
-/* BOUTIQUE · panel.js 1.5.0 · lo nuevo del panel del negocio.
+/* BOUTIQUE · panel.js 2.0.0 (antes 1.5.0) · lo nuevo del panel del negocio.
  * - Menú abajo en el celular (Inicio · Productos · Pedidos · Mi tienda · Más).
  * - Producto: hasta 6 fotos (se achican y suben al guardar cada una), colores con foto, tallas con un toque, «combina con».
  * - Pedidos guardados: ventas del día y del mes, estados nuevo → pagado → entregado / cancelado (el script baja o devuelve el stock).
@@ -72,12 +72,12 @@
   /* ================= Producto: tallas rápidas ================= */
   function tallaRapida(v) {
     var inp = $('talla'); if (!inp) return;
-    if (/ al /.test(v)) { inp.value = inp.value === v ? '' : v; pintarTallas(); return; }
+    if (/ al /.test(v)) { inp.value = inp.value === v ? '' : v; pintarTallas(); if (window.panelMatriz) window.panelMatriz(); return; }
     var actuales = inp.value.split(/\s*[·,\/|]\s*/).map(function (x) { return x.trim(); }).filter(function (x) { return x && !/ al /.test(x); });
     var i = actuales.indexOf(v); if (i > -1) actuales.splice(i, 1); else actuales.push(v);
     var orden = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'Única'];
     actuales.sort(function (a, b) { return (orden.indexOf(a) + 1 || 99) - (orden.indexOf(b) + 1 || 99); });
-    inp.value = actuales.join(' · '); pintarTallas();
+    inp.value = actuales.join(' · '); pintarTallas(); if (window.panelMatriz) window.panelMatriz();
   }
   function pintarTallas() {
     var inp = $('talla'), caja = $('tallasRapidas'); if (!inp || !caja) return;
@@ -101,7 +101,8 @@
       '<small class="ayuda-campo">Toca la foto de cada color para elegir cuál de las fotos del producto le corresponde. Si el producto viene en un solo color, no hace falta agregar nada.</small>';
     var ag = $('agregarColor'); if (ag) ag.onclick = function () { var g = galeria[colores.length] || galeria[0] || {}; colores.push({ nombre: '', hex: '#cccccc', imagen: g.url || '', local: g.local || '' }); pintarColores(); };
     caja.querySelectorAll('[data-c-hex]').forEach(function (el) { el.oninput = function () { colores[+el.getAttribute('data-c-hex')].hex = el.value; }; });
-    caja.querySelectorAll('[data-c-nombre]').forEach(function (el) { el.oninput = function () { colores[+el.getAttribute('data-c-nombre')].nombre = el.value; }; });
+    caja.querySelectorAll('[data-c-nombre]').forEach(function (el) { el.oninput = function () { colores[+el.getAttribute('data-c-nombre')].nombre = el.value; if (window.panelMatriz) window.panelMatriz(); }; });
+    if (window.panelMatriz) window.panelMatriz();
   }
 
   /* ================= Producto: combina con ================= */
@@ -124,8 +125,9 @@
     colores = lista(p.colores).map(function (c) { return { nombre: c.nombre || '', hex: c.hex || '#cccccc', imagen: c.imagen || '' }; });
     combina = lista(p.combina).map(String);
     pintarGaleria(); pintarTallas(); pintarCombina();
+    if (window.panelCargarStock) window.panelCargarStock(p);
   };
-  window.panelLimpiar = function () { galeria = []; colores = []; combina = []; pintarGaleria(); pintarTallas(); pintarCombina(); var i = $('galeriaInfo'); if (i) i.textContent = ''; };
+  window.panelLimpiar = function () { galeria = []; colores = []; combina = []; pintarGaleria(); pintarTallas(); pintarCombina(); var i = $('galeriaInfo'); if (i) i.textContent = ''; if (window.panelCargarStock) window.panelCargarStock({}); };
   window.panelDatosProducto = function () {
     var d = {};
     if (!cloudNuevo()) return d;
@@ -133,6 +135,7 @@
     if (d.galeria.length) d.imagen_principal_url = d.galeria[0];
     d.colores = colores.filter(function (c) { return String(c.nombre).trim(); }).map(function (c) { return { nombre: String(c.nombre).trim(), hex: c.hex, imagen: c.imagen }; });
     d.combina = combina.slice();
+    if (window.panelStockVariantes) { var sv = window.panelStockVariantes(); if (sv) d.stock_variantes = sv; }
     return d;
   };
   window.panelValidarProducto = function () {
@@ -141,55 +144,7 @@
     return '';
   };
 
-  /* ================= Pedidos ================= */
-  window.cargarPedidos = async function () {
-    var caja = $('listaPedidos'); if (!caja) return;
-    if (!cloudNuevo()) { caja.innerHTML = '<div class="aviso-script">Para guardar los pedidos, actualice el script de la hoja a la versión 1.3.0 (Implementar → Nueva versión).</div>'; return; }
-    caja.innerHTML = '<p class="nota">Cargando pedidos…</p>';
-    try {
-      var j = await (await fetch(API_URL + '?accion=pedidosAdmin')).json();
-      if (!j.ok) { caja.innerHTML = '<p class="nota">' + esc(j.mensaje || 'No se pudieron cargar los pedidos.') + '</p>'; return; }
-      pedidos = j.data || [];
-      var r = j.resumen || {};
-      $('kpiHoy').textContent = dinero(r.hoy); $('kpiMes').textContent = dinero(r.mes); $('kpiCobrar').textContent = r.por_cobrar || 0;
-      var b = document.querySelector('[data-nav="seccionPedidos"] .nav-cuenta'); if (b) { b.textContent = r.nuevos || ''; b.classList.toggle('oculto', !r.nuevos); }
-      pintarPedidos();
-    } catch (e) { caja.innerHTML = '<p class="nota">No se pudo conectar. Revise su internet.</p>'; }
-  };
   function fecha(f) { try { var d = new Date(f); return d.toLocaleDateString('es-EC', { day: '2-digit', month: '2-digit' }) + ' · ' + d.toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
-  function pintarPedidos() {
-    var caja = $('listaPedidos');
-    document.querySelectorAll('[data-filtro-pedido]').forEach(function (b) { b.classList.toggle('activo', b.getAttribute('data-filtro-pedido') === filtroPedidos); });
-    var l = pedidos.filter(function (x) { return filtroPedidos === 'todos' || x.estado === filtroPedidos; });
-    if (!l.length) { caja.innerHTML = '<div class="vacio-pedidos">' + (pedidos.length ? 'No hay pedidos con ese estado.' : 'Aún no hay pedidos. Cuando un cliente envíe su pedido desde la tienda, aparecerá aquí con su número.') + '</div>'; return; }
-    var porId = {}; (productosAdminGlobal || []).forEach(function (p) { porId[p.id_producto] = p; });
-    caja.innerHTML = l.map(function (x) {
-      var items = Array.isArray(x.items) ? x.items : [], p0 = items[0] && porId[items[0].id], f = p0 ? foto(p0.imagen_principal_url) : '';
-      var acciones = x.estado === 'nuevo' ? [['pagado', 'Marcar pagado', 'principal'], ['cancelado', 'Cancelar', '']]
-        : x.estado === 'pagado' ? [['entregado', 'Marcar entregado', 'principal'], ['cancelado', 'Cancelar', '']]
-        : x.estado === 'cancelado' ? [['nuevo', 'Reabrir', '']] : [];
-      return '<article class="pedido"><div class="pedido-cab">' + (f ? '<img src="' + esc(f) + '" alt="">' : '<span class="pedido-ico">🧾</span>') +
-        '<div class="pedido-txt"><b>#' + esc(x.numero) + (x.cliente ? ' · ' + esc(x.cliente) : '') + '</b>' +
-        '<small>' + esc([x.ciudad, fecha(x.fecha)].filter(Boolean).join(' · ')) + '</small></div><span class="est est-' + esc(x.estado) + '">' + esc(x.estado.toUpperCase()) + '</span></div>' +
-        '<ul class="pedido-items">' + items.map(function (it) { return '<li><span>' + esc(it.nombre) + esc([it.talla ? ' · ' + it.talla : '', it.color ? ' · ' + it.color : ''].join('')) + ' ×' + esc(it.cantidad) + '</span><b>' + dinero(it.subtotal) + '</b></li>'; }).join('') + '</ul>' +
-        '<div class="pedido-total"><span>Total</span><b>' + dinero(x.total) + '</b></div>' +
-        (acciones.length ? '<div class="pedido-acc">' + acciones.map(function (a) { return '<button type="button" class="' + (a[2] === 'principal' ? '' : 'btn-secundario') + '" data-pedido="' + esc(x.numero) + '" data-estado="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</div>' : '') +
-        '</article>';
-    }).join('');
-  }
-  document.addEventListener('click', async function (e) {
-    var f = e.target.closest('[data-filtro-pedido]'); if (f) { filtroPedidos = f.getAttribute('data-filtro-pedido'); pintarPedidos(); return; }
-    var b = e.target.closest('[data-pedido]'); if (!b) return;
-    var estado = b.getAttribute('data-estado'), num = b.getAttribute('data-pedido');
-    if (estado === 'cancelado' && !confirm('¿Cancelar el pedido #' + num + '? Si ya estaba pagado, el stock se devuelve.')) return;
-    b.disabled = true; b.textContent = 'Guardando…';
-    try {
-      var j = await (await fetch(API_URL, { method: 'POST', body: JSON.stringify({ accion: 'estadoPedido', numero: num, estado: estado }) })).json();
-      mostrarMensaje('mensajePedidos', j.mensaje || (j.ok ? 'Listo.' : 'No se pudo cambiar.'), j.ok ? 'ok' : 'error');
-      await window.cargarPedidos(); if (j.ok && typeof cargarProductosAdmin === 'function') cargarProductosAdmin();
-    } catch (err) { mostrarMensaje('mensajePedidos', 'No se pudo conectar.', 'error'); b.disabled = false; }
-  });
-  setInterval(function () { var s = $('seccionPedidos'); if (s && !s.classList.contains('oculto') && !document.hidden) window.cargarPedidos(); }, 60000);
 
   /* ================= Mi tienda: promo, portadas y looks ================= */
   window.cargarMiTienda = async function () {
@@ -297,9 +252,10 @@
   document.addEventListener('click', function (e) { if (e.target.id === 'hojaMas') cerrarMas(); });
 
   document.addEventListener('DOMContentLoaded', function () {
-    var t = $('talla'); if (t) t.addEventListener('input', pintarTallas);
+    var t = $('talla'); if (t) t.addEventListener('input', function () { pintarTallas(); if (window.panelMatriz) window.panelMatriz(); });
     var cb = $('combinaBuscar'); if (cb) cb.addEventListener('input', pintarCombina);
     pintarGaleria(); pintarTallas(); pintarCombina();
   });
   window.panelPintarCombina = pintarCombina;
+  window.__panel = { lista: lista, foto: foto, dinero: dinero, fecha: fecha, subir: subir, colores: function () { return colores; }, cloud: function () { return cloud; }, versionMayorIgual: versionMayorIgual };
 })();

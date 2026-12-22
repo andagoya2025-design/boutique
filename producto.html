@@ -7,12 +7,14 @@
   <meta name="description" content="Detalle del producto.">
   <meta name="theme-color" content="#111214">
   <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icono-192.png">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://drive.google.com">
-  <link rel="stylesheet" href="css/tienda.css?v=1.5.0">
-  <script src="js/config.js?v=1.5.0"></script>
-  <script src="js/licencia.js?v=1.5.0" data-rol="publico" data-producto="Boutique" data-version="1.5.0"></script>
-  <script src="js/tienda.js?v=1.5.0"></script>
+  <link rel="stylesheet" href="css/tienda.css?v=2.0.0">
+  <script src="js/config.js?v=2.0.0"></script>
+  <script src="js/licencia.js?v=2.0.0" data-rol="publico" data-producto="Boutique" data-version="2.0.0"></script>
+  <script src="js/tienda.js?v=2.0.0"></script>
 </head>
 <body data-titulo="Producto">
   <header class="barra">
@@ -51,6 +53,7 @@
       </div>
       <div>
         <h4>Información</h4>
+        <div><a data-x="pedido.html" href="pedido.html">Mis pedidos</a></div>
         <div><a data-x="privacidad.html" href="privacidad.html">Privacidad de datos</a></div>
         <div><a data-x="admin.html" href="admin.html" rel="nofollow">Acceso del negocio</a></div>
       </div>
@@ -99,7 +102,7 @@
           (ts.length ? '<div class="opcion"><div class="opcion-titulo">Talla' + (ts.length > 1 ? ': <b id="tallaNombre">elige una</b>' : ': <b>' + esc(ts[0]) + '</b>') +
             (guia ? '<button type="button" class="enlace-guia" id="verGuia">' + T.ico('regla') + 'Guía de tallas</button>' : '') + '</div>' +
             (ts.length > 1 ? '<div class="tallas">' + ts.map(function (t) { return '<button type="button" class="talla" data-talla="' + esc(t) + '"' + (ag ? ' disabled' : '') + '>' + esc(t) + '</button>'; }).join('') + '</div>' : '') + '</div>' : '') +
-          (!ag && stock > 0 && stock <= 3 ? '<div class="pocas">¡Quedan solo ' + stock + '!</div>' : '') +
+          '<div class="pocas" id="stockInfo"></div>' +
           '<div class="comprar">' +
             (ag ? '' : '<div class="cantidad grande"><button type="button" id="menos" aria-label="Menos">−</button><span id="cant">1</span><button type="button" id="mas" aria-label="Más">+</button></div>') +
             '<button type="button" class="boton boton-oro ancho" id="agregar"' + (ag ? ' disabled' : '') + '>' + T.ico('bolsa') + (ag ? 'Agotado' : '<span>Agregar<span class="txt-largo"> al pedido</span></span>') + '</button>' +
@@ -149,18 +152,31 @@
         eleccion.color = c.nombre; document.getElementById('colorNombre').textContent = c.nombre;
         var base = T.galeria(p), f = T.imagen(c.imagen, 1200);
         eleccion.fotos = +b.getAttribute('data-color') === 0 ? base : [f].filter(Boolean);
-        pintarGaleria(eleccion.fotos);
+        pintarGaleria(eleccion.fotos); disponibilidad();
       });
     });
     T.$$('.talla').forEach(function (b) {
       b.addEventListener('click', function () {
         T.$$('.talla').forEach(function (x) { x.classList.toggle('activo', x === b); });
         eleccion.talla = b.getAttribute('data-talla'); var n = document.getElementById('tallaNombre'); if (n) n.textContent = eleccion.talla;
-        document.getElementById('avisoTalla').classList.add('oculto');
+        document.getElementById('avisoTalla').classList.add('oculto'); disponibilidad();
       });
     });
+    setTimeout(disponibilidad, 0);
     var guia = document.getElementById('verGuia'); if (guia) guia.onclick = function () { T.mostrarGuia(p); };
     var maxi = Math.max(1, Math.min(stock || 1, 20));
+    var hayMapa = !!T.mapaStock(p);
+    function colorClave() { return colores.length > 1 ? eleccion.color : ''; }
+    function disponibilidad() {
+      var info = document.getElementById('stockInfo');
+      if (hayMapa) T.$$('.talla').forEach(function (b) { var n = T.stockVariante(p, b.getAttribute('data-talla'), colorClave()); b.disabled = ag || n <= 0; b.classList.toggle('sin', n <= 0); if (n <= 0 && b.classList.contains('activo')) { b.classList.remove('activo'); eleccion.talla = ts.length === 1 ? ts[0] : ''; var tn = document.getElementById('tallaNombre'); if (tn) tn.textContent = 'elige una'; } });
+      var n = hayMapa ? (eleccion.talla || ts.length <= 1 ? T.stockVariante(p, eleccion.talla || ts[0] || '', colorClave()) : -1) : stock;
+      maxi = Math.max(1, Math.min(n > 0 ? n : (stock || 1), 20));
+      if (eleccion.cantidad > maxi) { eleccion.cantidad = maxi; var c = document.getElementById('cant'); if (c) c.textContent = maxi; }
+      var sinVar = hayMapa && n === 0;
+      document.getElementById('agregar').disabled = ag || sinVar;
+      info.textContent = ag ? '' : sinVar ? 'Esta combinación se agotó. Elige otra talla o color.' : n > 0 && n <= 3 ? '¡Quedan solo ' + n + '!' : '';
+    }
     if (!ag) {
       document.getElementById('menos').onclick = function () { eleccion.cantidad = Math.max(1, eleccion.cantidad - 1); document.getElementById('cant').textContent = eleccion.cantidad; };
       document.getElementById('mas').onclick = function () { eleccion.cantidad = Math.min(maxi, eleccion.cantidad + 1); document.getElementById('cant').textContent = eleccion.cantidad; if (eleccion.cantidad === maxi) T.aviso('Es lo que tenemos disponible'); };
@@ -174,8 +190,15 @@
       var pr = T.precios(p);
       T.agregarAlCarrito({ id: String(p.id_producto), nombre: p.nombre, talla: eleccion.talla, color: colores.length > 1 ? eleccion.color : '', cantidad: eleccion.cantidad, precio: pr.final, foto: eleccion.fotos[0] || '', max: maxi });
     };
+    if (T.ventaCompleta() && !ag) { var py = document.getElementById('pedirYa'); py.innerHTML = T.ico('flecha') + 'Comprar ahora'; py.classList.remove('boton-wa'); py.classList.add('boton-oscuro'); }
     document.getElementById('pedirYa').onclick = function () {
       if (!ag && faltaTalla()) return;
+      if (!ag && T.ventaCompleta()) {
+        if (document.getElementById('agregar').disabled) return;
+        var prc = T.precios(p);
+        T.agregarAlCarrito({ id: String(p.id_producto), nombre: p.nombre, talla: eleccion.talla, color: colores.length > 1 ? eleccion.color : '', cantidad: eleccion.cantidad, precio: prc.final, foto: eleccion.fotos[0] || '', max: maxi });
+        location.href = T.conX('checkout.html'); return;
+      }
       var pr = T.precios(p);
       var texto = (ag ? 'Hola, me avisan cuando llegue: ' : (conf.mensaje_whatsapp || 'Hola, quiero comprar:') + ' ') + p.nombre +
         (eleccion.talla ? ' · Talla ' + eleccion.talla : '') + (colores.length > 1 ? ' · ' + eleccion.color : '') + (ag ? '' : ' · x' + eleccion.cantidad + ' · ' + T.dinero(pr.final * eleccion.cantidad));
