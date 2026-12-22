@@ -98,7 +98,7 @@
     }
 
     .oculto {
-      display: none;
+      display: none !important;
     }
 
     .mensaje {
@@ -654,9 +654,9 @@
     }
 
   </style>
-  <script src="js/config.js?v=1.4.0"></script>
-  <script src="js/licencia.js?v=1.4.0" data-rol="negocio" data-producto="Boutique" data-version="1.4.0"></script>
-  <script src="js/tienda.js?v=1.4.0"></script>
+  <script src="js/config.js?v=1.5.0"></script>
+  <script src="js/licencia.js?v=1.5.0" data-rol="negocio" data-producto="Boutique" data-version="1.5.0"></script>
+  <script src="js/tienda.js?v=1.5.0"></script>
 </head>
 
 <body>
@@ -664,7 +664,7 @@
 <header>
   <h1 data-t="nombre">BOUTIQUE</h1>
   <p>Panel del negocio</p>
-  <p id="versionPanel" class="version-panel">Pantalla 1.4.0</p>
+  <p id="versionPanel" class="version-panel">Pantalla 1.5.0</p>
 </header>
 
 <main>
@@ -691,6 +691,8 @@
       <button onclick="mostrarSeccion('seccionDashboard')">Dashboard</button>
       <button onclick="mostrarSeccion('seccionCrear')">Agregar Producto</button>
       <button onclick="mostrarSeccion('seccionProductos')">Productos Registrados</button>
+      <button onclick="mostrarSeccion('seccionPedidos')">Pedidos</button>
+      <button onclick="mostrarSeccion('seccionMiTienda')">Mi tienda</button>
       <button onclick="mostrarSeccion('seccionCategorias')">Categorías</button>
       <button onclick="mostrarSeccion('seccionDestacados')">Destacados</button>
       <button onclick="mostrarSeccion('seccionPapelera')">Papelera</button>
@@ -701,6 +703,25 @@
       <button onclick="cerrarSesion()" class="btn-peligro">Cerrar Sesión</button>
     </div>
 
+
+    <nav class="menu-abajo" aria-label="Menú del panel">
+      <button type="button" data-nav="seccionDashboard" class="on"><i>📊</i>Inicio</button>
+      <button type="button" data-nav="seccionProductos"><i>👕</i>Productos</button>
+      <button type="button" data-nav="seccionPedidos"><i>🧾</i>Pedidos<span class="nav-cuenta oculto"></span></button>
+      <button type="button" data-nav="seccionMiTienda"><i>🏠</i>Mi tienda</button>
+      <button type="button" data-nav="mas"><i>⋯</i>Más</button>
+    </nav>
+    <div class="hoja-mas" id="hojaMas"><div class="hoja-mas-caja">
+      <button type="button" data-nav="seccionCrear">➕ Agregar producto</button>
+      <button type="button" data-nav="seccionCategorias">🗂️ Categorías</button>
+      <button type="button" data-nav="seccionDestacados">⭐ Destacados</button>
+      <button type="button" data-nav="seccionConfiguracion" data-solo-admin>⚙️ Datos de la tienda</button>
+      <button type="button" data-nav="seccionUsuarios" data-solo-admin>👥 Usuarios</button>
+      <button type="button" data-nav="seccionActividad" data-solo-admin>🕘 Actividad</button>
+      <button type="button" data-nav="seccionPapelera">🗑️ Papelera</button>
+      <a class="btn-ver-tienda" data-x="index.html" href="index.html" target="_blank" rel="noopener">Ver mi tienda ↗</a>
+      <button type="button" class="btn-peligro" onclick="cerrarSesion()">Cerrar sesión</button>
+    </div></div>
 
     <section id="seccionDashboard">
       <h2>Dashboard Administrativo</h2>
@@ -795,8 +816,9 @@
 
         <div>
           <label>Talla</label>
-          <input type="text" id="talla" placeholder="Ejemplo: M">
-          <div class="ayuda-campo">Ejemplo: S, M, L, XL o 40, 41, 42.</div>
+          <input type="text" id="talla" placeholder="Ejemplo: S · M · L">
+          <div class="tallas-rapidas" id="tallasRapidas"></div>
+          <div class="ayuda-campo">Toque las tallas que tiene, o escriba por ejemplo «35 al 42».</div>
         </div>
 
         <div>
@@ -821,6 +843,12 @@
       <textarea id="descripcion" placeholder="Describe brevemente el producto"></textarea>
       <div class="ayuda-campo">Escriba una descripción breve y comercial. Evite textos muy largos.</div>
 
+      <div id="fotoGaleria">
+        <label>Fotos del producto (hasta 6) · la primera es la principal</label>
+        <div class="galeria-admin" id="galeriaAdmin"></div>
+        <small class="ayuda-campo" id="galeriaInfo">Suba la foto principal, la puesta, la espalda y un detalle. Se achican solas.</small>
+      </div>
+      <div id="fotoAntigua" class="oculto">
       <label>Imagen del producto</label>
       <input type="file" id="imagenArchivo" accept="image/*" onchange="previsualizarImagen()">
       <div class="nota">Seleccione una imagen desde su computadora o celular.</div>
@@ -833,6 +861,15 @@
       <label>URL de imagen alternativa</label>
       <input type="text" id="imagen" placeholder="Opcional: pegue enlace de Google Drive o ruta de imagen">
       <div class="nota">Use esto solo si no selecciona imagen desde archivo.</div>
+
+      </div>
+
+      <label>Colores (opcional)</label>
+      <div id="coloresAdmin" class="colores-admin"></div>
+
+      <label>Combina con (aparece en «Completa tu look»)</label>
+      <input type="search" id="combinaBuscar" placeholder="Buscar producto…" autocomplete="off">
+      <div id="combinaAdmin" class="combina-lista"></div>
 
       <label>Observación interna</label>
       <textarea id="observacion" placeholder="Notas internas opcionales"></textarea>
@@ -1092,6 +1129,43 @@
       <div id="mensajeConfiguracion"></div>
     </section>
 
+    <section id="seccionPedidos" class="oculto">
+      <h2>Pedidos</h2>
+      <div class="kpis">
+        <div><small>Vendido hoy</small><b id="kpiHoy">$0.00</b></div>
+        <div><small>Este mes</small><b id="kpiMes">$0.00</b></div>
+        <div><small>Por cobrar</small><b id="kpiCobrar">0</b></div>
+      </div>
+      <div class="filtros-pedido">
+        <button type="button" data-filtro-pedido="todos" class="activo">Todos</button>
+        <button type="button" data-filtro-pedido="nuevo">Nuevos</button>
+        <button type="button" data-filtro-pedido="pagado">Pagados</button>
+        <button type="button" data-filtro-pedido="entregado">Entregados</button>
+        <button type="button" data-filtro-pedido="cancelado">Cancelados</button>
+        <button type="button" class="btn-secundario" onclick="cargarPedidos()">↻ Actualizar</button>
+      </div>
+      <p class="nota">Al marcar «pagado» el stock baja solo; si cancela un pedido pagado, el stock vuelve. Lo vendido cuenta los pedidos pagados y entregados.</p>
+      <div id="mensajePedidos"></div>
+      <div id="listaPedidos" class="lista-pedidos"></div>
+    </section>
+
+    <section id="seccionMiTienda" class="oculto">
+      <h2>Mi tienda</h2>
+      <p class="nota">Lo que se ve primero en tu tienda. Para el nombre, logo, WhatsApp, dirección y redes usa <a href="#" onclick="mostrarSeccion('seccionConfiguracion');return false">Datos de la tienda</a>.</p>
+      <div id="avisoMiTienda"></div>
+      <div class="grupo-config" style="padding:14px"><label for="barraPromo"><b>Barra de promoción</b> (arriba de toda la tienda; vacía no aparece)</label>
+        <input type="text" id="barraPromo" maxlength="90" placeholder="Ej.: Envíos a todo el país · Cambios de talla en 7 días"></div>
+      <h3>Portadas que cambian solas (hasta 5)</h3>
+      <p class="nota">Cada portada lleva una foto vertical para celular y otra horizontal para computadora. Si solo sube una, se usa en los dos.</p>
+      <div id="portadasAdmin"></div>
+      <h3>Arma tu look</h3>
+      <p class="nota">Una foto con el look completo y las prendas que lo forman. El cliente toca el look y ve esas prendas.</p>
+      <div id="looksAdmin"></div>
+      <div class="acciones"><button id="btnGuardarMiTienda" onclick="guardarMiTienda()">Guardar mi tienda</button>
+        <a class="btn-ver-tienda" data-x="index.html" href="index.html" target="_blank" rel="noopener">Ver mi tienda</a></div>
+      <div id="mensajeMiTienda"></div>
+    </section>
+
     <section id="seccionActividad" class="oculto">
       <h2>Actividad</h2>
       <p class="nota">Quién entró y qué cambió en la tienda (últimos 200 movimientos). Solo lo ve el administrador.</p>
@@ -1263,10 +1337,10 @@
       usuarioActivo = json.usuario.usuario;
 
       document.getElementById("loginBox").classList.add("oculto");
-      document.getElementById("adminBox").classList.remove("oculto");
+      document.getElementById("adminBox").classList.remove("oculto"); document.body.classList.add("con-menu");
 
       fetch(API_URL + "?accion=configuracion").then(r => r.json()).then(j => { if (j && j.ok) { mostrarVersionCloud((j.data || {}).version || ""); if (window.Tienda) window.Tienda.aplicar(j.data || {}); } }).catch(() => {});
-      if (json.usuario && json.usuario.rol !== "admin") document.querySelectorAll("[onclick=\"mostrarSeccion('seccionConfiguracion')\"], [onclick=\"mostrarSeccion('seccionActividad')\"], [onclick=\"mostrarSeccion('seccionUsuarios')\"]").forEach(b => b.classList.add("oculto"));
+      if (json.usuario && json.usuario.rol !== "admin") document.querySelectorAll("[onclick=\"mostrarSeccion('seccionConfiguracion')\"], [onclick=\"mostrarSeccion('seccionActividad')\"], [onclick=\"mostrarSeccion('seccionUsuarios')\"], [onclick=\"mostrarSeccion('seccionMiTienda')\"], [data-solo-admin], [data-nav=\"seccionMiTienda\"]").forEach(b => b.classList.add("oculto"));
       await cargarCategorias();
       await cargarProductosAdmin();
       await cargarCategoriasAdmin();
@@ -1288,7 +1362,9 @@
       "seccionPapelera",
       "seccionConfiguracion",
       "seccionUsuarios",
-      "seccionActividad"
+      "seccionActividad",
+      "seccionPedidos",
+      "seccionMiTienda"
     ];
 
     secciones.forEach(seccion => {
@@ -1306,6 +1382,10 @@
     if (id === "seccionConfiguracion") cargarConfiguracionAdmin();
     if (id === "seccionUsuarios") cargarUsuariosAdmin();
     if (id === "seccionActividad") cargarActividad();
+    if (id === "seccionPedidos" && window.cargarPedidos) window.cargarPedidos();
+    if (id === "seccionMiTienda" && window.cargarMiTienda) window.cargarMiTienda();
+    if (id === "seccionCrear" && window.panelPintarCombina) window.panelPintarCombina();
+    if (window.panelMarcarMenu) window.panelMarcarMenu(id);
   }
 
   async function cargarCategorias() {
@@ -1472,6 +1552,7 @@
     imagenBase64 = "";
     imagenNombre = "";
     imagenTipo = "";
+    if (window.panelEditar) window.panelEditar(producto);
 
     document.getElementById("tituloFormulario").innerText = "Editar Producto";
     document.getElementById("btnGuardar").innerText = "Actualizar Producto";
@@ -1872,6 +1953,9 @@
       estado_variante: "activo",
       observacion: document.getElementById("observacion").value.trim()
     };
+    const errorPanel = window.panelValidarProducto ? window.panelValidarProducto() : "";
+    if (errorPanel) { mostrarMensaje("mensajeAdmin", errorPanel, "error"); return; }
+    if (window.panelDatosProducto) Object.assign(data, window.panelDatosProducto());
 
     guardandoProducto = true;
     if (btnGuardar) {
@@ -1944,6 +2028,7 @@
     imagenBase64 = "";
     imagenNombre = "";
     imagenTipo = "";
+    if (window.panelLimpiar) window.panelLimpiar();
   }
 
   function cerrarSesion() {
@@ -2401,8 +2486,12 @@
 
   function mostrarVersionCloud(v) {
     const el = document.getElementById("versionPanel"); if (!el) return;
-    const viejo = !v || (window.Tienda && v.split(".").map(Number).reduce((a, n, i) => a || (n !== [1, 2, 0][i] ? (n < [1, 2, 0][i] ? 1 : 2) : 0), 0) === 1);
-    el.textContent = "Pantalla 1.4.0 · Cloud " + (v || "?") + (viejo ? " · actualice el script" : " ✔");
+    const viejo = !v || v.split(".").map(Number).reduce((a, n, i) => a || (n !== [1, 3, 0][i] ? (n < [1, 3, 0][i] ? 1 : 2) : 0), 0) === 1;
+    if (window.panelCloud) window.panelCloud(v);
+    const nuevo = !viejo;
+    document.getElementById("fotoGaleria").classList.toggle("oculto", !nuevo);
+    document.getElementById("fotoAntigua").classList.toggle("oculto", nuevo);
+    el.textContent = "Pantalla 1.5.0 · Cloud " + (v || "?") + (viejo ? " · actualice el script a 1.3.0" : " ✔");
     el.classList.toggle("version-vieja", !!viejo);
   }
 
@@ -2738,6 +2827,89 @@
 </script>
 
 <style>
+  /* 1.5.0 · menú abajo, galería, colores, pedidos, mi tienda */
+  .menu-abajo, .hoja-mas { display: none; }
+  @media (max-width: 760px) {
+    #adminBox > .tabs { display: none; }
+    body.con-menu { padding-bottom: 84px; }
+    .menu-abajo { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: #fff; border-top: 1px solid #e7e1d7; padding: 6px 4px calc(8px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 20px rgba(0,0,0,.06); }
+    .menu-abajo button { flex: 1; position: relative; min-height: 56px; border: 0; background: none; color: #6b6b75; font-size: 12.5px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0; cursor: pointer; box-shadow: none; }
+    .menu-abajo button i { font-style: normal; font-size: 20px; line-height: 28px; padding: 0 14px; border-radius: 14px; }
+    .menu-abajo button.on { color: #111; font-weight: 800; background: none; }
+    .menu-abajo button.on i { background: #f3e7bf; }
+    .nav-cuenta { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 19px; height: 19px; border-radius: 10px; background: #c23b3b; color: #fff; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; padding: 0 5px; }
+    .hoja-mas { display: block; position: fixed; inset: 0; z-index: 49; background: rgba(10,10,12,.45); opacity: 0; pointer-events: none; transition: opacity .2s; }
+    .hoja-mas.abierta { opacity: 1; pointer-events: auto; }
+    .hoja-mas-caja { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 22px 22px 0 0; padding: 16px 16px calc(96px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: 1fr 1fr; gap: 10px; transform: translateY(100%); transition: transform .25s; }
+    .hoja-mas.abierta .hoja-mas-caja { transform: none; }
+    .hoja-mas-caja button, .hoja-mas-caja a { min-height: 52px; border-radius: 14px; font-size: 14.5px; text-align: left; padding: 0 12px; justify-content: flex-start; }
+    .hoja-mas-caja button:not(.btn-peligro) { background: #f6f3ee; color: #1c1c21; border: 1px solid #ece6db; }
+  }
+  .galeria-admin { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; margin: 6px 0; }
+  .foto-slot { position: relative; aspect-ratio: 4 / 5; border-radius: 12px; overflow: hidden; background: #efebe4; display: block; }
+  .foto-slot img { width: 100%; height: 100%; object-fit: cover; }
+  .foto-etq { position: absolute; left: 6px; top: 6px; background: rgba(0,0,0,.68); color: #fff; font-size: 12px; padding: 2px 7px; border-radius: 7px; }
+  .foto-acc { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 4px; justify-content: center; padding: 6px; background: linear-gradient(0deg, rgba(0,0,0,.55), transparent); }
+  .foto-acc button { width: 36px; height: 36px; min-height: 36px; border-radius: 50%; border: 0; padding: 0; background: rgba(255,255,255,.92); color: #111; font-weight: 800; cursor: pointer; box-shadow: none; }
+  .foto-mas { border: 2px dashed #cbbf9f; background: #fffaf0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #8a6d12; cursor: pointer; text-align: center; }
+  .foto-mas span { font-size: 34px; font-weight: 800; line-height: 1; }
+  .foto-mas small { font-size: 13px; font-weight: 700; }
+  .foto-mas input { display: none; }
+  .tallas-rapidas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .chip-talla { min-height: 40px; min-width: 44px; padding: 0 12px; border-radius: 20px; border: 1px solid #ddd5c6; background: #fff; color: #1c1c21; font-weight: 700; font-size: 14px; box-shadow: none; }
+  .chip-talla.on { background: #111; color: #fff; border-color: #111; }
+  .colores-admin { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+  .color-fila { display: flex; gap: 8px; align-items: center; }
+  .color-fila input[type="color"] { width: 48px; min-width: 48px; height: 44px; padding: 3px; }
+  .color-fila input[type="text"] { flex: 1; min-width: 0; }
+  .color-foto { width: 44px; height: 54px; min-height: 44px; border-radius: 10px; overflow: hidden; padding: 0; border: 1px solid #ddd5c6; background: #f6f3ee; color: #6b6b75; font-size: 12px; flex: none; box-shadow: none; }
+  .color-foto img { width: 100%; height: 100%; object-fit: cover; }
+  .mini-btn { min-height: 40px !important; min-width: 40px; padding: 0 10px !important; }
+  .combina-lista { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; max-height: 300px; overflow-y: auto; }
+  .combina-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 3px 12px 3px 3px; border-radius: 24px; border: 1px solid #ddd5c6; background: #fff; color: #1c1c21; font-size: 13.5px; font-weight: 600; box-shadow: none; max-width: 100%; }
+  .combina-chip img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+  .combina-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .combina-chip.on { background: #111; color: #fff; border-color: #111; }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 8px 0 12px; }
+  .kpis div { background: #fff; border-radius: 14px; padding: 12px; border: 1px solid #ece6db; }
+  .kpis small { display: block; color: #5f6070; font-size: 13px; }
+  .kpis b { font-size: 20px; }
+  .filtros-pedido { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+  .filtros-pedido button { flex: none; min-height: 42px; border-radius: 22px; padding: 0 14px; background: #fff; color: #1c1c21; border: 1px solid #ddd5c6; font-size: 14px; box-shadow: none; }
+  .filtros-pedido button.activo { background: #111; color: #fff; border-color: #111; }
+  .lista-pedidos { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+  .pedido { background: #fff; border-radius: 16px; padding: 14px; border: 1px solid #ece6db; }
+  .pedido-cab { display: flex; gap: 10px; align-items: flex-start; }
+  .pedido-cab img, .pedido-ico { width: 46px; height: 58px; border-radius: 10px; object-fit: cover; flex: none; background: #f6f3ee; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+  .pedido-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .pedido-txt small { color: #5f6070; font-size: 13px; }
+  .est { font-size: 12px; font-weight: 800; border-radius: 8px; padding: 4px 8px; white-space: nowrap; }
+  .est-nuevo { background: #fde8c8; color: #8a4b00; } .est-pagado { background: #dbeafe; color: #1e3a8a; } .est-entregado { background: #d9f2e1; color: #1d7a46; } .est-cancelado { background: #eee; color: #666; }
+  .pedido-items { list-style: none; padding: 0; margin: 10px 0; font-size: 14px; }
+  .pedido-items li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px dashed #ece6db; }
+  .pedido-total { display: flex; justify-content: space-between; font-size: 16px; }
+  .pedido-acc { display: flex; gap: 8px; margin-top: 10px; }
+  .pedido-acc button { flex: 1; min-height: 46px; }
+  .vacio-pedidos, .aviso-script { background: #fff8e6; border: 1px solid #f0dca0; border-radius: 14px; padding: 16px; color: #6b5d3a; font-size: 15px; }
+  .tarjeta-edit { background: #fff; border: 1px solid #ece6db; border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+  .tarjeta-edit-cab { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .tarjeta-edit-cab span { display: flex; gap: 6px; }
+  .portada-fotos { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; }
+  .slot-portada { position: relative; border-radius: 12px; overflow: hidden; background: #f6f3ee; border: 2px dashed #cbbf9f; display: flex !important; flex-direction: column; align-items: center; justify-content: center; color: #8a6d12; font-weight: 700; cursor: pointer; min-height: 120px; text-align: center; padding: 0 !important; }
+  .slot-portada.cel { aspect-ratio: 4 / 5; } .slot-portada.pc { aspect-ratio: 16 / 9; align-self: start; } .slot-portada.imagen { width: 120px; aspect-ratio: 4 / 5; flex: none; }
+  .slot-portada img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .slot-portada small { position: absolute; left: 6px; bottom: 6px; background: rgba(0,0,0,.65); color: #fff; font-size: 12px; padding: 2px 6px; border-radius: 6px; }
+  .slot-portada input { display: none; }
+  .look-edit { display: flex; gap: 12px; align-items: flex-start; }
+  @media (max-width: 520px) { .look-edit { flex-direction: column; } .slot-portada.imagen { width: 140px; } }
+  .info-subida { display: block; margin-top: 6px; font-size: 13px; color: #555; }
+  .foto-acc button, .mini-btn, .chip-talla, .combina-chip, .filtros-pedido button, .color-foto, .tarjeta-edit-cab button, .pedido-acc button { width: auto !important; margin: 0 !important; }
+  .color-fila input[type="text"] { width: auto !important; margin: 0 !important; }
+  .color-fila input[type="color"] { margin: 0 !important; }
+  .pedido-acc button { flex: 1; }
+  .foto-acc button { width: 36px !important; height: 36px; padding: 0 !important; flex: none; }
+  .color-foto { width: 44px !important; padding: 0 !important; }
+  .filtros-pedido { margin-bottom: 8px; }
   .version-panel { margin: 6px 0 0; font-size: 13px; opacity: .85; }
   .version-panel.version-vieja { color: #f2b544; opacity: 1; font-weight: 700; }
   .btn-ver-tienda { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #c9a227; color: #8a6d12; text-decoration: none; font-weight: 700; }
@@ -2789,5 +2961,6 @@
   var campoClave = document.getElementById('clave');
   if (campoClave) campoClave.addEventListener('keydown', function (e) { if (e.key === 'Enter' && typeof login === 'function') login(); });
 </script>
+<script src="js/panel.js?v=1.5.0"></script>
 </body>
 </html>

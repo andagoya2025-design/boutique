@@ -49,9 +49,10 @@ with sync_playwright() as p:
     ok('$31.80' in pg.text_content('.total'), 'total 2 × 15,90 = 31,80: ' + pg.text_content('.total'))
     pg.screenshot(path=SAL + 'b140_carrito_390.png')
     pg.fill('#pedidoNombre', 'Ana'); pg.click('[data-enviar-pedido]'); pg.wait_for_timeout(300)
-    ok(pg.is_visible('.aviso-muestra'), 'en la muestra, «Enviar pedido» explica que va al WhatsApp del negocio')
-    pg.click('[data-cerrar-carrito] >> nth=1'); pg.wait_for_timeout(400)
-    ok(pg.text_content('[data-cuenta="carrito"]') == '2', 'contador del carrito = 2')
+    ok(pg.is_visible('.confirmado') and 'Pedido de muestra #' in pg.text_content('.confirmado'), 'en la muestra, «Enviar pedido» muestra la confirmación con número')
+    ok(not pg.is_visible('[data-cuenta="carrito"]'), 'el carrito queda vacío después de enviar')
+    pg.screenshot(path=SAL + 'b150_confirmado_390.png')
+    pg.click('.modal-x'); pg.wait_for_timeout(200)
     pg.click('#verGuia'); pg.wait_for_timeout(200)
     ok(pg.is_visible('.tabla-tallas'), 'guía de tallas se abre'); pg.click('.modal-x')
     pg.click('.galeria-foto >> nth=0'); pg.wait_for_timeout(300)
@@ -75,7 +76,12 @@ with sync_playwright() as p:
     PR = [{'id_producto': 'P-1', 'nombre': 'Camiseta <b>x</b>', 'categoria': 'Camisetas', 'precio': 10, 'precio_oferta': '', 'stock': 3, 'talla': 'S, M', 'color': 'Negro', 'estado': 'activo', 'destacado': 'si', 'imagen_principal_url': ''}]
     ctx = nav.new_context(viewport={'width': 390, 'height': 860}); ctx.route('https://wa.me/**', lambda r: r.fulfill(body='ok', content_type='text/plain'))
     pg = ctx.new_page(); err = []; pg.on('pageerror', lambda e: err.append(str(e)))
-    pg.route('https://script.google.com/**', lambda r: r.fulfill(body=json.dumps({'ok': True, 'data': {'configuracion': CONF, 'categorias': [{'nombre': 'Camisetas'}], 'productos': PR}}), content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}))
+    PEDIDOS = []
+    def falso(r):
+        cuerpo = r.request.post_data or ''
+        if 'crearPedido' in cuerpo: PEDIDOS.append(json.loads(cuerpo)); return r.fulfill(body=json.dumps({'ok': True, 'numero': '0007', 'total': 10}), content_type='application/json', headers={'Access-Control-Allow-Origin': '*'})
+        r.fulfill(body=json.dumps({'ok': True, 'data': {'configuracion': CONF, 'categorias': [{'nombre': 'Camisetas'}], 'productos': PR}}), content_type='application/json', headers={'Access-Control-Allow-Origin': '*'})
+    pg.route('https://script.google.com/**', falso)
     pg.goto(B + 'producto.html?id=P-1'); pg.wait_for_timeout(1200)
     ok(pg.eval_on_selector_all('.talla', 'e=>e.length') == 2 and '<b>' in pg.text_content('h1'), 'tienda con hoja: tallas S y M, nombre escapado')
     pg.click('.talla[data-talla="M"]')
@@ -83,7 +89,12 @@ with sync_playwright() as p:
     u = pop.value.url
     ok('wa.me/593991234567' in u and 'Talla%20M' in u, 'Comprar ya abre WhatsApp del negocio con la talla'); pop.value.close()
     pg.click('#agregar'); pg.wait_for_timeout(400)
+    pg.fill('#pedidoNombre', 'Luis')
     with pg.expect_popup() as pop: pg.click('[data-enviar-pedido]')
-    u = pop.value.url; ok('Total' in __import__('urllib.parse').parse.unquote(u), 'pedido del carrito va al WhatsApp con el total'); pop.value.close()
+    pop.value.wait_for_url('**wa.me**', timeout=8000)
+    u = __import__('urllib.parse').parse.unquote(pop.value.url)
+    ok('Total' in u and '#0007' in u, 'pedido guardado (#0007) y WhatsApp con número y total'); pop.value.close()
+    ok(len(PEDIDOS) == 1 and PEDIDOS[0]['items'][0]['id'] == 'P-1' and PEDIDOS[0]['cliente'] == 'Luis' and 'precio' not in PEDIDOS[0]['items'][0], 'el pedido se manda sin precios (el script los calcula)')
+    pg.wait_for_timeout(300); ok(pg.is_visible('.confirmado') and '#0007' in pg.text_content('.confirmado'), 'confirmación «Pedido enviado #0007»')
     ok(not err, 'sin errores ' + str(err[:2])); pg.close(); nav.close()
 print('FALLAS', len(F))

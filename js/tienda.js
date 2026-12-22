@@ -6,7 +6,7 @@
  * Freno: localStorage boutique_sin_cache = '1' (siempre pide al servidor). */
 (function (g) {
   'use strict';
-  var VERSION = '1.4.0';
+  var VERSION = '1.5.0';
   var X = g.BOUTIQUE_X || '';
   /* 1.3.1 · Tienda de muestra fija (?muestra=urbana): datos y fotos dentro de la página, sin hoja ni panel. */
   var MUESTRA = '';
@@ -69,7 +69,16 @@
   }
 
   /* ---------- Datos: una consulta + lo último visto ---------- */
-  function cargar(cb) {
+  function listaJ(v) { if (Array.isArray(v)) return v; var t = String(v == null ? '' : v).trim(); if (!t) return []; if (t.charAt(0) === '[') { try { var a = JSON.parse(t); return Array.isArray(a) ? a : []; } catch (e) { return []; } } return t.split('|'); }
+  function normalizar(d) {
+    if (!d) return d;
+    var c = d.configuracion || {};
+    ['portadas', 'looks'].forEach(function (k) { if (c[k] !== undefined) c[k] = listaJ(c[k]); });
+    (d.productos || []).forEach(function (p) { ['galeria', 'colores', 'combina'].forEach(function (k) { if (p[k] !== undefined) p[k] = listaJ(p[k]); }); });
+    return d;
+  }
+  function cargar(cb0) {
+    var cb = function (d, c) { cb0(normalizar(d), c); };
     if (MUESTRA) {
       fetch('muestra/' + MUESTRA + '/datos.json?v=' + VERSION).then(function (r) { return r.json(); })
         .then(function (j) { cb(j && j.configuracion ? j : null, false); }).catch(function () { cb(null, false); });
@@ -94,7 +103,7 @@
   function aplicar(conf) {
     conf = conf || {}; CONF = conf;
     var barra = $('.barra-promo');
-    if (conf.barra_promo && !barra) { barra = document.createElement('div'); barra.className = 'barra-promo'; document.body.insertBefore(barra, document.body.firstChild); }
+    if (conf.barra_promo && !barra && $('.barra')) { barra = document.createElement('div'); barra.className = 'barra-promo'; document.body.insertBefore(barra, document.body.firstChild); }
     if (barra) { barra.textContent = conf.barra_promo || ''; barra.classList.toggle('oculto', !conf.barra_promo); }
     var nombre = String(conf.nombre_tienda || '').trim() || 'Boutique';
     guardarLS('boutique_nombre_' + TIENDA_ID, { nombre: nombre, logo: conf.logo_url || '' });
@@ -235,6 +244,7 @@
   function abrirCarrito() { var c = $('.carrito'); if (!c) return; pintarCarrito(); c.classList.add('abierto'); c.setAttribute('aria-hidden', 'false'); document.body.classList.add('sin-scroll'); }
   function cerrarCarrito() { var c = $('.carrito'); if (!c) return; c.classList.remove('abierto'); c.setAttribute('aria-hidden', 'true'); document.body.classList.remove('sin-scroll'); }
   function pintarCarrito() {
+    var bb = $('[data-enviar-pedido]'); if (bb) bb.disabled = false;
     var lista = $('#carritoLista'), pie = $('#carritoPie'); if (!lista) return;
     var l = carrito();
     if (!l.length) {
@@ -255,16 +265,52 @@
       '<small class="nota-pedido">Coordinamos el pago y la entrega por WhatsApp. Tus datos solo se usan para tu pedido.</small>';
     var d = leerLS('boutique_cliente') || {}; if (d.nombre) $('#pedidoNombre').value = d.nombre; if (d.ciudad) $('#pedidoCiudad').value = d.ciudad;
   }
-  function textoPedido() {
+  function textoPedido(numPedido) {
     var l = carrito(), nombre = ($('#pedidoNombre') || {}).value || '', ciudad = ($('#pedidoCiudad') || {}).value || '';
     guardarLS('boutique_cliente', { nombre: nombre.trim(), ciudad: ciudad.trim() });
-    var t = 'Hola, quiero hacer este pedido en ' + (CONF.nombre_tienda || 'la tienda') + ':\n';
+    var t = 'Hola, quiero hacer este pedido' + (numPedido ? ' #' + numPedido : '') + ' en ' + (CONF.nombre_tienda || 'la tienda') + ':\n';
     l.forEach(function (x, i) { t += '\n' + (i + 1) + '. ' + x.nombre + [x.talla ? ' · Talla ' + x.talla : '', x.color ? ' · ' + x.color : ''].join('') + ' · x' + x.cantidad + ' · ' + dinero(numero(x.precio) * numero(x.cantidad)); });
     t += '\n\nTotal: ' + dinero(totalCarrito(l));
     if (nombre.trim()) t += '\nNombre: ' + nombre.trim();
     if (ciudad.trim()) t += '\nEntrega: ' + ciudad.trim();
     return t;
   }
+  /* 1.5.0 · El pedido se guarda en la hoja (número #0012) y se abre WhatsApp con ese número.
+     Si el script es anterior o no hay internet, igual se envía por WhatsApp, sin número. */
+  var enviando = false;
+  function enviarPedido(boton) {
+    if (enviando) return;
+    var l = carrito(); if (!l.length) return;
+    var nombre = (($('#pedidoNombre') || {}).value || '').trim(), ciudad = (($('#pedidoCiudad') || {}).value || '').trim();
+    if (MUESTRA) {
+      var n = (numero(leerLS('boutique_num_muestra')) || 0) + 1; guardarLS('boutique_num_muestra', n);
+      confirmar(String(n).padStart(4, '0'), l, true); return;
+    }
+    if (!wa(CONF.whatsapp, 'x')) { aviso('Esta tienda aún no tiene WhatsApp configurado.'); return; }
+    enviando = true; boton.disabled = true; boton.textContent = 'Enviando pedido…';
+    var ventana = null; try { ventana = window.open('', '_blank'); } catch (e) {}
+    var terminar = function (num) {
+      var enlace = wa(CONF.whatsapp, textoPedido(num));
+      if (ventana && !ventana.closed) { try { ventana.location.href = enlace; } catch (e) { location.href = enlace; } } else location.href = enlace;
+      confirmar(num, l, false); enviando = false;
+    };
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null, reloj = setTimeout(function () { if (ctrl) ctrl.abort(); }, 9000);
+    fetch(g.BOUTIQUE_API, { method: 'POST', body: JSON.stringify({ accion: 'crearPedido', cliente: nombre, ciudad: ciudad,
+      items: l.map(function (x) { return { id: x.id, talla: x.talla, color: x.color, cantidad: x.cantidad }; }) }), signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { clearTimeout(reloj); terminar(j && j.ok ? j.numero : ''); })
+      .catch(function () { clearTimeout(reloj); terminar(''); });
+  }
+  function confirmar(num, l, esMuestra) {
+    textoPedido(num);
+    guardarCarrito([]); cerrarCarrito();
+    modal('<div class="confirmado"><div class="confirmado-ico">✓</div><h2>' + (esMuestra ? 'Pedido de muestra' : 'Pedido enviado') + (num ? ' #' + esc(num) : '') + '</h2>' +
+      '<p>' + (esMuestra ? 'En la tienda real, este pedido llega al WhatsApp del negocio y queda guardado en su panel con este número.' : 'Termina de enviarlo en WhatsApp. ' + esc(CONF.nombre_tienda || 'La tienda') + ' te responde para el pago y la entrega.') + '</p>' +
+      '<ul class="confirmado-lista">' + l.map(function (x) { return '<li><span>' + esc(x.nombre) + esc([x.talla ? ' · ' + x.talla : '', x.color ? ' · ' + x.color : ''].join('')) + ' ×' + esc(x.cantidad) + '</span><b>' + dinero(numero(x.precio) * numero(x.cantidad)) + '</b></li>'; }).join('') +
+      '<li class="total-fila"><span>Total</span><b>' + dinero(totalCarrito(l)) + '</b></li></ul>' +
+      '<a class="boton boton-oscuro ancho" href="' + esc(conX('catalogo.html')) + '">Seguir viendo</a></div>');
+  }
+
   function aviso(texto) {
     var v = $('.aviso-rapido'); if (v) v.remove();
     v = document.createElement('div'); v.className = 'aviso-rapido'; v.setAttribute('role', 'status'); v.textContent = texto;
@@ -285,12 +331,7 @@
     if (t.closest('[data-cerrar-carrito]')) { cerrarCarrito(); return; }
     if ((b = t.closest('[data-cant]'))) { var l = carrito(), i = +b.getAttribute('data-cant'); if (l[i]) { l[i].cantidad = Math.max(1, Math.min(numero(l[i].max) || 99, numero(l[i].cantidad) + +b.getAttribute('data-d'))); guardarCarrito(l); } return; }
     if ((b = t.closest('[data-quitar]'))) { var l2 = carrito(); l2.splice(+b.getAttribute('data-quitar'), 1); guardarCarrito(l2); return; }
-    if (t.closest('[data-enviar-pedido]')) {
-      var texto = textoPedido(), enlace = wa(CONF.whatsapp, texto);
-      if (enlace) window.open(enlace, '_blank', 'noopener');
-      else if (MUESTRA) avisoMuestra('Tienda de muestra: aquí tu cliente te manda el pedido completo a tu WhatsApp, con tallas, colores y el total.');
-      return;
-    }
+    if ((b = t.closest('[data-enviar-pedido]'))) { enviarPedido(b); return; }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { cerrarCarrito(); var m = $('.modal.abierto'); if (m) m.classList.remove('abierto'); } });
 
