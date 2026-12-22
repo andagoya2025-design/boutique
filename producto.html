@@ -102,7 +102,7 @@
           (!ag && stock > 0 && stock <= 3 ? '<div class="pocas">¡Quedan solo ' + stock + '!</div>' : '') +
           '<div class="comprar">' +
             (ag ? '' : '<div class="cantidad grande"><button type="button" id="menos" aria-label="Menos">−</button><span id="cant">1</span><button type="button" id="mas" aria-label="Más">+</button></div>') +
-            '<button type="button" class="boton boton-oro ancho" id="agregar"' + (ag ? ' disabled' : '') + '>' + T.ico('bolsa') + (ag ? 'Agotado' : 'Agregar<span class="txt-largo"> al pedido</span>') + '</button>' +
+            '<button type="button" class="boton boton-oro ancho" id="agregar"' + (ag ? ' disabled' : '') + '>' + T.ico('bolsa') + (ag ? 'Agotado' : '<span>Agregar<span class="txt-largo"> al pedido</span></span>') + '</button>' +
             '<button type="button" class="fav grande" data-fav="' + esc(p.id_producto) + '" aria-pressed="' + (T.esFavorito(p.id_producto) ? 'true' : 'false') + '" aria-label="Guardar en favoritos">' + T.ico('corazon') + '</button>' +
           '</div>' +
           '<button type="button" class="boton boton-wa ancho" id="pedirYa">' + T.ico('wa') + (ag ? 'Avísame cuando llegue' : 'Comprar ya por WhatsApp') + '</button>' +
