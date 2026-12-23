@@ -11,10 +11,10 @@
   <link rel="apple-touch-icon" href="icono-192.png">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://drive.google.com">
-  <link rel="stylesheet" href="css/tienda.css?v=2.3.1">
-  <script src="js/config.js?v=2.3.1"></script>
-  <script src="js/licencia.js?v=2.3.1" data-rol="publico" data-producto="Boutique" data-version="2.3.1"></script>
-  <script src="js/tienda.js?v=2.3.1"></script>
+  <link rel="stylesheet" href="css/tienda.css?v=2.4.0">
+  <script src="js/config.js?v=2.4.0"></script>
+  <script src="js/licencia.js?v=2.4.0" data-rol="publico" data-producto="Boutique" data-version="2.4.0"></script>
+  <script src="js/tienda.js?v=2.4.0"></script>
 </head>
 <body data-titulo="Producto">
   <header class="barra">
@@ -54,6 +54,7 @@
       <div>
         <h4>Información</h4>
         <div><a data-x="pedido.html" href="pedido.html">Mis pedidos</a></div>
+        <div><a data-x="cambios.html" href="cambios.html">Cambios y devoluciones</a></div>
         <div><a data-x="privacidad.html" href="privacidad.html">Privacidad de datos</a></div>
         <div><a data-x="admin.html" href="admin.html" rel="nofollow">Acceso del negocio</a></div>
       </div>
@@ -111,6 +112,7 @@
           '<button type="button" class="boton boton-wa ancho" id="pedirYa">' + T.ico('wa') + (ag ? 'Avísame cuando llegue' : 'Comprar ya por WhatsApp') + '</button>' +
           '<div class="aviso-talla oculto" id="avisoTalla">Elige tu talla para continuar.</div>' +
           '<button type="button" class="boton boton-linea-osc ancho compartir" id="compartir">' + T.ico('compartir') + 'Compartir esta prenda</button>' +
+          '<a class="linea-cambios" data-x="cambios.html" href="' + T.conX('cambios.html') + '">Cambios de talla y devoluciones en ' + Math.max(15, parseInt(T.CONF().cambios_dias, 10) || 15) + ' días</a>' +
           (p.descripcion ? '<div class="descripcion"><h2>Descripción</h2><p>' + esc(p.descripcion) + '</p></div>' : '') +
           ventajas() +
         '</div>' +

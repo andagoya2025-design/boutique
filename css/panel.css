@@ -276,3 +276,6 @@ button.ped-comprobante { width: 100%; border: 1px solid #ece5d8; cursor: pointer
 @media (max-width: 899px) { body.con-menu.con-aviso-version #adminBox { padding-bottom: calc(150px + env(safe-area-inset-bottom)) !important; } }
 .llenar-botones { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
 #adminBox .quitar-muestra { background: none !important; border: 0 !important; color: var(--p-mal, #b42318) !important; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 0 4px !important; box-shadow: none !important; }
+#seccionVentas .ayuda { display: block; font-size: 13px; color: var(--p-suave, #66666e); margin-bottom: 6px; line-height: 1.5; }
+#seccionVentas textarea { width: 100%; box-sizing: border-box; border-radius: 12px; border: 1px solid #d9d2c4; padding: 10px 12px; font: inherit; font-size: 15px; }
+#seccionVentas .enlace-ver { display: inline-flex; align-items: center; min-height: 44px; color: #8a6a12; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }

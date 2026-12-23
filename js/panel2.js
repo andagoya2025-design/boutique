@@ -43,7 +43,7 @@
   if (typeof origVersion === 'function') window.mostrarVersionCloud = function (v) {
     origVersion(v);
     var el = $('versionPanel'), lado = $('versionLado'), viejo = !P.versionMayorIgual(v || '0', '2.1.0');
-    var t = 'Pantalla 2.3.1 · Cloud ' + (v || '?') + (viejo ? ' · actualice el Cloud a 2.1.0' : ' ✓');
+    var t = 'Pantalla 2.4.0 · Cloud ' + (v || '?') + (viejo ? ' · actualice el Cloud a 2.1.0' : ' ✓');
     if (el) { el.textContent = t; el.classList.toggle('version-vieja', viejo); }
     document.body.classList.toggle('con-aviso-version', viejo);
     if (lado) lado.textContent = t;
@@ -395,6 +395,8 @@
       $('vRetiro').checked = String(c.retiro_tienda || 'si') === 'si'; $('vTransferencia').checked = String(c.pago_transferencia || 'si') === 'si';
       $('vContraentrega').checked = String(c.pago_contraentrega || 'si') === 'si'; $('vTienda').checked = String(c.pago_tienda || 'si') === 'si';
       $('vGratis').value = c.envio_gratis_desde || '';
+      $('vCambiosDias').value = c.cambios_dias || 15; $('vCambiosEnvio').value = c.cambios_envio === 'tienda' ? 'tienda' : 'cliente';
+      $('vCambiosEx').value = c.cambios_excepciones === undefined ? 'Ropa interior y trajes de baño, por higiene.' : c.cambios_excepciones; $('vCambiosNota').value = c.cambios_nota || '';
       pintarVentas();
     } catch (e) { aviso.innerHTML = '<div class="aviso-script">No se pudo conectar.</div>'; }
   }
@@ -426,11 +428,13 @@
     if (!$('vRetiro').checked && !ventas.zonas.some(function (z) { return z.nombre; })) { mostrarMensaje(msg, 'Activa el retiro en tienda o agrega al menos una zona de envío.', 'error'); return; }
     var malo = ventas.cupones.filter(function (c) { return c.codigo && c.tipo === '%' && Number(c.valor) > 90; })[0];
     if (malo) { mostrarMensaje(msg, 'El cupón ' + malo.codigo + ' no puede pasar del 90 %.', 'error'); return; }
+    var dias = parseInt($('vCambiosDias').value, 10) || 15;
+    if (dias < 15) { mostrarMensaje(msg, 'Los cambios y devoluciones deben ser de al menos 15 días (ley de Ecuador).', 'error'); return; }
     var btn = $('btnGuardarVentas'); btn.disabled = true; btn.textContent = 'Guardando…';
     try {
       var j = await (await fetch(API_URL, { method: 'POST', body: JSON.stringify({ accion: 'actualizarConfiguracion', valores: {
         retiro_tienda: $('vRetiro').checked ? 'si' : 'no', pago_transferencia: $('vTransferencia').checked ? 'si' : 'no', pago_contraentrega: $('vContraentrega').checked ? 'si' : 'no', pago_tienda: $('vTienda').checked ? 'si' : 'no',
-        envio_gratis_desde: $('vGratis').value, cuentas_bancarias: ventas.cuentas.slice(), envio_zonas: ventas.zonas.slice(), cupones: ventas.cupones.map(function (c) { return Object.assign({}, c, { codigo: String(c.codigo || '').toUpperCase() }); }) } }) })).json();
+        envio_gratis_desde: $('vGratis').value, cambios_dias: String(Math.min(90, dias)), cambios_envio: $('vCambiosEnvio').value, cambios_excepciones: $('vCambiosEx').value.trim(), cambios_nota: $('vCambiosNota').value.trim(), cuentas_bancarias: ventas.cuentas.slice(), envio_zonas: ventas.zonas.slice(), cupones: ventas.cupones.map(function (c) { return Object.assign({}, c, { codigo: String(c.codigo || '').toUpperCase() }); }) } }) })).json();
       mostrarMensaje(msg, j.ok ? 'Guardado ✓ Tus clientes ya ven estas opciones al finalizar la compra.' : (j.mensaje || 'No se pudo guardar.'), j.ok ? 'ok' : 'error');
       if (j.ok) cargarVentas();
     } catch (e) { mostrarMensaje(msg, 'No se pudo conectar. Revise su internet.', 'error'); }

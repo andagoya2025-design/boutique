@@ -396,3 +396,8 @@ button, input, select { font: inherit; }
 a:focus-visible, button:focus-visible { outline: 3px solid rgba(201, 162, 39, .55); outline-offset: 2px; }
 .migas a { min-height: 44px; }
 .compartir { margin-top: 10px; }
+/* 2.4.0 · cambios y devoluciones */
+.linea-cambios { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; color: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; opacity: .8; }
+.legal-resumen { font-size: 17px; background: #faf6ee; border: 1px solid #eadcbc; border-radius: 14px; padding: 14px 16px; }
+.legal .boton { display: inline-flex; min-height: 46px; align-items: center; }
+.legal-pie { font-size: 13px; opacity: .7; margin-top: 24px; }
