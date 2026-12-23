@@ -37,7 +37,8 @@
     return '<div class="llenar-caja" id="llenarCaja"><div class="llenar-txt"><b>Llena tu tienda con las prendas de muestra</b>' +
       '<span>Carga 10 prendas con fotos, 5 categorías, portadas, looks, zonas de envío y el cupón URBANA10, igual que Urbana Store. ' +
       'Después puedes editarlas o quitarlas. Tu WhatsApp, tus cuentas y tus pedidos no se tocan.</span></div>' +
-      '<button type="button" class="btn-secundario" data-llenar>Llenar con las prendas de muestra</button>' +
+      '<div class="llenar-botones"><button type="button" class="btn-secundario" data-llenar>Llenar con las prendas de muestra</button>' +
+      '<button type="button" class="quitar-muestra" data-quitar-muestra>Quitar las prendas de muestra</button></div>' +
       '<div class="llenar-avance oculto" id="llenarAvance"><div class="llenar-barra"><i id="llenarBarra"></i></div><small id="llenarTexto">Preparando…</small></div></div>';
   }
   function poner() {
@@ -102,16 +103,30 @@
         paso('Combinaciones ' + (m + 1) + ' de ' + prods.length);
       }
 
+      var actual = {};
+      try { var ja = await (await fetch(API_URL + '?accion=configuracionAdmin')).json(); if (ja && ja.ok) actual = ja.data || {}; } catch (e) {}
       var valores = {};
       ['nombre_tienda', 'slogan', 'mensaje_whatsapp', 'portada_titulo', 'portada_subtitulo', 'promesa_1', 'promesa_1_detalle', 'promesa_2', 'promesa_2_detalle',
         'promesa_3', 'promesa_3_detalle', 'sobre_titulo', 'sobre_texto', 'direccion', 'ciudad', 'horario', 'barra_promo', 'envio_gratis_desde',
         'retiro_tienda', 'pago_transferencia', 'pago_contraentrega', 'pago_tienda'].forEach(function (x) { if (conf[x] !== undefined) valores[x] = conf[x]; });
       valores.descripcion_google = 'Urbana Store · moda para hombre y mujer en Guayaquil.';
       ['logo_url', 'portada_url', 'imagen_compartir'].forEach(function (x) { if (conf[x]) valores[x] = abs(conf[x]); });
-      valores.portadas = lista(conf.portadas).map(function (x) { return Object.assign({}, x, { pc: abs(x.pc), cel: abs(x.cel) }); });
-      valores.looks = lista(conf.looks).map(function (x) { return { id: x.id, titulo: x.titulo, imagen: abs(x.imagen), productos: ids(x.productos) }; });
-      valores.envio_zonas = lista(conf.envio_zonas);
-      valores.cupones = (d.cupones_muestra || []).map(function (x) { return { codigo: x.codigo, tipo: '%', valor: x.valor, minimo: 0, activo: true }; });
+      /* Lo que la tienda ya tenía se respalda UNA vez (antes_muestra) para devolverlo al «Quitar»; listas: se suman, no se pisan. */
+      if (!actual.antes_muestra) {
+        var respaldo = {};
+        Object.keys(valores).concat(['portadas', 'looks', 'envio_zonas']).forEach(function (x) { respaldo[x] = actual[x] === undefined ? '' : actual[x]; });
+        valores.antes_muestra = JSON.stringify(respaldo);
+      }
+      var deMuestra = function (u) { return /\/muestra\/urbana\//.test(String(u || '')); };
+      valores.portadas = lista(conf.portadas).map(function (x) { return Object.assign({}, x, { pc: abs(x.pc), cel: abs(x.cel) }); })
+        .concat(lista(actual.portadas).filter(function (x) { return !deMuestra(x.pc) && !deMuestra(x.cel); })).slice(0, 5);
+      valores.looks = lista(conf.looks).map(function (x) { return { id: x.id, titulo: x.titulo, imagen: abs(x.imagen), productos: ids(x.productos) }; })
+        .concat(lista(actual.looks).filter(function (x) { return !deMuestra(x.imagen); })).slice(0, 12);
+      var zonasMuestra = lista(conf.envio_zonas), nombresZ = zonasMuestra.map(function (z) { return String(z.nombre).toLowerCase(); });
+      valores.envio_zonas = lista(actual.envio_zonas).filter(function (z) { return nombresZ.indexOf(String(z.nombre).toLowerCase()) < 0; }).concat(zonasMuestra);
+      var codigosM = (d.cupones_muestra || []).map(function (x) { return String(x.codigo).toUpperCase(); });
+      valores.cupones = lista(actual.cupones).filter(function (c) { return codigosM.indexOf(String(c.codigo).toUpperCase()) < 0; })
+        .concat((d.cupones_muestra || []).map(function (x) { return { codigo: x.codigo, tipo: '%', valor: x.valor, minimo: 0, activo: true }; }));
       var jcfg = await api({ accion: 'actualizarConfiguracion', valores: valores });
       if (!jcfg.ok) throw new Error(jcfg.mensaje || 'No se pudo guardar la portada y los looks.');
       paso('Portadas y looks');
@@ -129,13 +144,77 @@
         .then(function (ver) { if (ver) window.open('index.html' + (window.BOUTIQUE_X ? '?x=' + encodeURIComponent(window.BOUTIQUE_X) : ''), '_blank', 'noopener'); });
     } catch (err) {
       avance(0, 'No se completó');
-      await UI.confirmar('No se pudo terminar de llenar la tienda\n\n' + (err && err.message ? err.message : 'Revise su conexión.') + ' Lo que ya se cargó se queda; si vuelve a tocar el botón, sigue donde quedó sin repetir.', { si: 'Entendido', no: 'Cerrar' });
+      await UI.confirmar('No se pudo terminar de llenar la tienda\n\n' + (err && err.message ? err.message : 'Revise su conexión.') + ' Lo que ya se cargó se queda; si vuelve a tocar el botón, sigue donde quedó sin repetir.', { si: 'Entendido', solo: true });
     } finally {
       ocupado = false; document.querySelectorAll('[data-llenar]').forEach(function (b) { b.disabled = false; });
     }
   }
 
-  document.addEventListener('click', function (e) { var b = e.target.closest('[data-llenar]'); if (b) { e.preventDefault(); llenar(b); } });
+  /* «Quitar las prendas de muestra»: SOLO lo que vino de la muestra (nombre de la muestra Y foto de /muestra/urbana/).
+     Las prendas, fotos, categorías, portadas, looks, zonas y cupones que puso la tienda no se tocan.
+     Las prendas van a la Papelera (se pueden restaurar). Lo que la tienda tenía antes de llenar vuelve (antes_muestra). */
+  async function quitar() {
+    if (ocupado) return;
+    var ok = await UI.confirmar('¿Quitar las prendas de muestra?\n\nSe quitan solo las 10 prendas, categorías, portadas, looks, zonas y el cupón de la muestra. Lo que tú subiste se queda. Las prendas van a la Papelera, por si quieres recuperar alguna.', { si: 'Quitar la muestra', peligro: true });
+    if (!ok) return;
+    ocupado = true; document.querySelectorAll('[data-llenar],[data-quitar-muestra]').forEach(function (b) { b.disabled = true; });
+    try {
+      avance(2, 'Revisando');
+      var d = await (await fetch('muestra/urbana/datos.json?v=' + Date.now(), { cache: 'no-store' })).json();
+      var conf = d.configuracion || {}, deMuestra = function (u) { return /\/muestra\/urbana\//.test(String(u || '')); };
+      var nombres = (d.productos || []).map(function (p) { return p.nombre.toLowerCase(); });
+      var prods = await leer('productosAdmin'), cats = await leer('categoriasAdmin');
+      var esMuestra = function (p) { return p.estado !== 'eliminado' && nombres.indexOf(String(p.nombre).toLowerCase()) > -1 && (deMuestra(p.imagen_principal_url) || lista(p.galeria).some(deMuestra)); };
+      var quitar = prods.filter(esMuestra), quedan = prods.filter(function (p) { return p.estado !== 'eliminado' && !esMuestra(p); });
+      var nombresCat = (d.categorias || []).map(function (c) { return c.nombre.toLowerCase(); });
+      var catsQuitar = cats.filter(function (c) {
+        return c.estado !== 'eliminado' && nombresCat.indexOf(String(c.nombre).toLowerCase()) > -1 && deMuestra(c.imagen_url) &&
+          !quedan.some(function (p) { return String(p.categoria).toLowerCase() === String(c.nombre).toLowerCase(); });
+      });
+      var total = quitar.length + catsQuitar.length + 1, hecho = 0;
+      function paso(t) { hecho++; avance(4 + 92 * hecho / total, t); }
+      for (var i = 0; i < quitar.length; i++) { await api({ accion: 'cambiarEstadoProducto', id_producto: quitar[i].id_producto, estado: 'eliminado' }); paso('Prenda ' + (i + 1) + ' de ' + quitar.length); }
+      for (var k = 0; k < catsQuitar.length; k++) { await api({ accion: 'cambiarEstadoCategoria', id_categoria: catsQuitar[k].id_categoria, estado: 'eliminado' }); paso('Categoría ' + (k + 1) + ' de ' + catsQuitar.length); }
+      var actual = {}; var ja = await (await fetch(API_URL + '?accion=configuracionAdmin')).json(); if (ja && ja.ok) actual = ja.data || {};
+      var antes = {}; try { antes = JSON.parse(actual.antes_muestra || '{}') || {}; } catch (e) {}
+      var valores = {};
+      Object.keys(conf).forEach(function (x) {
+        if (['portadas', 'looks', 'envio_zonas', 'cuentas_bancarias', 'whatsapp', 'version'].indexOf(x) > -1) return;
+        var v = actual[x];
+        if (x in antes) { if (String(v) === String(conf[x]) || deMuestra(v)) valores[x] = antes[x]; }
+        else if (v !== undefined && (String(v) === String(conf[x]) || deMuestra(v))) valores[x] = '';
+      });
+      if (actual.descripcion_google === 'Urbana Store · moda para hombre y mujer en Guayaquil.') valores.descripcion_google = 'descripcion_google' in antes ? antes.descripcion_google : '';
+      valores.portadas = lista(actual.portadas).filter(function (x) { return !deMuestra(x.pc) && !deMuestra(x.cel); });
+      valores.looks = lista(actual.looks).filter(function (x) { return !deMuestra(x.imagen); });
+      var zm = lista(conf.envio_zonas).map(function (z) { return String(z.nombre).toLowerCase() + '|' + z.costo; });
+      valores.envio_zonas = lista(actual.envio_zonas).filter(function (z) { return zm.indexOf(String(z.nombre).toLowerCase() + '|' + z.costo) < 0; });
+      var cm = (d.cupones_muestra || []).map(function (x) { return String(x.codigo).toUpperCase(); });
+      valores.cupones = lista(actual.cupones).filter(function (c) { return cm.indexOf(String(c.codigo).toUpperCase()) < 0; });
+      valores.antes_muestra = '';
+      var jc = await api({ accion: 'actualizarConfiguracion', valores: valores });
+      if (!jc.ok) throw new Error(jc.mensaje || 'No se pudo limpiar la portada y los looks.');
+      paso('Portadas y looks');
+      avance(100, 'Listo');
+      if (typeof cargarProductosAdmin === 'function') cargarProductosAdmin();
+      if (typeof cargarCategoriasAdmin === 'function') cargarCategoriasAdmin();
+      if (typeof cargarCategorias === 'function') cargarCategorias();
+      if (typeof window.cargarMiTienda === 'function') try { await window.cargarMiTienda(); } catch (e) {}
+      if (typeof cargarConfiguracionAdmin === 'function') try { cargarConfiguracionAdmin(); } catch (e) {}
+      try { var jn = await (await fetch(API_URL + '?accion=configuracion')).json(); if (jn && jn.ok && window.Tienda && window.Tienda.aplicar) window.Tienda.aplicar(jn.data || {}); } catch (e) {}
+      await UI.confirmar('Listo, la muestra se quitó\n\n' + quitar.length + (quitar.length === 1 ? ' prenda' : ' prendas') + ' a la Papelera y ' + catsQuitar.length + (catsQuitar.length === 1 ? ' categoría' : ' categorías') + ' quitadas. Lo que subiste tú sigue igual.', { si: 'Entendido', solo: true });
+    } catch (err) {
+      avance(0, 'No se completó');
+      await UI.confirmar('No se pudo terminar de quitar la muestra\n\n' + (err && err.message ? err.message : 'Revise su conexión.') + ' Puede volver a tocar el botón: sigue donde quedó.', { si: 'Entendido', solo: true });
+    } finally {
+      ocupado = false; document.querySelectorAll('[data-llenar],[data-quitar-muestra]').forEach(function (b) { b.disabled = false; });
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-llenar]'); if (b) { e.preventDefault(); llenar(b); return; }
+    if (e.target.closest('[data-quitar-muestra]')) { e.preventDefault(); quitar(); }
+  });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poner); else poner();
-  window.BoutiqueLlenar = { llenar: llenar };
+  window.BoutiqueLlenar = { llenar: llenar, quitar: quitar };
 })();

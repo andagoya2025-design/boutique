@@ -14,7 +14,9 @@ def abrir(pg, q):
 MUESTRA = json.load(open(os.path.join(RAIZ, 'muestra/urbana/datos.json'), encoding='utf-8'))
 
 def hoja_falsa(pg):
-    H = {'cats': [], 'prods': [], 'config': {}, 'llamadas': []}
+    BASE = {'nombre_tienda': 'Mi Boutique', 'slogan': 'Lo mío', 'whatsapp': '593990000000', 'cupones': [{'codigo': 'MIO5', 'tipo': '%', 'valor': 5}],
+            'envio_zonas': [{'nombre': 'Norte', 'costo': 3, 'tiempo': '24 h'}], 'portadas': [{'pc': 'https://drive.google.com/mia', 'cel': '', 'titulo': 'Mía'}], 'looks': [], 'version': '2.1.0'}
+    H = {'cats': [], 'prods': [], 'config': dict(BASE), 'llamadas': []}
     def r_(r):
         c = {}
         try: c = json.loads(r.request.post_data or '{}')
@@ -32,7 +34,13 @@ def hoja_falsa(pg):
             for p in H['prods']:
                 if p['id_producto'] == c['id_producto']: p.update(c)
             R = {'ok': True}
-        elif a == 'configuracion' and H['config']: R = {'ok': True, 'data': dict(H['config'], version='2.1.0')}
+        elif a == 'configuracion': R = {'ok': True, 'data': {k: v for k, v in H['config'].items() if k != 'cupones'}}
+        elif a == 'configuracionAdmin': R = {'ok': True, 'data': dict(H['config'])}
+        elif a in ('cambiarEstadoProducto', 'cambiarEstadoCategoria'):
+            H['llamadas'].append(a); L, k = (H['prods'], 'id_producto') if a == 'cambiarEstadoProducto' else (H['cats'], 'id_categoria')
+            for x in L:
+                if x[k] == c[k]: x['estado'] = c['estado']
+            R = {'ok': True}
         elif a == 'actualizarConfiguracion': H['llamadas'].append(a); H['config'].update(c.get('valores') or {}); R = {'ok': True}
         if R is None: return r.fallback()
         r.fulfill(body=json.dumps(R), content_type='application/json', headers={'Access-Control-Allow-Origin': '*'})
@@ -68,13 +76,27 @@ with sync_playwright() as p:
         cf = H['config']
         ok(cf.get('nombre_tienda') == 'Urbana Store' and len(cf.get('portadas', [])) >= 1 and all(x['pc'].startswith('http') for x in cf['portadas']), f'{ancho}: nombre y portadas con enlace completo')
         ok(cf.get('looks') and all(all(i in nuevos for i in l['productos']) and l['productos'] for l in cf['looks']), f'{ancho}: looks con los ids nuevos')
-        ok(cf.get('cupones') and cf['cupones'][0]['codigo'] == 'URBANA10' and len(cf.get('envio_zonas', [])) == 4, f'{ancho}: cupón URBANA10 y 4 zonas de envío')
-        ok('whatsapp' not in cf and 'cuentas_bancarias' not in cf, f'{ancho}: no toca WhatsApp ni cuentas bancarias')
+        ok([c['codigo'] for c in cf['cupones']] == ['MIO5', 'URBANA10'] and len(cf['envio_zonas']) == 5 and cf['envio_zonas'][0]['nombre'] == 'Norte', f'{ancho}: suma URBANA10 y 4 zonas SIN borrar las de la tienda')
+        ok(cf['portadas'][-1]['titulo'] == 'Mía' and json.loads(cf.get('antes_muestra') or '{}').get('nombre_tienda') == 'Mi Boutique', f'{ancho}: su portada se queda y lo de antes queda respaldado')
+        ok(cf['whatsapp'] == '593990000000' and 'cuentas_bancarias' not in cf, f'{ancho}: no toca WhatsApp ni cuentas bancarias')
         n = len(H['llamadas']); pg.click('#llenarCaja [data-llenar]'); pg.wait_for_timeout(300); pg.click('.ui-caja [data-si]')
         pg.wait_for_selector('.ui-caja >> text=Tu tienda ya está llena', timeout=20000)
         ok(len(H['prods']) == 10 and len(H['cats']) == 5 and [x for x in H['llamadas'][n:] if x != 'actualizarConfiguracion'] == [], f'{ancho}: al repetir no duplica nada')
         pg.click('.ui-caja [data-no]')
         ok(pg.input_value('#barraPromo') == MUESTRA['configuracion']['barra_promo'], f'{ancho}: Mi tienda se recarga (Guardar no pisa lo cargado)')
+        H['prods'].append({'id_producto': 'PRO-MIA', 'nombre': 'Camisa mía', 'categoria': 'Hombre', 'estado': 'activo', 'imagen_principal_url': 'https://drive.google.com/file/d/MIA/view', 'galeria': []})
+        H['prods'].append({'id_producto': 'PRO-MIA2', 'nombre': 'Polo azul marino', 'categoria': 'Hombre', 'estado': 'activo', 'imagen_principal_url': 'https://drive.google.com/file/d/MIA2/view', 'galeria': []})
+        pg.click('#llenarCaja [data-quitar-muestra]'); pg.wait_for_timeout(300)
+        ok(pg.is_visible('.ui-caja .ui-peligro') and 'Lo que tú subiste se queda' in pg.text_content('.ui-caja'), f'{ancho}: «Quitar» pide confirmar en rojo')
+        pg.click('.ui-caja [data-si]'); pg.wait_for_selector('.ui-caja >> text=la muestra se quitó', timeout=20000)
+        vivos = sorted(x['nombre'] for x in H['prods'] if x['estado'] != 'eliminado')
+        ok(vivos == ['Camisa mía', 'Polo azul marino'] and [x for x in H['prods'] if x['id_producto'] == 'PRO-MIA2'][0]['estado'] == 'activo', f'{ancho}: quita las 10 de muestra y deja las de la tienda (aunque se llamen igual): {vivos}')
+        cv = sorted(x['nombre'] for x in H['cats'] if x['estado'] != 'eliminado')
+        ok(cv == ['Hombre'], f'{ancho}: quita categorías de muestra salvo la que tiene prendas de la tienda: {cv}')
+        cf = H['config']
+        ok(cf['nombre_tienda'] == 'Mi Boutique' and cf['slogan'] == 'Lo mío' and [c['codigo'] for c in cf['cupones']] == ['MIO5'] and [z['nombre'] for z in cf['envio_zonas']] == ['Norte'], f'{ancho}: vuelve el nombre, slogan, cupón y zona de la tienda')
+        ok([p['titulo'] for p in cf['portadas']] == ['Mía'] and cf['looks'] == [] and cf['antes_muestra'] == '' and cf['whatsapp'] == '593990000000', f'{ancho}: portadas/looks de muestra fuera, la suya se queda')
+        pg.screenshot(path=SAL + f'l230_quitado_{ancho}.png'); ok(not pg.is_visible('.ui-caja [data-no]'), f'{ancho}: aviso final con un solo botón'); pg.click('.ui-caja [data-si]')
         ok(not err, f'{ancho}: sin errores ni ventanas del navegador {err[:2]}')
         ctx.close()
     # Productos vacío: botón también ahí; texto a lo ancho

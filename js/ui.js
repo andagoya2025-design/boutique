@@ -41,8 +41,8 @@
     var p = partir(texto), titulo = o.titulo || p[0], cuerpo = o.titulo ? texto : p[1];
     return new Promise(function (ok) {
       var v = abrir('<div class="ui-caja"><h3>' + esc(titulo) + '</h3>' + (cuerpo ? '<p>' + esc(cuerpo) + '</p>' : '') +
-        '<div class="ui-botones"><button type="button" data-no>' + esc(o.no || 'Volver') + '</button><button type="button" data-si class="' + (o.peligro ? 'ui-peligro' : 'ui-si') + '">' + esc(o.si || 'Sí, seguir') + '</button></div></div>', function (r) { ok(r === true); });
-      v.f.querySelector('[data-no]').onclick = function () { v.cerrar(false); };
+        '<div class="ui-botones">' + (o.solo ? '' : '<button type="button" data-no>' + esc(o.no || 'Volver') + '</button>') + '<button type="button" data-si class="' + (o.peligro ? 'ui-peligro' : 'ui-si') + '">' + esc(o.si || 'Sí, seguir') + '</button></div></div>', function (r) { ok(r === true); });
+      if (v.f.querySelector('[data-no]')) v.f.querySelector('[data-no]').onclick = function () { v.cerrar(false); };
       v.f.querySelector('[data-si]').onclick = function () { v.cerrar(true); };
       v.f.querySelector('[data-si]').focus();
     });
