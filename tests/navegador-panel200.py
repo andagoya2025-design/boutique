@@ -139,8 +139,8 @@ with sync_playwright() as p:
     ok(not err, 'sin errores ' + str(err[:2])); ctx.close()
     # script 1.3.0 y operador
     pg, err, E, ctx = correr('1.3.0')
-    ok('actualice el script a 2.1.0' in pg.text_content('#versionLado'), 'script viejo: aviso')
-    pg.click('.lado-panel [data-nav="seccionVentas"]'); pg.wait_for_timeout(400); ok('2.0.0' in pg.text_content('#avisoVentas'), 'script viejo: pagos y envíos pide actualizar')
+    ok('actualice el Cloud a 2.1.0' in pg.text_content('#versionLado'), 'script viejo: aviso')
+    pg.click('.lado-panel [data-nav="seccionVentas"]'); pg.wait_for_timeout(400); ok('Cloud a la versión 2.1.0' in pg.text_content('#avisoVentas'), 'script viejo: pagos y envíos pide actualizar')
     pg.click('.lado-panel [data-nav="seccionPedidos"]'); pg.wait_for_timeout(600)
     pg.click('[data-num="0002"][data-p2="pagado"]'); pg.wait_for_timeout(400); ok(('0002', 'pagado', None) in E['estados'], 'script 1.3.0: «pagado» como antes')
     ok(not err, 'sin errores ' + str(err[:2])); ctx.close()

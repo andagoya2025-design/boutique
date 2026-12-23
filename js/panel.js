@@ -24,7 +24,7 @@
     if (info) info.textContent = 'Subiendo · ' + tamano(f.despues) + '…';
     var res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ accion: 'subirImagen', imagen_base64: f.base64, imagen_tipo: f.tipo, imagen_nombre: f.nombre }) });
     var j = await res.json();
-    if (!j.ok) throw new Error(/no reconocida/i.test(j.mensaje || '') ? 'Actualice el script de la hoja a la versión 1.3.0 para subir varias fotos.' : (j.mensaje || 'No se pudo subir la foto.'));
+    if (!j.ok) throw new Error(/no reconocida/i.test(j.mensaje || '') ? 'Actualice el Cloud a la versión 2.1.0 para subir varias fotos.' : (j.mensaje || 'No se pudo subir la foto.'));
     return { url: j.url, local: f.url, f: f };
   }
 
@@ -154,7 +154,7 @@
       var c = (j && j.data) || {};
       $('barraPromo').value = c.barra_promo || '';
       portadas = lista(c.portadas); looks = lista(c.looks);
-      aviso.innerHTML = cloudNuevo() ? '' : '<div class="aviso-script">Para guardar portadas y looks, actualice el script de la hoja a la versión 1.3.0.</div>';
+      aviso.innerHTML = cloudNuevo() ? '' : '<div class="aviso-script">Para guardar portadas y looks, actualice el Cloud a la versión 2.1.0.</div>';
       pintarPortadas(); pintarLooks();
     } catch (e) { aviso.innerHTML = '<div class="aviso-script">No se pudo conectar.</div>'; }
   };
@@ -222,7 +222,7 @@
   });
   window.guardarMiTienda = async function () {
     var msg = 'mensajeMiTienda';
-    if (!cloudNuevo()) { mostrarMensaje(msg, 'Actualice el script de la hoja a la versión 1.3.0 para guardar portadas y looks.', 'error'); return; }
+    if (!cloudNuevo()) { mostrarMensaje(msg, 'Actualice el Cloud a la versión 2.1.0 para guardar portadas y looks.', 'error'); return; }
     var malP = portadas.findIndex(function (p) { return !p.pc && !p.cel; });
     if (malP > -1) { mostrarMensaje(msg, 'A la portada ' + (malP + 1) + ' le falta su foto.', 'error'); return; }
     var malL = looks.findIndex(function (k) { return !String(k.titulo || '').trim() || !k.imagen; });

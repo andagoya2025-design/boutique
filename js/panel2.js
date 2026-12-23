@@ -42,7 +42,7 @@
   if (typeof origVersion === 'function') window.mostrarVersionCloud = function (v) {
     origVersion(v);
     var el = $('versionPanel'), lado = $('versionLado'), viejo = !P.versionMayorIgual(v || '0', '2.1.0');
-    var t = 'Pantalla 2.2.0 · Cloud ' + (v || '?') + (viejo ? ' · actualice el script a 2.1.0' : ' ✓');
+    var t = 'Pantalla 2.2.1 · Cloud ' + (v || '?') + (viejo ? ' · actualice el Cloud a 2.1.0' : ' ✓');
     if (el) { el.textContent = t; el.classList.toggle('version-vieja', viejo); }
     if (lado) lado.textContent = t;
     if ($('versionHoja')) $('versionHoja').textContent = t;
@@ -106,7 +106,7 @@
           (poco.length ? '<div class="alerta-stock">' + ico('alerta') + '<span><b>Poco stock:</b> ' + poco.map(function (p) { return esc(p.nombre) + ' (' + (Number(p.stock) || 0) + ')'; }).join(' · ') + '</span></div>' : '') + '</div>' +
         '<div class="tarjeta"><div class="tarjeta-cab"><b>Deja tu tienda lista · ' + listos + ' de ' + checks.length + '</b></div>' +
           checks.map(function (x) { return '<div class="check"><b class="' + (x[1] ? 'si' : 'no') + '">' + (x[1] ? ico('ok') : '') + '</b>' + (x[1] ? esc(x[0]) : '<button type="button" class="enlace" data-nav="' + x[2] + '">' + esc(x[0]) + '</button>') + '</div>'; }).join('') + '</div>' +
-      '</div></div>' + (cloud2() ? '' : '<div class="aviso-script">Para ver ventas, pagos con comprobante y envíos, actualice el script de la hoja a la versión 2.0.0.</div>');
+      '</div></div>' + (cloud2() ? '' : '<div class="aviso-script">Para ver ventas, pagos con comprobante y envíos, actualice el Cloud a la versión 2.1.0.</div>');
   }
   function cabezaInicio() {
     var h = new Date().getHours(), saludo = h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
@@ -235,7 +235,7 @@
   window.panelMatriz = function () {
     var caja = $('stockVariantes'); if (!caja) return;
     var ts = tallasDe(($('talla') || {}).value), cs = coloresNombres();
-    if (!cloud2() || !ts.length || (ts.length < 2 && cs.length < 2)) { caja.innerHTML = cloud2() || !ts.length ? '' : '<small class="ayuda-campo">Con el script 2.0.0 podrás poner stock por talla y color.</small>'; $('stock').readOnly = false; return; }
+    if (!cloud2() || !ts.length || (ts.length < 2 && cs.length < 2)) { caja.innerHTML = cloud2() || !ts.length ? '' : '<small class="ayuda-campo">Con el Cloud 2.1.0 podrás poner stock por talla y color.</small>'; $('stock').readOnly = false; return; }
     caja.innerHTML = '<label>Stock por talla' + (cs.length > 1 ? ' y color' : '') + '</label><div style="overflow-x:auto"><table class="matriz-stock"><thead><tr><th>Talla</th>' + cs.map(function (c) { return '<th>' + esc(c || 'Stock') + '</th>'; }).join('') + '</tr></thead><tbody>' +
       ts.map(function (t) { return '<tr><th>' + esc(t) + '</th>' + cs.map(function (c) { var k = t + '|' + c; return '<td><input type="number" min="0" max="9999" inputmode="numeric" data-sv="' + esc(k) + '" value="' + esc(stockMapa[k] != null ? stockMapa[k] : '') + '" placeholder="0" aria-label="Stock ' + esc(t + ' ' + c) + '"></td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
     $('stock').readOnly = true; totalStock();
@@ -253,7 +253,7 @@
   function etiquetaEstado(x) { return { nuevo: 'Nuevo', verificado: x.pago === 'transferencia' ? 'Pagado' : 'Confirmado', enviado: x.entrega === 'retiro' ? 'Listo para retirar' : 'Enviado', entregado: 'Entregado', cancelado: 'Cancelado' }[x.estado] || x.estado; }
   window.cargarPedidos = async function () {
     var caja = $('listaPedidos'); if (!caja) return;
-    if (!cloud13()) { caja.innerHTML = '<div class="aviso-script">Para guardar los pedidos, actualice el script de la hoja a la versión 2.0.0 (Implementar → Nueva versión).</div>'; return; }
+    if (!cloud13()) { caja.innerHTML = '<div class="aviso-script">Para guardar los pedidos, actualice el Cloud a la versión 2.1.0 (Implementar → Nueva versión).</div>'; return; }
     if (!pedidos.length) caja.innerHTML = '<p class="nota">Cargando pedidos…</p>';
     await traerResumen();
     var r = resumen || {};
@@ -337,7 +337,7 @@
   /* ================= Clientes ================= */
   async function cargarClientes() {
     var caja = $('listaClientes');
-    if (!cloud2()) { caja.innerHTML = '<div class="aviso-script">Para ver tus clientes, actualice el script de la hoja a la versión 2.0.0.</div>'; return; }
+    if (!cloud2()) { caja.innerHTML = '<div class="aviso-script">Para ver tus clientes, actualice el Cloud a la versión 2.1.0.</div>'; return; }
     caja.innerHTML = '<p class="nota">Cargando clientes…</p>';
     try { var j = await (await fetch(API_URL + '?accion=clientesAdmin')).json(); clientes = j.ok ? j.data || [] : []; pintarClientes(); }
     catch (e) { caja.innerHTML = '<p class="nota">No se pudo conectar.</p>'; }
@@ -363,7 +363,7 @@
   /* ================= Reportes ================= */
   async function pintarReportes() {
     var caja = $('reporteContenido');
-    if (!cloud13()) { caja.innerHTML = '<div class="aviso-script">Para ver reportes, actualice el script de la hoja a la versión 2.0.0.</div>'; return; }
+    if (!cloud13()) { caja.innerHTML = '<div class="aviso-script">Para ver reportes, actualice el Cloud a la versión 2.1.0.</div>'; return; }
     caja.innerHTML = '<p class="nota">Calculando…</p>';
     await traerResumen();
     var mes = hoy().slice(0, 7), vend = pedidos.filter(function (x) { return ['verificado', 'enviado', 'entregado'].indexOf(x.estado) > -1; });
@@ -384,7 +384,7 @@
   /* ================= Pagos y envíos ================= */
   async function cargarVentas() {
     var aviso = $('avisoVentas');
-    if (!cloud2()) { aviso.innerHTML = '<div class="aviso-script">Para configurar pagos, envíos y cupones, actualice el script de la hoja a la versión 2.0.0.</div>'; }
+    if (!cloud2()) { aviso.innerHTML = '<div class="aviso-script">Para configurar pagos, envíos y cupones, actualice el Cloud a la versión 2.1.0.</div>'; }
     else aviso.innerHTML = '';
     try {
       var j = await (await fetch(API_URL + '?accion=' + (cloud2() ? 'configuracionAdmin' : 'configuracion'))).json();
@@ -419,7 +419,7 @@
   });
   window.guardarVentas = async function () {
     var msg = 'mensajeVentas';
-    if (!cloud2()) { mostrarMensaje(msg, 'Actualice el script de la hoja a la versión 2.0.0 para guardar pagos y envíos.', 'error'); return; }
+    if (!cloud2()) { mostrarMensaje(msg, 'Actualice el Cloud a la versión 2.1.0 para guardar pagos y envíos.', 'error'); return; }
     if ($('vTransferencia').checked && !ventas.cuentas.some(function (c) { return c.banco && c.numero; })) { mostrarMensaje(msg, 'Para recibir transferencias agrega al menos una cuenta (banco y número).', 'error'); return; }
     if (!$('vRetiro').checked && !ventas.zonas.some(function (z) { return z.nombre; })) { mostrarMensaje(msg, 'Activa el retiro en tienda o agrega al menos una zona de envío.', 'error'); return; }
     var malo = ventas.cupones.filter(function (c) { return c.codigo && c.tipo === '%' && Number(c.valor) > 90; })[0];
