@@ -179,7 +179,7 @@
       var nc = P.lista(p.colores).length;
       return '<button type="button" class="gp" data-editar="' + esc(idSeguro(p.id_producto)) + '"><div class="gp-foto">' + (p.imagen_principal_url ? '<img src="' + esc(P.foto(p.imagen_principal_url)) + '" alt="" loading="lazy">' : '') + chip + (p.destacado === 'si' ? '<span class="estrella-d" title="Destacado">' + ico('estrella') + '</span>' : '') + '</div>' +
         '<div class="gp-info"><b>' + esc(p.nombre) + '</b><span class="pr">' + (o > 0 && o < pr ? dinero(o) + ' <s style="color:#9a9aa6;font-weight:400">' + dinero(pr) + '</s>' : dinero(pr)) + '</span><span>' + esc([s + ' en stock', nc > 1 ? nc + ' colores' : '', p.categoria].filter(Boolean).join(' · ')) + '</span></div></button>';
-    }).join('') || '<div class="vacio-lindo">' + (todos.length ? 'No hay productos con ese filtro.' : 'Aún no tienes productos. Toca «Nuevo producto» para subir el primero.' + (esAdm() ? '<br><button type="button" class="btn-secundario" data-llenar>Llenar con las prendas de muestra</button>' : '')) + '</div>';
+    }).join('') || '<div class="vacio-lindo">' + (todos.length ? 'No hay productos con ese filtro.' : 'Aún no tienes productos. Toca «Nuevo producto» para subir el primero.' + (esAdm() && window.BoutiqueLlenarActivo ? '<br><button type="button" class="btn-secundario" data-llenar>Llenar con las prendas de muestra</button>' : '')) + '</div>';
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-editar]'); if (b) { editarProducto(b.getAttribute('data-editar')); return; }

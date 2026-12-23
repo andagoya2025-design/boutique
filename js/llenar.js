@@ -4,12 +4,24 @@
  * portadas, looks, textos de la portada, barra de promoción, zonas de envío, formas de pago y el cupón URBANA10.
  * NO toca: WhatsApp, cuentas bancarias, usuarios ni pedidos. No duplica: si una prenda o categoría
  * con el mismo nombre ya existe, la deja como está. Solo el administrador (el Cloud lo exige para la configuración).
- * Freno: localStorage boutique_sin_llenar = '1' esconde el botón. */
+ * SOLO PARA EL DUEÑO DE IASYN: el botón NO aparece a los clientes que compran Boutique. Se enciende en un
+ * celular o computadora abriendo el panel una vez con admin.html?llenar=1 (queda guardado en ese aparato) y se
+ * apaga con admin.html?llenar=0. Freno: localStorage boutique_sin_llenar = '1'. */
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var freno = false; try { freno = localStorage.getItem('boutique_sin_llenar') === '1'; } catch (e) {}
   if (freno) return;
+  try {
+    var q = new URLSearchParams(location.search);
+    if (q.has('llenar')) {
+      if (q.get('llenar') === '1') localStorage.setItem('boutique_llenar', '1'); else localStorage.removeItem('boutique_llenar');
+      q.delete('llenar'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
+    }
+  } catch (e) {}
+  var activo = false; try { activo = localStorage.getItem('boutique_llenar') === '1'; } catch (e) {}
+  window.BoutiqueLlenarActivo = activo;
+  if (!activo) return;
 
   function abs(u) { if (!u) return ''; try { return new URL(u, location.href).href; } catch (e) { return ''; } }
   async function api(datos) {

@@ -8,6 +8,9 @@ src = open(os.path.join(RAIZ, 'tests', 'navegador-panel200.py'), encoding='utf-8
 g = {'__file__': os.path.join(RAIZ, 'tests', 'x.py')}; exec(src, g)
 ok, correr, F, SAL = g['ok'], g['correr'], g['F'], g['SAL']
 from playwright.sync_api import sync_playwright
+def abrir(pg, q):
+    pg.goto(g['B'] + 'admin.html' + q); pg.wait_for_timeout(1200)
+    if pg.is_visible('#usuario'): pg.fill('#usuario', 'jose'); pg.fill('#clave', 'x'); pg.click('text=Ingresar'); pg.wait_for_timeout(1800)
 MUESTRA = json.load(open(os.path.join(RAIZ, 'muestra/urbana/datos.json'), encoding='utf-8'))
 
 def hoja_falsa(pg):
@@ -42,6 +45,10 @@ with sync_playwright() as p:
         pg, err, E, ctx = correr('2.1.0', ancho=ancho, alto=alto)
         H = hoja_falsa(pg)
         pg.evaluate("mostrarSeccion('seccionMiTienda')"); pg.wait_for_timeout(400)
+        ok(not pg.is_visible('[data-llenar]'), f'{ancho}: un cliente NO ve el botón')
+        abrir(pg, '?llenar=1')
+        ok('llenar' not in pg.url, f'{ancho}: ?llenar=1 se guarda y se borra de la dirección')
+        pg.evaluate("mostrarSeccion('seccionMiTienda')"); pg.wait_for_timeout(400)
         ok(pg.is_visible('#llenarCaja [data-llenar]'), f'{ancho}: Mi tienda muestra «Llenar con las prendas de muestra»')
         pg.screenshot(path=SAL + f'l230_mitienda_{ancho}.png')
         pg.click('#llenarCaja [data-llenar]'); pg.wait_for_timeout(300)
@@ -72,7 +79,7 @@ with sync_playwright() as p:
         ctx.close()
     # Productos vacío: botón también ahí; texto a lo ancho
     pg, err, E, ctx = correr('2.1.0', ancho=390, alto=844)
-    H = hoja_falsa(pg); pg.evaluate("cargarProductosAdmin()"); pg.wait_for_timeout(600)
+    H = hoja_falsa(pg); abrir(pg, '?llenar=1'); pg.evaluate("cargarProductosAdmin()"); pg.wait_for_timeout(600)
     pg.evaluate("mostrarSeccion('seccionProductos')"); pg.wait_for_timeout(500)
     ok(pg.is_visible('.vacio-lindo [data-llenar]'), 'Productos vacío: botón «Llenar con las prendas de muestra»')
     w = pg.evaluate("(()=>{const v=document.querySelector('.vacio-lindo'),g=v.parentElement;return [v.getBoundingClientRect().width,g.getBoundingClientRect().width]})()")
@@ -89,6 +96,10 @@ with sync_playwright() as p:
     ok(color != 'rgb(0, 0, 238)', 'enlace «Datos de la tienda» con el color de la marca: ' + color)
     pg.screenshot(path=SAL + 'l230_aviso_390.png'); ctx.close()
     pg, err, E, ctx = correr('2.1.0', rol='operador', ancho=390, alto=844)
-    pg.evaluate("cargarProductosAdmin()"); pg.wait_for_timeout(500); pg.evaluate("mostrarSeccion('seccionProductos')"); pg.wait_for_timeout(300)
+    abrir(pg, '?llenar=1'); pg.evaluate("cargarProductosAdmin()"); pg.wait_for_timeout(500); pg.evaluate("mostrarSeccion('seccionProductos')"); pg.wait_for_timeout(300)
     ok(not pg.is_visible('[data-llenar]'), 'operador: no ve el botón de llenar'); ctx.close()
+    pg, err, E, ctx = correr('2.1.0', ancho=390, alto=844)
+    abrir(pg, '?llenar=1'); abrir(pg, '?llenar=0')
+    pg.evaluate("mostrarSeccion('seccionMiTienda')"); pg.wait_for_timeout(300)
+    ok(not pg.is_visible('[data-llenar]'), '?llenar=0 lo vuelve a esconder'); ctx.close()
 print('FALLAS', len(F))
