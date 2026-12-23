@@ -381,3 +381,17 @@ button, input, select { font: inherit; }
 .linea-tiempo li.hecho::after { background: var(--ok); }
 .linea-tiempo li.actual .punto { background: var(--fondo); color: var(--oro2); box-shadow: 0 0 0 5px rgba(201, 162, 39, .25); }
 .linea-tiempo li:not(.hecho):not(.actual) b { color: #9a9aa6; }
+
+/* ===== 2.1.0 · revisión premium: sin mayúsculas sostenidas, toques ≥ 44 px ===== */
+.categoria .nombre-cat { text-transform: none; letter-spacing: 0; font-size: 16px; font-weight: 700; }
+.grupo-titulo { text-transform: none; letter-spacing: -.01em; font-size: 21px; }
+.pie h4 { text-transform: none; letter-spacing: 0; font-size: 15px; color: #fff; }
+.pie h4[data-t="nombre"] { text-transform: uppercase; letter-spacing: .1em; }
+.pie a { min-height: 44px; }
+.ficha-cat { display: none; }
+.look-cabeza small, .pedido-cabeza small { text-transform: none; letter-spacing: 0; font-size: 14px; }
+.cupon input::placeholder { text-transform: none; }
+.opcion-caja { grid-template-columns: 1fr; }
+.opcion-caja em { grid-row: auto; grid-column: 1; align-self: start; margin-top: 4px; }
+a:focus-visible, button:focus-visible { outline: 3px solid rgba(201, 162, 39, .55); outline-offset: 2px; }
+.migas a { min-height: 44px; }

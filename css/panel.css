@@ -199,3 +199,61 @@ main { max-width: 1240px !important; margin: 0 auto !important; background: tran
 #adminBox .modo-creacion, #adminBox .modo-edicion { display: block; background: none !important; border: 0 !important; padding: 0 !important; margin: 0 !important; text-align: left; font-size: 14px; box-shadow: none !important; }
 #adminBox .modo-edicion { color: #8a6d12; font-weight: 700; }
 #adminBox .modo-creacion { color: var(--p-suave); }
+
+/* ===== 2.1.0 · revisión premium (letra ≥ 13 px, toques ≥ 44 px, iconos de línea, sin mayúsculas sostenidas) ===== */
+body > header .version-panel, .lado-version { font-size: 13px; }
+@media (max-width: 899px) {
+  body.con-menu > header { flex-wrap: nowrap; align-items: center; padding: 12px 16px; }
+  body.con-menu > header .version-panel:not(.version-vieja) { display: none; }
+  body.con-menu > header .version-panel.version-vieja { position: fixed; left: 0; right: 0; top: auto; bottom: calc(72px + env(safe-area-inset-bottom)); margin: 0; z-index: 48; background: #fff4d6; color: #6b4a00; padding: 8px 14px; font-weight: 700; text-align: center; }
+  #adminBox .menu-abajo button { font-size: 13px; }
+  .hoja-version { grid-column: 1 / -1; text-align: center; color: var(--p-suave); font-size: 13px; padding-top: 4px; }
+}
+@media (min-width: 900px) { .hoja-version { display: none; } }
+.lado-panel .nav-cuenta, .menu-abajo .nav-cuenta { font-size: 12px; }
+.kpi i { font-size: 13px; } .kpi i.neutro { color: var(--p-suave); font-weight: 600; }
+.barras div span, .dias span { font-size: 13px; }
+.fila-mini small, .gp-info span { font-size: 13px; }
+.ped-chips span { font-size: 13px; padding: 4px 9px; }
+.gp-foto .chip-e { font-size: 13px; }
+.est { font-size: 13px !important; text-transform: none !important; letter-spacing: 0 !important; padding: 4px 10px !important; border-radius: 20px !important; font-weight: 700 !important; }
+.fila-edit label { font-size: 13px !important; }
+.alerta-stock, .consejo { display: flex; gap: 10px; align-items: flex-start; }
+.alerta-stock .ico-p { color: #a16207; margin-top: 1px; } .consejo .ico-p { color: #a07d1c; margin-top: 1px; }
+.check b .ico-p { width: 14px; height: 14px; stroke-width: 2.6; }
+.ped-direccion { display: flex; gap: 8px; align-items: flex-start; }
+.ped-direccion .ico-p { width: 18px; height: 18px; color: var(--p-suave); margin-top: 1px; }
+.pedido-ico { width: 46px; height: 58px; border-radius: 10px; background: #f3eee6; display: inline-flex; align-items: center; justify-content: center; color: var(--p-suave); flex: none; }
+.gp-foto .estrella-d { color: #a07d1c; } .gp-foto .estrella-d .ico-p { width: 15px; height: 15px; fill: currentColor; }
+.estrella .ico-p { width: 16px; height: 16px; fill: #c9a227; stroke: #c9a227; vertical-align: -3px; margin-right: 4px; }
+.aviso-nuevo .ico-p { color: var(--p-oro2); }
+#adminBox [data-fp-recargar] .ico-p { width: 17px; height: 17px; }
+.clave-ojito .ico-p { width: 20px; height: 20px; }
+/* Filtros de pedidos: una sola fila deslizable en el celular */
+@media (max-width: 899px) {
+  #adminBox .filtros-pedido, .chips-filtro { flex-wrap: nowrap !important; overflow-x: auto !important; margin-left: -16px; margin-right: -16px; padding: 2px 16px 6px; scrollbar-width: none; }
+  #adminBox .filtros-pedido::-webkit-scrollbar, .chips-filtro::-webkit-scrollbar { display: none; }
+  #adminBox .filtros-pedido button { flex: none; }
+}
+/* Pedidos en computadora: tarjetas más anchas, una acción por línea sin cortarse */
+@media (min-width: 900px) { .lista-pedidos { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)) !important; gap: 14px !important; } }
+#adminBox .ped-acc button, #adminBox .ped-acc a { white-space: nowrap; }
+/* Interruptores en lugar de casillas negras */
+.interruptor input[type="checkbox"] { -webkit-appearance: none; appearance: none; width: 44px !important; height: 26px !important; border-radius: 26px; background: #d9d2c4; position: relative; flex: none; cursor: pointer; transition: background .15s; }
+.interruptor input[type="checkbox"]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .15s; }
+.interruptor input[type="checkbox"]:checked { background: var(--p-ok); }
+.interruptor input[type="checkbox"]:checked::after { transform: translateX(18px); }
+.interruptor input[type="checkbox"]:focus-visible { outline: 3px solid rgba(201, 162, 39, .45); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .interruptor input, .interruptor input::after { transition: none; } }
+/* «Quitar» como acción discreta, no como otro campo */
+#adminBox .fila-edit .quitar-fila { background: none !important; color: var(--p-mal) !important; border: 0 !important; min-height: 44px !important; justify-self: start; padding: 0 4px !important; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+/* Foco visible con teclado en todo el panel */
+#adminBox button:focus-visible, #adminBox a:focus-visible, #loginBox button:focus-visible { outline: 3px solid rgba(201, 162, 39, .55); outline-offset: 2px; }
+body > header p, .lado-marca small, .login-marca small { font-size: 13px !important; }
+#adminBox td small, #adminBox .estado, #adminBox td .estado { font-size: 13px !important; }
+#adminBox small { font-size: max(13px, 1em) ; }
+.cliente small { font-size: 13px; }
+.tarjeta-cab button, .enlace-btn { min-height: 44px !important; }
+.check a, .check button.enlace { min-height: 36px !important; }
+footer, #adminBox ~ footer { font-size: 13px; }
+.kpis small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

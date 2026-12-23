@@ -44,6 +44,16 @@
   .fila-botones { display: flex; gap: 10px; } .fila-botones .boton { margin-top: 16px; }
   .barra { height: 10px; background: #0f0f12; border-radius: 10px; overflow: hidden; border: 1px solid var(--linea); margin: 12px 0; }
   .barra div { height: 100%; width: 0; background: linear-gradient(90deg, var(--oro), var(--oro2)); transition: width .5s; }
+  .ico { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; }
+  .reloj { font-size: 13px !important; display: inline-flex !important; gap: 6px; align-items: center; }
+  .listo-titulo { display: flex; gap: 8px; align-items: center; justify-content: center; } .listo-titulo .ico { width: 26px; height: 26px; }
+  .ojito .ico { width: 20px; height: 20px; }
+  .num.girando { background: none; border: 3px solid var(--linea); border-top-color: var(--oro2); animation: giro 1s linear infinite; }
+  @keyframes giro { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .num.girando { animation: none; } }
+  .pto { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--linea); flex: none; margin-top: 1px; }
+  .pto.hecho { background: var(--ok); border-color: var(--ok); box-shadow: inset 0 0 0 3px #fff2; }
+  .pto.ahora { border-color: var(--oro2); border-top-color: transparent; animation: giro 1s linear infinite; }
   ul.revision { list-style: none; padding: 0; margin: 10px 0 0; font-size: 14px; }
   ul.revision li { padding: 7px 0; border-bottom: 1px dashed var(--linea); display: flex; gap: 10px; }
   .listo-titulo { text-align: center; font-size: 22px; color: var(--oro2); margin: 4px 0 2px; }
@@ -51,7 +61,7 @@
   .enlace img { width: 92px; height: 92px; border-radius: 8px; background: #fff; padding: 4px; flex: none; }
   .enlace .t { font-weight: 800; font-size: 14px; } .enlace .u { font-size: 11.5px; color: var(--suave); word-break: break-all; margin: 4px 0 8px; }
   .mini { display: inline-block; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--oro); color: var(--oro2); background: none; font-size: 12.5px; cursor: pointer; text-decoration: none; margin-right: 6px; }
-  footer { text-align: center; color: #6c6c75; font-size: 12px; margin-top: 26px; }
+  footer { text-align: center; color: #8a8a95; font-size: 13px; margin-top: 26px; }
 </style>
 </head>
 <body>
@@ -59,7 +69,7 @@
   <header>
     <div class="marca">BOUTIQUE</div>
     <div class="sub">Instala tu tienda en línea con catálogo y panel</div>
-    <div class="reloj">⏱ Unos 5 minutos</div>
+    <div class="reloj"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>Unos 5 minutos</div>
   </header>
 
   <section class="paso" id="paso1">
@@ -97,23 +107,23 @@
     <input id="usuario" placeholder="Ej. ana" autocomplete="off" autocapitalize="none" maxlength="30">
     <div class="aviso" id="aviso_usuario"></div>
     <label for="clave">Clave del dueño</label>
-    <div class="caja-clave"><input id="clave" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password"><button type="button" class="ojito" data-para="clave" aria-label="Mostrar clave">👁</button></div>
+    <div class="caja-clave"><input id="clave" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password"><button type="button" class="ojito" data-para="clave" aria-label="Mostrar clave"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
     <div class="aviso" id="aviso_clave"></div>
     <label for="clave2">Repite la clave</label>
-    <div class="caja-clave"><input id="clave2" type="password" placeholder="La misma clave" autocomplete="new-password"><button type="button" class="ojito" data-para="clave2" aria-label="Mostrar clave">👁</button></div>
+    <div class="caja-clave"><input id="clave2" type="password" placeholder="La misma clave" autocomplete="new-password"><button type="button" class="ojito" data-para="clave2" aria-label="Mostrar clave"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
     <div class="aviso" id="aviso_clave2"></div>
     <button class="boton" id="btnInstalar" type="button">Instalar mi tienda</button>
   </section>
 
   <section class="paso oculto" id="avance">
-    <h2><span class="num">⏳</span><span id="tituloAvance">Instalando tu tienda…</span></h2>
+    <h2><span class="num girando" aria-hidden="true"></span><span id="tituloAvance">Instalando tu tienda…</span></h2>
     <div class="barra"><div id="barra"></div></div>
     <ul class="revision" id="revision"></ul>
     <p class="ayuda" id="notaAvance">No cierres esta página. Si Google tarda, seguimos revisando solos.</p>
   </section>
 
   <section class="paso oculto" id="listo">
-    <div class="listo-titulo">✅ ¡Tu tienda está lista!</div>
+    <div class="listo-titulo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.5 3.5L17 9"/></svg>¡Tu tienda está lista!</div>
     <p class="ayuda" style="text-align:center">Guarda estos enlaces. También puedes enviártelos por WhatsApp.</p>
     <div id="enlaces"></div>
     <a class="boton" id="btnWhatsapp" target="_blank" rel="noopener">Enviarme los enlaces por WhatsApp</a>
@@ -170,7 +180,7 @@
 
   document.querySelectorAll(".ojito").forEach(b => b.addEventListener("click", () => {
     const i = $(b.dataset.para), ver = i.type === "password";
-    i.type = ver ? "text" : "password"; b.textContent = ver ? "🙈" : "👁"; b.setAttribute("aria-label", ver ? "Ocultar clave" : "Mostrar clave");
+    i.type = ver ? "text" : "password"; b.innerHTML = ver ? '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.6 6.6A17 17 0 0 0 2 12s4 7 10 7a9.6 9.6 0 0 0 4.4-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>' : '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'; b.setAttribute("aria-label", ver ? "Ocultar clave" : "Mostrar clave");
   }));
 
   async function alTienda(cuerpo, ms) {
@@ -250,7 +260,7 @@
 
   const PASOS = ["Conexión con tu hoja", "Pestañas de la tienda", "Usuario dueño", "Nombre y WhatsApp", "Categorías de ejemplo", "Carpeta de fotos"];
   function pintarRevision(n, final) {
-    $("revision").innerHTML = PASOS.map((p, i) => "<li><span>" + (i < n ? "✅" : (i === n && !final ? "⏳" : "⬜")) + "</span>" + p + "</li>").join("");
+    $("revision").innerHTML = PASOS.map((p, i) => "<li><span class=\"pto " + (i < n ? "hecho" : (i === n && !final ? "ahora" : "")) + "\"></span>" + p + "</li>").join("");
     $("barra").style.width = Math.round(n / PASOS.length * 100) + "%";
   }
 
@@ -295,7 +305,7 @@
     ["paso1", "paso2", "paso3", "avance"].forEach(id => $(id).classList.add("oculto"));
     $("listo").classList.remove("oculto");
     const x = "?x=" + encodeURIComponent(codigoX);
-    const lista = [["🛍️ Tu tienda", SITIO + "index.html" + x, "Para tus clientes"], ["📖 Catálogo", SITIO + "catalogo.html" + x, "Todos tus productos"], ["🔐 Tu panel", SITIO + "admin.html" + x, "Solo para ti"]];
+    const lista = [["Tu tienda", SITIO + "index.html" + x, "Para tus clientes"], ["Catálogo", SITIO + "catalogo.html" + x, "Todos tus productos"], ["Tu panel", SITIO + "admin.html" + x, "Solo para ti"]];
     $("enlaces").innerHTML = lista.map(([t, u, d]) =>
       '<div class="enlace"><img alt="Código QR" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=0&data=' + encodeURIComponent(u) + '">' +
       '<div><div class="t">' + t + '</div><div class="u">' + esc(u) + '</div><button class="mini" type="button" data-copiar="' + esc(u) + '">Copiar</button><a class="mini" href="' + esc(u) + '" target="_blank" rel="noopener">Abrir</a><div class="aviso">' + d + '</div></div></div>').join("");

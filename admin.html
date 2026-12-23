@@ -657,9 +657,9 @@
   <link rel="manifest" href="manifest-panel.webmanifest">
   <link rel="apple-touch-icon" href="icono-192.png">
   <meta name="theme-color" content="#111214">
-  <script src="js/config.js?v=2.0.0"></script>
-  <script src="js/licencia.js?v=2.0.0" data-rol="negocio" data-producto="Boutique" data-version="2.0.0"></script>
-  <script src="js/tienda.js?v=2.0.0"></script>
+  <script src="js/config.js?v=2.1.0"></script>
+  <script src="js/licencia.js?v=2.1.0" data-rol="negocio" data-producto="Boutique" data-version="2.1.0"></script>
+  <script src="js/tienda.js?v=2.1.0"></script>
 </head>
 
 <body>
@@ -667,7 +667,7 @@
 <header>
   <h1 data-t="nombre">BOUTIQUE</h1>
   <p>Panel del negocio</p>
-  <p id="versionPanel" class="version-panel">Pantalla 2.0.0</p>
+  <p id="versionPanel" class="version-panel">Pantalla 2.1.0</p>
 </header>
 
 <main>
@@ -707,6 +707,13 @@
 <symbol id="p-salir" viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></symbol>
 <symbol id="p-mas" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></symbol>
 <symbol id="p-nuevo" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="p-alerta" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></symbol>
+<symbol id="p-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="p-recargar" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></symbol>
+<symbol id="p-lugar" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+<symbol id="p-envio" viewBox="0 0 24 24"><path d="M2 6h12v10H2zM14 10h4l3 3v3h-7"/><circle cx="6" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></symbol>
+<symbol id="p-idea" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></symbol>
+<symbol id="p-ojo-no" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.6 6.6A17 17 0 0 0 2 12s4 7 10 7a9.6 9.6 0 0 0 4.4-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
 <symbol id="p-campana" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></symbol>
 </defs></svg>
   <section id="adminBox" class="oculto">
@@ -768,6 +775,7 @@
       <button type="button" data-nav="seccionPapelera"><svg class="ico-p" aria-hidden="true"><use href="#p-papelera"/></svg>Papelera</button>
       <a class="btn-ver-tienda" data-x="index.html" href="index.html" target="_blank" rel="noopener"><svg class="ico-p" aria-hidden="true"><use href="#p-ver"/></svg>Ver mi tienda</a>
       <button type="button" class="btn-peligro" onclick="cerrarSesion()"><svg class="ico-p" aria-hidden="true"><use href="#p-salir"/></svg>Cerrar sesión</button>
+      <div class="hoja-version" id="versionHoja"></div>
     </div></div>
 
     <section id="seccionDashboard">
@@ -832,7 +840,7 @@
       <div class="nota">Use esto solo si no selecciona imagen desde archivo.</div>
 
       </div>
-          <div class="consejo">💡 <span><b>Consejo:</b> fondo claro y liso, luz de ventana y la prenda completa. La primera foto es la que se ve en el catálogo.</span></div>
+          <div class="consejo"><svg class="ico-p" aria-hidden="true"><use href="#p-idea"/></svg><span><b>Consejo:</b> fondo claro y liso, luz de ventana y la prenda completa. La primera foto es la que se ve en el catálogo.</span></div>
         </div>
         <div class="tarjeta-edit grid">
           <div><label>Nombre del producto *</label><input type="text" id="nombre" maxlength="80" placeholder="Ej.: Polo azul marino"></div>
@@ -1161,7 +1169,7 @@
         <button type="button" data-filtro-pedido="cancelado">Cancelados</button>
         <button type="button" class="btn-secundario" onclick="cargarPedidos()">↻ Actualizar</button>
       </div>
-      <p class="nota">Al marcar «pagado» el stock baja solo; si cancela un pedido pagado, el stock vuelve. Lo vendido cuenta los pedidos pagados y entregados.</p>
+      <p class="nota">Revisa el pago antes de enviar. El stock baja cuando verificas el pago y vuelve si cancelas.</p>
       <div id="mensajePedidos"></div>
       <div id="listaPedidos" class="lista-pedidos"></div>
     </section>
@@ -2198,7 +2206,7 @@
         <td><strong>${esc(producto.nombre || '')}</strong><br><small>${esc(producto.codigo_producto || '')}</small></td>
         <td>${esc(producto.categoria || '')}</td>
         <td><span class="estado ${estadoClase}">${esc(producto.estado || '')}</span></td>
-        <td>${esDestacado ? '<span class="estrella">⭐ Sí</span>' : 'No'}</td>
+        <td>${esDestacado ? '<span class="estrella"><svg class="ico-p" aria-hidden="true"><use href="#p-estrella"/></svg>Sí</span>' : 'No'}</td>
         <td>
           ${
             esDestacado
@@ -3000,11 +3008,11 @@
     boton.className = 'clave-ojito';
     boton.title = 'Mostrar clave';
     boton.setAttribute('aria-label', 'Mostrar clave');
-    boton.textContent = '👁';
+    boton.innerHTML = '<svg class="ico-p" aria-hidden="true"><use href="#p-ver"/></svg>';
     boton.addEventListener('click', function () {
       var ver = campo.type === 'password';
       campo.type = ver ? 'text' : 'password';
-      boton.textContent = ver ? '🙈' : '👁';
+      boton.innerHTML = '<svg class="ico-p" aria-hidden="true"><use href="#p-' + (ver ? 'ojo-no' : 'ver') + '"/></svg>';
       boton.title = ver ? 'Ocultar clave' : 'Mostrar clave';
       boton.setAttribute('aria-label', boton.title);
       campo.focus();
@@ -3014,8 +3022,8 @@
   var campoClave = document.getElementById('clave');
   if (campoClave) campoClave.addEventListener('keydown', function (e) { if (e.key === 'Enter' && typeof login === 'function') login(); });
 </script>
-<link rel="stylesheet" href="css/panel.css?v=2.0.0">
-<script src="js/panel.js?v=2.0.0"></script>
-<script src="js/panel2.js?v=2.0.0"></script>
+<link rel="stylesheet" href="css/panel.css?v=2.1.0">
+<script src="js/panel.js?v=2.1.0"></script>
+<script src="js/panel2.js?v=2.1.0"></script>
 </body>
 </html>

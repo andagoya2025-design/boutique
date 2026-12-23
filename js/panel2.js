@@ -7,6 +7,7 @@
   var P = window.__panel, $ = function (id) { return document.getElementById(id); };
   var resumen = null, pedidos = [], filtroP = 'todos', clientes = [], ventas = {}, stockMapa = {}, pasoActual = 1, filtroG = 'todos';
   function dinero(n) { return P.dinero(n); }
+  function pl(n, uno, varios) { n = Number(n) || 0; return n + ' ' + (n === 1 ? uno : varios); }
   function cloud2() { return P.versionMayorIgual(P.cloud(), '2.0.0'); }
   function cloud13() { return P.versionMayorIgual(P.cloud(), '1.3.0'); }
   function ico(n) { return '<svg class="ico-p" aria-hidden="true"><use href="#p-' + n + '"/></svg>'; }
@@ -41,9 +42,10 @@
   if (typeof origVersion === 'function') window.mostrarVersionCloud = function (v) {
     origVersion(v);
     var el = $('versionPanel'), lado = $('versionLado'), viejo = !P.versionMayorIgual(v || '0', '2.0.0');
-    var t = 'Pantalla 2.0.0 · Cloud ' + (v || '?') + (viejo ? ' · actualice el script a 2.0.0' : ' ✔');
+    var t = 'Pantalla 2.1.0 · Cloud ' + (v || '?') + (viejo ? ' · actualice el script a 2.0.0' : ' ✓');
     if (el) { el.textContent = t; el.classList.toggle('version-vieja', viejo); }
     if (lado) lado.textContent = t;
+    if ($('versionHoja')) $('versionHoja').textContent = t;
     vigilar();
     var d = $('seccionDashboard'); if (d && !d.classList.contains('oculto')) pintarInicio();
     window.panelMatriz && window.panelMatriz();
@@ -89,21 +91,21 @@
     caja.innerHTML = cabezaInicio() +
       '<div class="kpis4">' +
         '<div class="kpi"><small>Vendido hoy</small><b>' + dinero(r.hoy) + '</b>' + (cambio == null ? '<i>' + (r.ayer ? '' : 'Ayer $0.00') + '</i>' : '<i class="' + (cambio < 0 ? 'malo' : '') + '">' + (cambio >= 0 ? '▲ ' : '▼ ') + Math.abs(cambio) + ' % vs ayer</i>') + '</div>' +
-        '<div class="kpi"><small>Este mes</small><b>' + dinero(r.mes) + '</b><i>' + (r.pedidos_mes || 0) + ' pedidos vendidos</i></div>' +
-        '<div class="kpi"><small>Por cobrar</small><b>' + (r.por_cobrar || 0) + '</b><i class="malo">' + dinero(r.por_cobrar_total) + ' pendientes' + (r.con_comprobante ? ' · ' + r.con_comprobante + ' con comprobante' : '') + '</i></div>' +
+        '<div class="kpi"><small>Este mes</small><b>' + dinero(r.mes) + '</b><i>' + pl(r.pedidos_mes, 'pedido vendido', 'pedidos vendidos') + '</i></div>' +
+        '<div class="kpi"><small>Por cobrar</small><b>' + (r.por_cobrar || 0) + '</b><i class="malo">' + dinero(r.por_cobrar_total) + (r.con_comprobante ? ' · ' + r.con_comprobante + ' con comprobante' : '') + '</i></div>' +
         '<div class="kpi"><small>Visitas hoy</small><b>' + (r.visitas_hoy || 0) + '</b><i>' + (r.visitas_hoy ? Math.round(((r.semana || []).slice(-1)[0] || {}).pedidos / r.visitas_hoy * 100 || 0) + ' % compraron' : 'Comparte tu tienda') + '</i></div>' +
       '</div>' +
       '<div class="dash-dos"><div>' +
-        '<div class="tarjeta"><div class="tarjeta-cab"><b>Ventas de la semana</b><button type="button" data-nav="seccionReportes">Ver reportes →</button></div>' +
+        '<div class="tarjeta"><div class="tarjeta-cab"><b>Ventas de la semana</b><button type="button" data-nav="seccionReportes">Ver reportes</button></div>' +
           '<div class="barras">' + (r.semana || []).map(function (s, i, a) { return '<div class="' + (i === a.length - 1 ? 'hoy' : '') + '" style="height:' + Math.max(3, s.total / max * 100) + '%">' + (s.total ? '<span>' + dinero(s.total).replace('.00', '') + '</span>' : '') + '</div>'; }).join('') + '</div>' +
           '<div class="dias">' + (r.semana || []).map(function (s, i, a) { return '<span>' + (i === a.length - 1 ? '<b>Hoy</b>' : dias[new Date(s.fecha + 'T12:00:00').getDay()]) + '</span>'; }).join('') + '</div></div>' +
-        '<div class="tarjeta"><div class="tarjeta-cab"><b>Últimos pedidos</b><button type="button" data-nav="seccionPedidos">Ver todos →</button></div>' +
+        '<div class="tarjeta"><div class="tarjeta-cab"><b>Últimos pedidos</b><button type="button" data-nav="seccionPedidos">Ver todos</button></div>' +
           ((pedidos || []).slice(0, 4).map(function (x) { var p0 = porId[(x.items[0] || {}).id] || {}; return '<div class="fila-mini">' + (p0.imagen_principal_url ? '<img src="' + esc(P.foto(p0.imagen_principal_url)) + '" alt="">' : '<span class="sin-img"></span>') + '<div><b>#' + esc(x.numero) + (x.cliente ? ' · ' + esc(x.cliente) : '') + '</b><small>' + esc(x.items.map(function (i) { return i.nombre + (i.talla ? ' ' + i.talla : '') + ' ×' + i.cantidad; }).join(' · ')) + '</small></div><b>' + dinero(x.total) + '</b><span class="est est-' + esc(x.estado) + '">' + esc(etiquetaEstado(x)) + '</span></div>'; }).join('') || '<div class="vacio-lindo">Aún no hay pedidos. Comparte tu tienda por WhatsApp e Instagram.</div>') + '</div>' +
       '</div><div>' +
-        '<div class="tarjeta"><div class="tarjeta-cab"><b>Lo más vendido del mes</b></div>' + ((r.mas_vendidos || []).map(function (m) { var p0 = porId[m.id] || {}; return '<div class="fila-mini">' + (p0.imagen_principal_url ? '<img src="' + esc(P.foto(p0.imagen_principal_url)) + '" alt="">' : '<span class="sin-img"></span>') + '<div><b>' + esc(m.nombre) + '</b><small>' + m.cantidad + ' vendidos</small></div><b>' + dinero(m.total) + '</b></div>'; }).join('') || '<div class="vacio-lindo">Aquí verás tus productos estrella.</div>') +
-          (poco.length ? '<div class="alerta-stock">⚠️ <b>Poco stock:</b> ' + poco.map(function (p) { return esc(p.nombre) + ' (' + (Number(p.stock) || 0) + ')'; }).join(' · ') + '</div>' : '') + '</div>' +
+        '<div class="tarjeta"><div class="tarjeta-cab"><b>Lo más vendido del mes</b></div>' + ((r.mas_vendidos || []).map(function (m) { var p0 = porId[m.id] || {}; return '<div class="fila-mini">' + (p0.imagen_principal_url ? '<img src="' + esc(P.foto(p0.imagen_principal_url)) + '" alt="">' : '<span class="sin-img"></span>') + '<div><b>' + esc(m.nombre) + '</b><small>' + pl(m.cantidad, 'vendido', 'vendidos') + '</small></div><b>' + dinero(m.total) + '</b></div>'; }).join('') || '<div class="vacio-lindo">Aquí verás tus productos estrella.</div>') +
+          (poco.length ? '<div class="alerta-stock">' + ico('alerta') + '<span><b>Poco stock:</b> ' + poco.map(function (p) { return esc(p.nombre) + ' (' + (Number(p.stock) || 0) + ')'; }).join(' · ') + '</span></div>' : '') + '</div>' +
         '<div class="tarjeta"><div class="tarjeta-cab"><b>Deja tu tienda lista · ' + listos + ' de ' + checks.length + '</b></div>' +
-          checks.map(function (x) { return '<div class="check"><b class="' + (x[1] ? 'si' : 'no') + '">' + (x[1] ? '✓' : '') + '</b>' + (x[1] ? esc(x[0]) : '<button type="button" class="enlace" data-nav="' + x[2] + '">' + esc(x[0]) + '</button>') + '</div>'; }).join('') + '</div>' +
+          checks.map(function (x) { return '<div class="check"><b class="' + (x[1] ? 'si' : 'no') + '">' + (x[1] ? ico('ok') : '') + '</b>' + (x[1] ? esc(x[0]) : '<button type="button" class="enlace" data-nav="' + x[2] + '">' + esc(x[0]) + '</button>') + '</div>'; }).join('') + '</div>' +
       '</div></div>' + (cloud2() ? '' : '<div class="aviso-script">Para ver ventas, pagos con comprobante y envíos, actualice el script de la hoja a la versión 2.0.0.</div>');
   }
   function cabezaInicio() {
@@ -147,7 +149,7 @@
     try { if ('Notification' in window && Notification.permission === 'granted') new Notification('¡Pedido nuevo #' + num + '!', { body: 'Toca para verlo en tu panel.', icon: 'icono-192.png' }); } catch (e) {}
     var v = document.querySelector('.aviso-nuevo'); if (v) v.remove();
     v = document.createElement('div'); v.className = 'aviso-nuevo'; v.setAttribute('role', 'alert');
-    v.innerHTML = '🛍️ <span>¡Pedido nuevo #' + num + '!</span><button type="button">Ver</button>';
+    v.innerHTML = ico('campana') + '<span>¡Pedido nuevo #' + num + '!</span><button type="button">Ver</button>';
     v.querySelector('button').onclick = function () { v.remove(); mostrarSeccion('seccionPedidos'); };
     document.body.appendChild(v); setTimeout(function () { if (v.parentNode) v.remove(); }, 15000);
   }
@@ -173,7 +175,7 @@
       var e = String(p.estado || 'activo'), s = Number(p.stock) || 0, o = Number(p.precio_oferta) || 0, pr = Number(p.precio) || 0;
       var chip = e === 'oculto' ? '<span class="chip-e oculto">Oculto</span>' : (e === 'agotado' || s <= 0) ? '<span class="chip-e agotado">Agotado</span>' : s <= 2 ? '<span class="chip-e poco">Quedan ' + s + '</span>' : '';
       var nc = P.lista(p.colores).length;
-      return '<button type="button" class="gp" data-editar="' + esc(idSeguro(p.id_producto)) + '"><div class="gp-foto">' + (p.imagen_principal_url ? '<img src="' + esc(P.foto(p.imagen_principal_url)) + '" alt="" loading="lazy">' : '') + chip + (p.destacado === 'si' ? '<span class="estrella-d">⭐</span>' : '') + '</div>' +
+      return '<button type="button" class="gp" data-editar="' + esc(idSeguro(p.id_producto)) + '"><div class="gp-foto">' + (p.imagen_principal_url ? '<img src="' + esc(P.foto(p.imagen_principal_url)) + '" alt="" loading="lazy">' : '') + chip + (p.destacado === 'si' ? '<span class="estrella-d" title="Destacado">' + ico('estrella') + '</span>' : '') + '</div>' +
         '<div class="gp-info"><b>' + esc(p.nombre) + '</b><span class="pr">' + (o > 0 && o < pr ? dinero(o) + ' <s style="color:#9a9aa6;font-weight:400">' + dinero(pr) + '</s>' : dinero(pr)) + '</span><span>' + esc([s + ' en stock', nc > 1 ? nc + ' colores' : '', p.categoria].filter(Boolean).join(' · ')) + '</span></div></button>';
     }).join('') || '<div class="vacio-lindo">' + (todos.length ? 'No hay productos con ese filtro.' : 'Aún no tienes productos. Toca «Nuevo producto» para subir el primero.') + '</div>';
   }
@@ -248,7 +250,7 @@
   };
 
   /* ================= Pedidos 2.0 ================= */
-  function etiquetaEstado(x) { return { nuevo: 'NUEVO', verificado: x.pago === 'transferencia' ? 'PAGADO' : 'CONFIRMADO', enviado: x.entrega === 'retiro' ? 'LISTO' : 'ENVIADO', entregado: 'ENTREGADO', cancelado: 'CANCELADO' }[x.estado] || x.estado.toUpperCase(); }
+  function etiquetaEstado(x) { return { nuevo: 'Nuevo', verificado: x.pago === 'transferencia' ? 'Pagado' : 'Confirmado', enviado: x.entrega === 'retiro' ? 'Listo para retirar' : 'Enviado', entregado: 'Entregado', cancelado: 'Cancelado' }[x.estado] || x.estado; }
   window.cargarPedidos = async function () {
     var caja = $('listaPedidos'); if (!caja) return;
     if (!cloud13()) { caja.innerHTML = '<div class="aviso-script">Para guardar los pedidos, actualice el script de la hoja a la versión 2.0.0 (Implementar → Nueva versión).</div>'; return; }
@@ -271,8 +273,8 @@
   function pintarPedidos2() {
     var caja = $('listaPedidos'), filtros = document.querySelector('.filtros-pedido'); if (!caja) return;
     var cuenta = function (f) { return pedidos.filter(function (x) { return f === 'todos' || x.estado === f || (f === 'verificar' && x.estado === 'nuevo' && x.comprobante_url); }).length; };
-    if (filtros) filtros.innerHTML = [['todos', 'Todos'], ['nuevo', 'Nuevos'], ['verificar', 'Con comprobante'], ['verificado', 'Pagados'], ['enviado', 'Enviados'], ['entregado', 'Entregados'], ['cancelado', 'Cancelados']]
-      .map(function (f) { var n = cuenta(f[0]); return '<button type="button" data-fp="' + f[0] + '" class="' + (filtroP === f[0] ? 'activo' : '') + '">' + f[1] + (n && f[0] !== 'todos' ? ' · ' + n : '') + '</button>'; }).join('') + '<button type="button" class="btn-secundario" data-fp-recargar>↻ Actualizar</button>';
+    if (filtros) filtros.innerHTML = [['todos', 'Todos'], ['nuevo', 'Nuevos'], ['verificar', 'Con comprobante'], ['verificado', 'Pago verificado'], ['enviado', 'Enviados'], ['entregado', 'Entregados'], ['cancelado', 'Cancelados']]
+      .map(function (f) { var n = cuenta(f[0]); return '<button type="button" data-fp="' + f[0] + '" class="' + (filtroP === f[0] ? 'activo' : '') + '">' + f[1] + (n && f[0] !== 'todos' ? ' · ' + n : '') + '</button>'; }).join('') + '<button type="button" class="btn-secundario" data-fp-recargar>' + ico('recargar') + 'Actualizar</button>';
     var l = pedidos.filter(function (x) { return filtroP === 'todos' || x.estado === filtroP || (filtroP === 'verificar' && x.estado === 'nuevo' && x.comprobante_url); });
     if (!l.length) { caja.innerHTML = '<div class="vacio-pedidos">' + (pedidos.length ? 'No hay pedidos con ese estado.' : 'Aún no hay pedidos. Cuando un cliente compre en tu tienda, aparecerá aquí con su número y sonará un aviso.') + '</div>'; return; }
     var porId = {}; (productosAdminGlobal || []).forEach(function (p) { porId[p.id_producto] = p; });
@@ -280,7 +282,7 @@
       var p0 = porId[(x.items[0] || {}).id] || {}, f0 = P.foto(p0.imagen_principal_url), retiro = x.entrega === 'retiro';
       var chips = [x.entrega ? (retiro ? '<span>Retiro en tienda</span>' : '<span class="ch-envio">Envío · ' + esc(x.zona) + '</span>') : '',
         x.pago ? '<span>' + esc({ transferencia: 'Transferencia', contraentrega: 'Contra entrega', tienda: 'Paga en tienda' }[x.pago] || x.pago) + '</span>' : '',
-        x.pago === 'transferencia' ? (x.comprobante_url ? '<span class="ch-comp">✓ Comprobante</span>' : x.estado === 'nuevo' ? '<span class="ch-falta">Falta comprobante</span>' : '') : '',
+        x.pago === 'transferencia' ? (x.comprobante_url ? '<span class="ch-comp">Comprobante recibido</span>' : x.estado === 'nuevo' ? '<span class="ch-falta">Falta comprobante</span>' : '') : '',
         x.cupon ? '<span>Cupón ' + esc(x.cupon) + '</span>' : ''].join('');
       var acc = [], vers = cloud2() ? 'verificado' : 'pagado';
       if (x.estado === 'nuevo') acc.push(['data-p2="' + vers + '"', x.pago === 'transferencia' ? 'Verificar pago' : 'Confirmar pedido', '']), acc.push(['data-p2="cancelado"', 'Cancelar', 'btn-secundario']);
@@ -288,15 +290,15 @@
       if (x.estado === 'enviado') acc.push(['data-p2="entregado"', 'Marcar entregado', '']);
       if (x.estado === 'cancelado') acc.push(['data-p2="nuevo"', 'Reabrir', 'btn-secundario']);
       var wa = enlaceWa(x.telefono, mensajeCliente(x));
-      return '<article class="ped-tarjeta"><div class="ped-cab">' + (f0 ? '<img src="' + esc(f0) + '" alt="" style="width:46px;height:58px;border-radius:10px;object-fit:cover">' : '<span class="pedido-ico">🧾</span>') +
+      return '<article class="ped-tarjeta"><div class="ped-cab">' + (f0 ? '<img src="' + esc(f0) + '" alt="" style="width:46px;height:58px;border-radius:10px;object-fit:cover">' : '<span class="pedido-ico">' + ico('pedidos') + '</span>') +
         '<div class="pedido-txt"><b>#' + esc(x.numero) + (x.cliente ? ' · ' + esc(x.cliente) : '') + '</b><small>' + esc([x.telefono, P.fecha(x.fecha)].filter(Boolean).join(' · ')) + '</small></div><span class="est est-' + esc(x.estado) + '">' + esc(etiquetaEstado(x)) + '</span></div>' +
         (chips ? '<div class="ped-chips">' + chips + '</div>' : '') +
         '<ul class="pedido-items">' + x.items.map(function (it) { return '<li><span>' + esc(it.nombre) + esc([it.talla ? ' · ' + it.talla : '', it.color ? ' · ' + it.color : ''].join('')) + ' ×' + esc(it.cantidad) + '</span><b>' + dinero(it.subtotal) + '</b></li>'; }).join('') +
           (x.descuento ? '<li><span>Descuento</span><b>−' + dinero(x.descuento) + '</b></li>' : '') + (x.entrega === 'envio' ? '<li><span>Envío</span><b>' + (x.costo_envio ? dinero(x.costo_envio) : 'Gratis') + '</b></li>' : '') + '</ul>' +
         '<div class="pedido-total"><span>Total</span><b>' + dinero(x.total) + '</b></div>' +
-        (x.direccion ? '<div class="ped-direccion">📍 ' + esc(x.direccion) + (x.referencia ? ' · ' + esc(x.referencia) : '') + '</div>' : '') +
+        (x.direccion ? '<div class="ped-direccion">' + ico('lugar') + '<span>' + esc(x.direccion) + (x.referencia ? ' · ' + esc(x.referencia) : '') + '</span></div>' : '') +
         (x.comprobante_url ? '<a class="ped-comprobante" href="' + esc(x.comprobante_url) + '" target="_blank" rel="noopener"><img src="' + esc(P.foto(x.comprobante_url)) + '" alt="Comprobante" loading="lazy"><span><b>Ver comprobante</b><br>Revisa que el monto sea ' + dinero(x.total) + '</span></a>' : '') +
-        (x.guia ? '<div class="ped-direccion">🚚 Guía: ' + esc(x.guia) + '</div>' : '') +
+        (x.guia ? '<div class="ped-direccion">' + ico('envio') + '<span>Guía: ' + esc(x.guia) + '</span></div>' : '') +
         (x.estado === 'verificado' && !retiro && cloud2() ? '<div class="ped-guia"><input type="text" maxlength="60" placeholder="Número de guía (opcional)" data-guia="' + esc(x.numero) + '"></div>' : '') +
         '<div class="ped-acc">' + acc.map(function (a) { return '<button type="button" class="' + a[2] + '" data-num="' + esc(x.numero) + '" ' + a[0] + '>' + a[1] + '</button>'; }).join('') +
         (wa ? '<a class="wa" href="' + esc(wa) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + '</div></article>';
@@ -359,12 +361,12 @@
     delMes.forEach(function (x) { var k = { transferencia: 'Transferencia', contraentrega: 'Contra entrega', tienda: 'En tienda' }[x.pago] || 'WhatsApp'; porPago[k] = (porPago[k] || 0) + x.total; var z = x.entrega === 'retiro' ? 'Retiro en tienda' : (x.zona || 'Sin zona'); porZona[z] = (porZona[z] || 0) + 1; });
     var cancel = pedidos.filter(function (x) { return x.estado === 'cancelado'; }).length;
     var tabla = function (o, fmt) { var ks = Object.keys(o).sort(function (a, b) { return o[b] - o[a]; }); return ks.length ? ks.map(function (k) { return '<div class="fila-mini"><div><b>' + esc(k) + '</b></div><b>' + fmt(o[k]) + '</b></div>'; }).join('') : '<div class="vacio-lindo">Sin datos todavía.</div>'; };
-    caja.innerHTML = '<div class="kpis4"><div class="kpi"><small>Vendido este mes</small><b>' + dinero(total) + '</b><i>' + delMes.length + ' pedidos</i></div>' +
+    caja.innerHTML = '<div class="kpis4"><div class="kpi"><small>Vendido este mes</small><b>' + dinero(total) + '</b><i>' + pl(delMes.length, 'pedido', 'pedidos') + '</i></div>' +
       '<div class="kpi"><small>Ticket promedio</small><b>' + dinero(ticket) + '</b><i>por pedido</i></div>' +
       '<div class="kpi"><small>Por cobrar</small><b>' + ((resumen || {}).por_cobrar || 0) + '</b><i class="malo">' + dinero((resumen || {}).por_cobrar_total) + '</i></div>' +
-      '<div class="kpi"><small>Cancelados</small><b>' + cancel + '</b><i class="malo">en total</i></div></div>' +
-      '<div class="dash-dos"><div class="tarjeta"><div class="tarjeta-cab"><b>Más vendidos del mes</b></div>' + (((resumen || {}).mas_vendidos || []).map(function (m) { return '<div class="fila-mini"><div><b>' + esc(m.nombre) + '</b><small>' + m.cantidad + ' unidades</small></div><b>' + dinero(m.total) + '</b></div>'; }).join('') || '<div class="vacio-lindo">Sin ventas este mes.</div>') + '</div>' +
-      '<div><div class="tarjeta"><div class="tarjeta-cab"><b>Cómo te pagan</b></div>' + tabla(porPago, dinero) + '</div><div class="tarjeta"><div class="tarjeta-cab"><b>A dónde envías</b></div>' + tabla(porZona, function (n) { return n + ' pedidos'; }) + '</div></div></div>';
+      '<div class="kpi"><small>Cancelados</small><b>' + cancel + '</b><i class="neutro">en total</i></div></div>' +
+      '<div class="dash-dos"><div class="tarjeta"><div class="tarjeta-cab"><b>Más vendidos del mes</b></div>' + (((resumen || {}).mas_vendidos || []).map(function (m) { return '<div class="fila-mini"><div><b>' + esc(m.nombre) + '</b><small>' + pl(m.cantidad, 'unidad', 'unidades') + '</small></div><b>' + dinero(m.total) + '</b></div>'; }).join('') || '<div class="vacio-lindo">Sin ventas este mes.</div>') + '</div>' +
+      '<div><div class="tarjeta"><div class="tarjeta-cab"><b>Cómo te pagan</b></div>' + tabla(porPago, dinero) + '</div><div class="tarjeta"><div class="tarjeta-cab"><b>A dónde envías</b></div>' + tabla(porZona, function (n) { return pl(n, 'pedido', 'pedidos'); }) + '</div></div></div>';
   }
 
   /* ================= Pagos y envíos ================= */
@@ -390,11 +392,11 @@
   }
   function pintarVentas() {
     ventas.cuentas.__n = 'cuentas'; ventas.zonas.__n = 'zonas'; ventas.cupones.__n = 'cupones';
-    $('cuentasAdmin').innerHTML = ventas.cuentas.map(function (c, i) { var L = ventas.cuentas; return '<div class="fila-edit">' + campo(L, i, 'banco', 'Banco', 'text', ' maxlength="40" placeholder="Ej.: Pichincha"') + campo(L, i, 'tipo', 'Tipo', 'select', [['Ahorros', 'Ahorros'], ['Corriente', 'Corriente']]) + campo(L, i, 'numero', 'Número de cuenta', 'text', ' maxlength="30" inputmode="numeric"') + campo(L, i, 'titular', 'Titular', 'text', ' maxlength="60"') + campo(L, i, 'cedula', 'Cédula o RUC', 'text', ' maxlength="13" inputmode="numeric"') + '<button type="button" class="btn-secundario quitar-fila" data-quitar-v="cuentas" data-i="' + i + '">Quitar</button></div>'; }).join('') +
+    $('cuentasAdmin').innerHTML = ventas.cuentas.map(function (c, i) { var L = ventas.cuentas; return '<div class="fila-edit">' + campo(L, i, 'banco', 'Banco', 'text', ' maxlength="40" placeholder="Ej.: Pichincha"') + campo(L, i, 'tipo', 'Tipo', 'select', [['Ahorros', 'Ahorros'], ['Corriente', 'Corriente']]) + campo(L, i, 'numero', 'Número de cuenta', 'text', ' maxlength="30" inputmode="numeric"') + campo(L, i, 'titular', 'Titular', 'text', ' maxlength="60"') + campo(L, i, 'cedula', 'Cédula o RUC', 'text', ' maxlength="13" inputmode="numeric"') + '<button type="button" class="quitar-fila" data-quitar-v="cuentas" data-i="' + i + '">Quitar</button></div>'; }).join('') +
       (ventas.cuentas.length < 5 ? '<button type="button" class="btn-secundario" data-agregar-v="cuentas">+ Agregar cuenta</button>' : '');
-    $('zonasAdmin').innerHTML = ventas.zonas.map(function (z, i) { var L = ventas.zonas; return '<div class="fila-edit">' + campo(L, i, 'nombre', 'Zona', 'text', ' maxlength="40" placeholder="Ej.: Guayaquil Norte"') + campo(L, i, 'costo', 'Costo ($)', 'number', ' min="0" step="0.01"') + campo(L, i, 'tiempo', 'Tiempo', 'text', ' maxlength="40" placeholder="Ej.: 24 h"') + '<button type="button" class="btn-secundario quitar-fila" data-quitar-v="zonas" data-i="' + i + '">Quitar</button></div>'; }).join('') +
+    $('zonasAdmin').innerHTML = ventas.zonas.map(function (z, i) { var L = ventas.zonas; return '<div class="fila-edit">' + campo(L, i, 'nombre', 'Zona', 'text', ' maxlength="40" placeholder="Ej.: Guayaquil Norte"') + campo(L, i, 'costo', 'Costo ($)', 'number', ' min="0" step="0.01"') + campo(L, i, 'tiempo', 'Tiempo', 'text', ' maxlength="40" placeholder="Ej.: 24 h"') + '<button type="button" class="quitar-fila" data-quitar-v="zonas" data-i="' + i + '">Quitar</button></div>'; }).join('') +
       (ventas.zonas.length < 20 ? '<button type="button" class="btn-secundario" data-agregar-v="zonas">+ Agregar zona</button>' : '');
-    $('cuponesAdmin').innerHTML = ventas.cupones.map(function (c, i) { var L = ventas.cupones; return '<div class="fila-edit">' + campo(L, i, 'codigo', 'Código', 'text', ' maxlength="20" style="text-transform:uppercase" placeholder="Ej.: NAVIDAD10"') + campo(L, i, 'tipo', 'Tipo', 'select', [['%', '% de descuento'], ['$', '$ de descuento']]) + campo(L, i, 'valor', 'Valor', 'number', ' min="0" step="0.01"') + campo(L, i, 'minimo', 'Compra mínima ($)', 'number', ' min="0" step="0.01"') + campo(L, i, 'vence', 'Vence', 'date') + campo(L, i, 'activo', 'Activo', 'checkbox') + '<button type="button" class="btn-secundario quitar-fila" data-quitar-v="cupones" data-i="' + i + '">Quitar</button></div>'; }).join('') +
+    $('cuponesAdmin').innerHTML = ventas.cupones.map(function (c, i) { var L = ventas.cupones; return '<div class="fila-edit">' + campo(L, i, 'codigo', 'Código', 'text', ' maxlength="20" style="text-transform:uppercase" placeholder="Ej.: NAVIDAD10"') + campo(L, i, 'tipo', 'Tipo', 'select', [['%', '% de descuento'], ['$', '$ de descuento']]) + campo(L, i, 'valor', 'Valor', 'number', ' min="0" step="0.01"') + campo(L, i, 'minimo', 'Compra mínima ($)', 'number', ' min="0" step="0.01"') + campo(L, i, 'vence', 'Vence', 'date') + campo(L, i, 'activo', 'Activo', 'checkbox') + '<button type="button" class="quitar-fila" data-quitar-v="cupones" data-i="' + i + '">Quitar</button></div>'; }).join('') +
       (ventas.cupones.length < 30 ? '<button type="button" class="btn-secundario" data-agregar-v="cupones">+ Agregar cupón</button>' : '');
   }
   document.addEventListener('input', function (e) { var el = e.target.closest('[data-v]'); if (!el) return; var L = ventas[el.getAttribute('data-v')]; if (!L) return; L[+el.getAttribute('data-i')][el.getAttribute('data-k')] = el.type === 'checkbox' ? el.checked : el.value; });

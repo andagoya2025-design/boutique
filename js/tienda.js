@@ -6,7 +6,7 @@
  * Freno: localStorage boutique_sin_cache = '1' (siempre pide al servidor). */
 (function (g) {
   'use strict';
-  var VERSION = '2.0.0';
+  var VERSION = '2.1.0';
   var X = g.BOUTIQUE_X || '';
   /* 1.3.1 · Tienda de muestra fija (?muestra=urbana): datos y fotos dentro de la página, sin hoja ni panel. */
   var MUESTRA = '';
@@ -210,7 +210,7 @@
     var l = favoritos(), i = l.indexOf(String(id)); if (i > -1) l.splice(i, 1); else l.unshift(String(id));
     guardarLS(LLAVE_FAV, l.slice(0, 60)); pintarContadores();
     $$('[data-fav="' + String(id).replace(/"/g, '') + '"]').forEach(function (b) { b.setAttribute('aria-pressed', i > -1 ? 'false' : 'true'); });
-    aviso(i > -1 ? 'Quitado de favoritos' : 'Guardado en favoritos ❤️');
+    aviso(i > -1 ? 'Quitado de favoritos' : 'Guardado en favoritos');
   }
 
   /* ---------- Carrito (pedido por WhatsApp) ---------- */
