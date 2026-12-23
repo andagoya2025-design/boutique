@@ -41,8 +41,8 @@
   var origVersion = window.mostrarVersionCloud;
   if (typeof origVersion === 'function') window.mostrarVersionCloud = function (v) {
     origVersion(v);
-    var el = $('versionPanel'), lado = $('versionLado'), viejo = !P.versionMayorIgual(v || '0', '2.0.0');
-    var t = 'Pantalla 2.1.0 · Cloud ' + (v || '?') + (viejo ? ' · actualice el script a 2.0.0' : ' ✓');
+    var el = $('versionPanel'), lado = $('versionLado'), viejo = !P.versionMayorIgual(v || '0', '2.1.0');
+    var t = 'Pantalla 2.2.0 · Cloud ' + (v || '?') + (viejo ? ' · actualice el script a 2.1.0' : ' ✓');
     if (el) { el.textContent = t; el.classList.toggle('version-vieja', viejo); }
     if (lado) lado.textContent = t;
     if ($('versionHoja')) $('versionHoja').textContent = t;
@@ -297,7 +297,7 @@
           (x.descuento ? '<li><span>Descuento</span><b>−' + dinero(x.descuento) + '</b></li>' : '') + (x.entrega === 'envio' ? '<li><span>Envío</span><b>' + (x.costo_envio ? dinero(x.costo_envio) : 'Gratis') + '</b></li>' : '') + '</ul>' +
         '<div class="pedido-total"><span>Total</span><b>' + dinero(x.total) + '</b></div>' +
         (x.direccion ? '<div class="ped-direccion">' + ico('lugar') + '<span>' + esc(x.direccion) + (x.referencia ? ' · ' + esc(x.referencia) : '') + '</span></div>' : '') +
-        (x.comprobante_url ? '<a class="ped-comprobante" href="' + esc(x.comprobante_url) + '" target="_blank" rel="noopener"><img src="' + esc(P.foto(x.comprobante_url)) + '" alt="Comprobante" loading="lazy"><span><b>Ver comprobante</b><br>Revisa que el monto sea ' + dinero(x.total) + '</span></a>' : '') +
+        (x.comprobante_url ? '<button type="button" class="ped-comprobante" data-comp="' + esc(x.numero) + '"><span class="comp-ico">' + ico('recibo') + '</span><span><b>Ver comprobante</b><br>Revisa que el monto sea ' + dinero(x.total) + '</span></button>' : '') +
         (x.guia ? '<div class="ped-direccion">' + ico('envio') + '<span>Guía: ' + esc(x.guia) + '</span></div>' : '') +
         (x.estado === 'verificado' && !retiro && cloud2() ? '<div class="ped-guia"><input type="text" maxlength="60" placeholder="Número de guía (opcional)" data-guia="' + esc(x.numero) + '"></div>' : '') +
         '<div class="ped-acc">' + acc.map(function (a) { return '<button type="button" class="' + a[2] + '" data-num="' + esc(x.numero) + '" ' + a[0] + '>' + a[1] + '</button>'; }).join('') +
@@ -307,10 +307,22 @@
   document.addEventListener('click', async function (e) {
     var f = e.target.closest('[data-fp]'); if (f) { filtroP = f.getAttribute('data-fp'); pintarPedidos2(); return; }
     if (e.target.closest('[data-fp-recargar]')) { window.cargarPedidos(); return; }
+    var vc = e.target.closest('[data-comp]');
+    if (vc) {
+      var nc = vc.getAttribute('data-comp'), xc = pedidos.filter(function (p) { return p.numero === nc; })[0] || {};
+      if (!P.versionMayorIgual(P.cloud(), '2.1.0')) { window.open(xc.comprobante_url, '_blank', 'noopener'); return; }
+      vc.disabled = true; var tx = vc.querySelector('b'); tx.textContent = 'Abriendo…';
+      try {
+        var jc = await (await fetch(API_URL, { method: 'POST', body: JSON.stringify({ accion: 'verComprobante', numero: nc }) })).json();
+        if (jc.ok) UI.verFoto('data:' + (jc.tipo || 'image/jpeg') + ';base64,' + jc.base64, 'Comprobante · pedido #' + nc + ' · ' + dinero(xc.total), (xc.cliente || '') + (jc.fecha ? ' · subido el ' + P.fecha(jc.fecha) : ''));
+        else mostrarMensaje('mensajePedidos', jc.mensaje || 'No se pudo abrir el comprobante.', 'error');
+      } catch (err) { mostrarMensaje('mensajePedidos', 'No se pudo conectar.', 'error'); }
+      vc.disabled = false; tx.textContent = 'Ver comprobante'; return;
+    }
     var b = e.target.closest('[data-p2]'); if (!b) return;
     var estado = b.getAttribute('data-p2'), num = b.getAttribute('data-num'), x = pedidos.filter(function (p) { return p.numero === num; })[0] || {};
-    if (estado === 'cancelado' && !confirm('¿Cancelar el pedido #' + num + '? Si ya estaba pagado, el stock se devuelve.')) return;
-    if ((estado === 'verificado' || estado === 'pagado') && x.pago === 'transferencia' && !x.comprobante_url && !confirm('El cliente aún no sube el comprobante. ¿Ya verificaste el pago en tu banco?')) return;
+    if (estado === 'cancelado' && !(await UI.confirmar('¿Cancelar el pedido #' + num + '?\n\nSi ya estaba pagado, el stock vuelve a la tienda.', { si: 'Cancelar pedido', no: 'Volver', peligro: true }))) return;
+    if ((estado === 'verificado' || estado === 'pagado') && x.pago === 'transferencia' && !x.comprobante_url && !(await UI.confirmar('El cliente aún no sube el comprobante\n\n¿Ya viste el dinero en tu cuenta del banco?', { si: 'Sí, ya lo vi' }))) return;
     var g = document.querySelector('[data-guia="' + num + '"]'), datos = { accion: 'estadoPedido', numero: num, estado: estado };
     if (g && g.value.trim()) datos.guia = g.value.trim();
     b.disabled = true; b.textContent = 'Guardando…';

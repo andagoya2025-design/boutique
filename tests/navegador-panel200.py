@@ -29,6 +29,7 @@ def correr(version, rol='admin', ancho=1280, alto=900):
         R = {'login': {'ok': True, 'token': 't', 'usuario': {'usuario': 'jose', 'rol': rol}}, 'configuracion': {'ok': True, 'data': {k: v for k, v in CONF.items() if k != 'cupones'}}, 'configuracionAdmin': {'ok': True, 'data': CONF},
              'productosAdmin': {'ok': True, 'data': PROD}, 'categoriasAdmin': {'ok': True, 'data': [{'id_categoria': 'C1', 'nombre': 'Hombre', 'estado': 'activo'}]}, 'categorias': {'ok': True, 'data': [{'nombre': 'Hombre'}, {'nombre': 'Jeans'}]},
              'pedidosAdmin': res, 'clientesAdmin': {'ok': True, 'data': [{'nombre': 'María', 'telefono': '0991112222', 'ciudad': 'Norte', 'pedidos': 2, 'total': 50, 'ultima': '2026-12-22T21:42:00Z'}]}}.get(a)
+        if a == 'verComprobante': E.setdefault('vistos', []).append(c.get('numero')); R = {'ok': True, 'tipo': 'image/png', 'base64': 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'fecha': '2026-12-22T21:50:00Z'}
         if a == 'subirImagen': E['subidas'] += 1; R = {'ok': True, 'url': 'https://drive.google.com/file/d/N%d/view' % E['subidas']}
         if a in ('guardarProducto', 'actualizarProducto'): E['producto'] = c; R = {'ok': True}
         if a == 'actualizarConfiguracion': E['config'] = c.get('valores'); R = {'ok': True}
@@ -38,16 +39,16 @@ def correr(version, rol='admin', ancho=1280, alto=900):
         if a == 'estadoPedido': E['estados'].append((c.get('numero'), c.get('estado'), c.get('guia'))); R = {'ok': True, 'mensaje': 'Pedido #' + c.get('numero') + ': ' + c.get('estado') + '.'}
         r.fulfill(body=json.dumps(R or {'ok': True, 'data': []}), content_type='application/json', headers={'Access-Control-Allow-Origin': '*'})
     ctx = nav.new_context(viewport={'width': ancho, 'height': alto}); ctx.grant_permissions(['notifications'])
-    pg = ctx.new_page(); err = []; pg.on('pageerror', lambda e: err.append(str(e))); pg.on('dialog', lambda d: d.accept())
+    pg = ctx.new_page(); err = []; pg.on('pageerror', lambda e: err.append(str(e))); pg.on('dialog', lambda d: (err.append('ventana del navegador: ' + d.message), d.accept()))
     pg.route('https://script.google.com/**', r_); pg.route('https://drive.google.com/**', lambda r: r.fulfill(body=JPG, content_type='image/jpeg'))
     pg.goto(B + 'admin.html'); pg.fill('#usuario', 'jose'); pg.fill('#clave', 'x'); pg.click('text=Ingresar'); pg.wait_for_timeout(1800)
     return pg, err, E, ctx
 MEDIR = "(()=>({w:document.documentElement.scrollWidth}))()"
 with sync_playwright() as p:
     nav = p.chromium.launch()
-    pg, err, E, ctx = correr('2.0.0')
+    pg, err, E, ctx = correr('2.1.0')
     ok(pg.is_visible('.lado-panel') and not pg.is_visible('.menu-abajo') and not pg.is_visible('#adminBox > .tabs'), 'computadora: menú al costado, sin botones viejos')
-    ok('Cloud 2.0.0 ✓' in pg.text_content('#versionLado'), 'versión: ' + pg.text_content('#versionLado'))
+    ok('Cloud 2.1.0 ✓' in pg.text_content('#versionLado'), 'versión: ' + pg.text_content('#versionLado'))
     ok('$34.90' in pg.text_content('#dashNuevo') and 'Lo más vendido' in pg.text_content('#dashNuevo') and 'Poco stock' in pg.text_content('#dashNuevo'), 'inicio: ventas, más vendido y poco stock')
     ok(pg.eval_on_selector_all('.barras div', 'e=>e.length') == 7 and 'Deja tu tienda lista' in pg.text_content('#dashNuevo'), 'inicio: gráfico de 7 días y lista de tareas')
     ok(pg.text_content('.lado-panel .nav-cuenta') == '1', 'menú: 1 pedido nuevo')
@@ -62,6 +63,14 @@ with sync_playwright() as p:
     wa = urllib.parse.unquote(pg.get_attribute('.ped-tarjeta .wa', 'href') or '')
     ok('wa.me/593991112222' in wa and 'pedido.html?n=0002' in wa, 'WhatsApp al cliente con enlace a su pedido')
     pg.screenshot(path=SAL + 'p200_pedidos_1280.png', full_page=True)
+    pg.click('.ped-comprobante'); pg.wait_for_timeout(700)
+    ok(pg.is_visible('.ui-visor img') and '#0002' in pg.text_content('.ui-visor') and E.get('vistos') == ['0002'], 'comprobante privado: se abre en el visor del panel')
+    pg.screenshot(path=SAL + 'p220_visor_1280.png'); pg.click('.ui-visor [data-cerrar]'); pg.wait_for_timeout(200)
+    ok(not pg.is_visible('.ui-fondo'), 'visor se cierra')
+    n = len(E['estados']); pg.click('[data-num="0001"][data-p2="cancelado"]'); pg.wait_for_timeout(300)
+    ok(pg.is_visible('.ui-caja') and 'Cancelar el pedido #0001' in pg.text_content('.ui-caja'), 'ventana premium para cancelar (sin confirm del navegador)')
+    pg.screenshot(path=SAL + 'p220_confirmar_1280.png'); pg.click('.ui-caja [data-no]'); pg.wait_for_timeout(300)
+    ok(len(E['estados']) == n, 'Volver no cancela')
     pg.click('[data-num="0002"][data-p2="verificado"]'); pg.wait_for_timeout(500)
     ok(('0002', 'verificado', None) in E['estados'], 'verificar pago')
     pg.fill('[data-guia="0002"]', 'SRV-9'); pg.click('[data-num="0002"][data-p2="enviado"]'); pg.wait_for_timeout(500)
@@ -130,7 +139,7 @@ with sync_playwright() as p:
     ok(not err, 'sin errores ' + str(err[:2])); ctx.close()
     # script 1.3.0 y operador
     pg, err, E, ctx = correr('1.3.0')
-    ok('actualice el script a 2.0.0' in pg.text_content('#versionLado'), 'script viejo: aviso')
+    ok('actualice el script a 2.1.0' in pg.text_content('#versionLado'), 'script viejo: aviso')
     pg.click('.lado-panel [data-nav="seccionVentas"]'); pg.wait_for_timeout(400); ok('2.0.0' in pg.text_content('#avisoVentas'), 'script viejo: pagos y envíos pide actualizar')
     pg.click('.lado-panel [data-nav="seccionPedidos"]'); pg.wait_for_timeout(600)
     pg.click('[data-num="0002"][data-p2="pagado"]'); pg.wait_for_timeout(400); ok(('0002', 'pagado', None) in E['estados'], 'script 1.3.0: «pagado» como antes')

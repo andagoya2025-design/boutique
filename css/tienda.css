@@ -395,3 +395,4 @@ button, input, select { font: inherit; }
 .opcion-caja em { grid-row: auto; grid-column: 1; align-self: start; margin-top: 4px; }
 a:focus-visible, button:focus-visible { outline: 3px solid rgba(201, 162, 39, .55); outline-offset: 2px; }
 .migas a { min-height: 44px; }
+.compartir { margin-top: 10px; }

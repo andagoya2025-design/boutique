@@ -6,7 +6,7 @@
  * Freno: localStorage boutique_sin_cache = '1' (siempre pide al servidor). */
 (function (g) {
   'use strict';
-  var VERSION = '2.1.0';
+  var VERSION = '2.2.0';
   var X = g.BOUTIQUE_X || '';
   /* 1.3.1 · Tienda de muestra fija (?muestra=urbana): datos y fotos dentro de la página, sin hoja ni panel. */
   var MUESTRA = '';
@@ -36,6 +36,7 @@
     cerrar: '<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
     regla: '<path d="M3 15l12-12 6 6-12 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 10l2 2M11 7l2 2M5 13l2 2" stroke="currentColor" stroke-width="2"/>',
     camion: '<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7" cy="17.5" r="1.8" fill="currentColor"/><circle cx="17" cy="17.5" r="1.8" fill="currentColor"/>',
+    compartir: '<path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
     flecha: '<path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
   };
   function ico(n) { return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + (ICONOS[n] || '') + '</svg>'; }

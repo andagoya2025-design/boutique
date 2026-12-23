@@ -257,3 +257,10 @@ body > header p, .lado-marca small, .login-marca small { font-size: 13px !import
 .check a, .check button.enlace { min-height: 36px !important; }
 footer, #adminBox ~ footer { font-size: 13px; }
 .kpis small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 2.2.0 · comprobante privado: botón con icono (la foto ya no es pública) */
+button.ped-comprobante { width: 100%; border: 1px solid #ece5d8; cursor: pointer; text-align: left; font: inherit; min-height: 64px; }
+.ped-comprobante .comp-ico { width: 46px; height: 46px; border-radius: 10px; background: #fff; display: inline-flex; align-items: center; justify-content: center; color: var(--p-oro2, #a07d1c); flex: none; }
+.ped-comprobante:disabled { opacity: .7; }
+#adminBox button.ped-comprobante { background: #f6f3ee !important; color: var(--p-texto, #1c1c21) !important; border: 1px solid #ece5d8 !important; box-shadow: none !important; font-weight: 400 !important; justify-content: flex-start; }
+#adminBox button.ped-comprobante b { font-weight: 700; }
+.ui-caja h3::before, .ui-caja h3::after { display: none !important; content: none !important; }
