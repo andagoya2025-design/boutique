@@ -264,3 +264,13 @@ button.ped-comprobante { width: 100%; border: 1px solid #ece5d8; cursor: pointer
 #adminBox button.ped-comprobante { background: #f6f3ee !important; color: var(--p-texto, #1c1c21) !important; border: 1px solid #ece5d8 !important; box-shadow: none !important; font-weight: 400 !important; justify-content: flex-start; }
 #adminBox button.ped-comprobante b { font-weight: 700; }
 .ui-caja h3::before, .ui-caja h3::after { display: none !important; content: none !important; }
+/* 2.3.0 · llenar con la muestra + arreglos vistos en el celular del dueño */
+.llenar-caja { display: grid; gap: 12px; background: linear-gradient(135deg, #fffaf0, #f6efe2); border: 1px solid #eadcbc; border-radius: 16px; padding: 16px; margin: 14px 0 18px; }
+.llenar-txt { display: grid; gap: 4px; } .llenar-txt b { font-size: 16px; } .llenar-txt span { font-size: 14px; color: var(--p-suave, #66666e); line-height: 1.5; }
+.llenar-caja [data-llenar] { justify-self: start; min-height: 44px; }
+.llenar-barra { height: 8px; background: #ece5d8; border-radius: 8px; overflow: hidden; } .llenar-barra i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #c9a227, #e0bb3c); transition: width .3s; }
+.llenar-avance small { display: block; margin-top: 6px; font-size: 13px; color: var(--p-suave, #66666e); }
+@media (prefers-reduced-motion: reduce) { .llenar-barra i { transition: none; } }
+.vacio-lindo { grid-column: 1 / -1; } .vacio-lindo [data-llenar] { margin-top: 14px; min-height: 44px; }
+#adminBox .nota a, #adminBox p a:not(.btn):not([class*="btn"]) { color: #8a6a12; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 899px) { body.con-menu.con-aviso-version #adminBox { padding-bottom: calc(150px + env(safe-area-inset-bottom)) !important; } }

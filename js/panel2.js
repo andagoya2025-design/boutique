@@ -7,6 +7,7 @@
   var P = window.__panel, $ = function (id) { return document.getElementById(id); };
   var resumen = null, pedidos = [], filtroP = 'todos', clientes = [], ventas = {}, stockMapa = {}, pasoActual = 1, filtroG = 'todos';
   function dinero(n) { return P.dinero(n); }
+  function esAdm() { return !document.querySelector('[data-solo-admin].oculto'); }
   function pl(n, uno, varios) { n = Number(n) || 0; return n + ' ' + (n === 1 ? uno : varios); }
   function cloud2() { return P.versionMayorIgual(P.cloud(), '2.0.0'); }
   function cloud13() { return P.versionMayorIgual(P.cloud(), '1.3.0'); }
@@ -42,8 +43,9 @@
   if (typeof origVersion === 'function') window.mostrarVersionCloud = function (v) {
     origVersion(v);
     var el = $('versionPanel'), lado = $('versionLado'), viejo = !P.versionMayorIgual(v || '0', '2.1.0');
-    var t = 'Pantalla 2.2.1 · Cloud ' + (v || '?') + (viejo ? ' · actualice el Cloud a 2.1.0' : ' ✓');
+    var t = 'Pantalla 2.3.0 · Cloud ' + (v || '?') + (viejo ? ' · actualice el Cloud a 2.1.0' : ' ✓');
     if (el) { el.textContent = t; el.classList.toggle('version-vieja', viejo); }
+    document.body.classList.toggle('con-aviso-version', viejo);
     if (lado) lado.textContent = t;
     if ($('versionHoja')) $('versionHoja').textContent = t;
     vigilar();
@@ -177,7 +179,7 @@
       var nc = P.lista(p.colores).length;
       return '<button type="button" class="gp" data-editar="' + esc(idSeguro(p.id_producto)) + '"><div class="gp-foto">' + (p.imagen_principal_url ? '<img src="' + esc(P.foto(p.imagen_principal_url)) + '" alt="" loading="lazy">' : '') + chip + (p.destacado === 'si' ? '<span class="estrella-d" title="Destacado">' + ico('estrella') + '</span>' : '') + '</div>' +
         '<div class="gp-info"><b>' + esc(p.nombre) + '</b><span class="pr">' + (o > 0 && o < pr ? dinero(o) + ' <s style="color:#9a9aa6;font-weight:400">' + dinero(pr) + '</s>' : dinero(pr)) + '</span><span>' + esc([s + ' en stock', nc > 1 ? nc + ' colores' : '', p.categoria].filter(Boolean).join(' · ')) + '</span></div></button>';
-    }).join('') || '<div class="vacio-lindo">' + (todos.length ? 'No hay productos con ese filtro.' : 'Aún no tienes productos. Toca «Nuevo producto» para subir el primero.') + '</div>';
+    }).join('') || '<div class="vacio-lindo">' + (todos.length ? 'No hay productos con ese filtro.' : 'Aún no tienes productos. Toca «Nuevo producto» para subir el primero.' + (esAdm() ? '<br><button type="button" class="btn-secundario" data-llenar>Llenar con las prendas de muestra</button>' : '')) + '</div>';
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-editar]'); if (b) { editarProducto(b.getAttribute('data-editar')); return; }
