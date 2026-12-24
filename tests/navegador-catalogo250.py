@@ -70,6 +70,31 @@ with sync_playwright() as p:
         ok('Bella Moda · Noche' in (pg.text_content('main') or ''), f'{ancho}: ficha muestra Marca · Submarca')
         ok(not err, f'{ancho}: sin errores {err}'); ctx.close()
 
+    # ---------- 2.5.1 · Tienda real llenada ANTES con la muestra: se ve igual que la muestra sin tocar la hoja ----------
+    M = json.load(open(os.path.join(RAIZ, 'muestra/urbana/datos.json'), encoding='utf-8'))
+    viejos = []
+    for x in M['productos']:
+        y = {k: v for k, v in x.items() if k not in ('marca', 'submarca', 'subcategoria')}; y['imagen_principal_url'] = B + x['imagen_principal_url']
+        y['galeria'] = json.dumps([B + u for u in x.get('galeria', [])]); y['colores'] = json.dumps(x.get('colores', [])); viejos.append(y)
+    viejos.append({'id_producto': 'MIA', 'nombre': 'Blusa mía', 'categoria': 'Mujer', 'precio': 12, 'stock': 3, 'estado': 'activo', 'imagen_principal_url': B + 'muestra/urbana/' + M['productos'][1]['imagen_principal_url'].split('/')[-1].replace('blusa', 'zz') , 'marca': ''})
+    viejos[-1]['imagen_principal_url'] = 'https://drive.google.com/mia'
+    confv = dict(M['configuracion']); confv['barra_promo'] = 'Envíos a todo el país · Cambios de talla en 7 días'; confv.pop('marcas', None); confv.pop('subcategorias', None)
+    for k in ('portadas', 'looks'): confv[k] = json.dumps(confv.get(k, []))
+    datos_v = {'configuracion': confv, 'categorias': M['categorias'], 'productos': viejos}
+    for ancho, alto in ((390, 844), (1280, 900)):
+        ctx = nav.new_context(viewport={'width': ancho, 'height': alto}); pg = ctx.new_page(); err = []
+        pg.on('pageerror', lambda e: err.append(str(e)))
+        pg.route('https://script.google.com/**', lambda r: r.fulfill(body=json.dumps({'ok': True, 'data': datos_v}), content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}))
+        pg.goto(B + 'catalogo.html'); pg.wait_for_timeout(1800)
+        ok('15 días' in (pg.text_content('.barra-promo') or ''), f'original {ancho}: barra dice 15 días')
+        ok(pg.eval_on_selector_all('#marca option', 'e=>e.length') == 5, f'original {ancho}: salen las 4 marcas de la muestra')
+        pg.click('#chips .chip >> text=Mujer'); pg.wait_for_timeout(300)
+        ok(pg.eval_on_selector_all('#subchips .chip', 'e=>e.map(x=>x.textContent)') == ['Todo Mujer', 'Vestidos', 'Blusas'], f'original {ancho}: subcategorías igual que la muestra')
+        ok(pg.eval_on_selector_all('.productos .producto', 'e=>e.length') == 3, f'original {ancho}: prenda propia también se ve en Mujer')
+        mia = pg.evaluate("[...document.querySelectorAll('.productos .producto')].filter(e=>e.textContent.includes('Blusa mía')).map(e=>!!e.querySelector('.producto-marca'))")
+        ok(mia == [False], f'original {ancho}: prenda propia no recibe marca inventada {mia}')
+        pg.screenshot(path=SAL + f'c251_original_{ancho}.png')
+        ok(not err, f'original {ancho}: sin errores {err}'); ctx.close()
     # ---------- Panel ----------
     pg, err, E, ctx = correr('2.2.0'); conMarcas(pg, E)
     ok(pg.is_visible('.lado-panel [data-nav="seccionMarcas"]'), 'panel: menú «Marcas y subcategorías»')

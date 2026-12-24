@@ -78,8 +78,27 @@
     (d.productos || []).forEach(function (p) { ['galeria', 'colores', 'combina'].forEach(function (k) { if (p[k] !== undefined) p[k] = listaJ(p[k]); }); });
     return d;
   }
+  /* 2.5.1 · Las prendas de muestra cargadas en una hoja se mantienen al día solas con la muestra de GitHub:
+     si les falta marca, submarca o subcategoría, se completan al mostrarlas (no se escribe en la hoja). */
+  var VIEJA_BARRA = 'Envíos a todo el país · Cambios de talla en 7 días';
+  function completarMuestra(d, listo) {
+    var prods = (d && d.productos) || [], conf = (d && (d.configuracion || d.config)) || {};
+    var deMuestra = prods.filter(function (p) { return /\/muestra\/urbana\//.test(String(p.imagen_principal_url || '')); });
+    var falta = deMuestra.some(function (p) { return !p.marca || !p.submarca || !p.subcategoria; });
+    if (!falta && conf.barra_promo !== VIEJA_BARRA) return listo(d);
+    fetch('muestra/urbana/datos.json?v=' + VERSION).then(function (r) { return r.json(); }).then(function (m) {
+      var porNombre = {}; (m.productos || []).forEach(function (x) { porNombre[String(x.nombre).toLowerCase()] = x; });
+      deMuestra.forEach(function (p) { var x = porNombre[String(p.nombre || '').toLowerCase()]; if (!x) return;
+        ['marca', 'submarca', 'subcategoria'].forEach(function (k) { if (!p[k] && x[k]) p[k] = x[k]; }); });
+      var mc = m.configuracion || {};
+      if (!conf.marcas || conf.marcas === '[]') conf.marcas = mc.marcas;
+      if (!conf.subcategorias || conf.subcategorias === '[]') conf.subcategorias = mc.subcategorias;
+      if (conf.barra_promo === VIEJA_BARRA && mc.barra_promo) conf.barra_promo = mc.barra_promo;
+      listo(d);
+    }).catch(function () { listo(d); });
+  }
   function cargar(cb0) {
-    var cb = function (d, c) { cb0(normalizar(d), c); };
+    var cb = function (d, c) { if (!d || MUESTRA) return cb0(normalizar(d), c); completarMuestra(d, function (d2) { cb0(normalizar(d2), c); }); };
     if (MUESTRA) {
       fetch('muestra/' + MUESTRA + '/datos.json?v=' + VERSION).then(function (r) { return r.json(); })
         .then(function (j) { cb(j && j.configuracion ? j : null, false); }).catch(function () { cb(null, false); });
