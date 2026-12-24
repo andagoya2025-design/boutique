@@ -35,13 +35,13 @@ with sync_playwright() as p:
         ok(pg.eval_on_selector_all('.productos .producto', 'e=>e.length') == 1, f'{ancho}: filtra Vestidos')
         pg.click('#subchips .chip >> text=Todo Mujer'); pg.click('#chips .chip >> text=Todo'); pg.wait_for_timeout(200)
         marcas = pg.eval_on_selector_all('#marca option', 'e=>e.map(x=>x.value)')
-        ok(marcas == ['', 'Bella Moda', 'Urbano', 'Denim Co.', 'Paso Firme'], f'{ancho}: marcas en orden del panel {marcas}')
+        ok(marcas == ['', 'Maison Celeste', 'Ferrán & Co.', 'Índigo Atelier', 'Piazza'], f'{ancho}: marcas en orden del panel {marcas}')
         ok(pg.is_disabled('#submarca'), f'{ancho}: submarca apagada sin marca')
-        pg.select_option('#marca', 'Urbano'); pg.wait_for_timeout(200)
-        ok(pg.eval_on_selector_all('.productos .producto', 'e=>e.length') == 4, f'{ancho}: marca Urbano = 4')
+        pg.select_option('#marca', 'Ferrán & Co.'); pg.wait_for_timeout(200)
+        ok(pg.eval_on_selector_all('.productos .producto', 'e=>e.length') == 4, f'{ancho}: marca Ferrán & Co. = 4')
         pg.select_option('#submarca', 'Calle'); pg.wait_for_timeout(200)
-        ok(pg.eval_on_selector_all('.productos .producto', 'e=>e.length') == 2, f'{ancho}: Urbano · Calle = 2')
-        ok('Urbano · Calle' in pg.text_content('.productos .producto .producto-marca'), f'{ancho}: tarjeta muestra Marca · Submarca')
+        ok(pg.eval_on_selector_all('.productos .producto', 'e=>e.length') == 2, f'{ancho}: Ferrán & Co. · Calle = 2')
+        ok('Ferrán & Co. · Calle' in pg.text_content('.productos .producto .producto-marca'), f'{ancho}: tarjeta muestra Marca · Submarca')
         pg.click('.act >> nth=0'); pg.wait_for_timeout(200)  # quita marca → submarca también
         ok(pg.eval_on_selector_all('.productos .producto', 'e=>e.length') == 10, f'{ancho}: chip quita marca y submarca')
         if ancho < 1000:
@@ -67,7 +67,7 @@ with sync_playwright() as p:
         ok(chicos == 0, f'{ancho}: botones de 36 px o más ({chicos}) ' + pg.evaluate("""[...document.querySelectorAll('.sel-caja select,.pf-t,.pf-c,.act,.btn-filtros,#subchips .chip')].filter(e=>e.offsetParent&&e.getBoundingClientRect().height<36).map(e=>e.className+e.id+':'+e.getBoundingClientRect().height).join(',')"""))
         pg.click('#chips .chip >> text=Mujer'); pg.wait_for_timeout(200); pg.screenshot(path=SAL + f'c250_cat_{ancho}.png', full_page=ancho > 1000)
         pg.goto(B + 'producto.html?muestra=urbana&id=MU-01'); pg.wait_for_timeout(1200)
-        ok('Bella Moda · Noche' in (pg.text_content('main') or ''), f'{ancho}: ficha muestra Marca · Submarca')
+        ok('Maison Celeste · Noche' in (pg.text_content('main') or ''), f'{ancho}: ficha muestra Marca · Submarca')
         ok(not err, f'{ancho}: sin errores {err}'); ctx.close()
 
     # ---------- 2.5.1 · Tienda real llenada ANTES con la muestra: se ve igual que la muestra sin tocar la hoja ----------

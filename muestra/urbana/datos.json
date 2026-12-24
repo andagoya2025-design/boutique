@@ -159,7 +159,7 @@
   ],
   "marcas": [
    {
-    "nombre": "Bella Moda",
+    "nombre": "Maison Celeste",
     "submarcas": [
      "Noche",
      "Esencial",
@@ -167,7 +167,7 @@
     ]
    },
    {
-    "nombre": "Urbano",
+    "nombre": "Ferrán & Co.",
     "submarcas": [
      "Básicos",
      "Calle",
@@ -175,13 +175,13 @@
     ]
    },
    {
-    "nombre": "Denim Co.",
+    "nombre": "Índigo Atelier",
     "submarcas": [
      "Clásico"
     ]
    },
    {
-    "nombre": "Paso Firme",
+    "nombre": "Piazza",
     "submarcas": [
      "Urbano"
     ]
@@ -274,7 +274,7 @@
    "codigo_producto": "US-001",
    "nombre": "Vestido midi negro",
    "categoria": "Mujer",
-   "marca": "Bella Moda",
+   "marca": "Maison Celeste",
    "genero": "Mujer",
    "descripcion": "Vestido midi de tirantes finos con escote suave y falda con caída. Elegante para la noche y fácil de combinar con sandalias o tacones.",
    "imagen_principal_url": "muestra/urbana/vestido_midi_negro.jpg",
@@ -321,7 +321,7 @@
    "codigo_producto": "US-002",
    "nombre": "Blusa satinada vino",
    "categoria": "Mujer",
-   "marca": "Bella Moda",
+   "marca": "Maison Celeste",
    "genero": "Mujer",
    "descripcion": "Blusa satinada de manga larga con brillo sutil y botones al frente. Queda perfecta con jean o pantalón de vestir.",
    "imagen_principal_url": "muestra/urbana/blusa_satinada_vino.jpg",
@@ -368,7 +368,7 @@
    "codigo_producto": "US-003",
    "nombre": "Camisa oxford celeste",
    "categoria": "Hombre",
-   "marca": "Urbano",
+   "marca": "Ferrán & Co.",
    "genero": "Hombre",
    "descripcion": "Camisa oxford clásica de manga larga con bolsillo al pecho. Fresca, cómoda y lista para la oficina o el fin de semana.",
    "imagen_principal_url": "muestra/urbana/camisa_oxford_celeste.jpg",
@@ -420,7 +420,7 @@
    "codigo_producto": "US-004",
    "nombre": "Polo azul marino",
    "categoria": "Hombre",
-   "marca": "Urbano",
+   "marca": "Ferrán & Co.",
    "genero": "Hombre",
    "descripcion": "Polo de piqué suave con cuello y tres botones. Un básico que combina con todo.",
    "imagen_principal_url": "muestra/urbana/polo_azul_marino.jpg",
@@ -489,7 +489,7 @@
    "codigo_producto": "US-005",
    "nombre": "Chompa bomber oliva",
    "categoria": "Hombre",
-   "marca": "Urbano",
+   "marca": "Ferrán & Co.",
    "genero": "Hombre",
    "descripcion": "Chompa bomber con cierre, puños y cuello en rib. Ligera, ideal para las noches frescas.",
    "imagen_principal_url": "muestra/urbana/chompa_bomber_oliva.jpg",
@@ -537,7 +537,7 @@
    "codigo_producto": "US-006",
    "nombre": "Jean mom beige",
    "categoria": "Jeans",
-   "marca": "Denim Co.",
+   "marca": "Índigo Atelier",
    "genero": "Mujer",
    "descripcion": "Jean mom de tiro alto, corte relajado y tobillo afinado. Cómodo y favorecedor.",
    "imagen_principal_url": "muestra/urbana/jean_mom_beige.jpg",
@@ -590,7 +590,7 @@
    "codigo_producto": "US-007",
    "nombre": "Jean recto azul oscuro",
    "categoria": "Jeans",
-   "marca": "Denim Co.",
+   "marca": "Índigo Atelier",
    "genero": "Hombre",
    "descripcion": "Jean de corte recto en denim oscuro con costuras en contraste. Un clásico para cualquier ocasión.",
    "imagen_principal_url": "muestra/urbana/jean_recto_azul_oscuro.jpg",
@@ -638,7 +638,7 @@
    "codigo_producto": "US-008",
    "nombre": "Deportivos blancos",
    "categoria": "Calzado",
-   "marca": "Paso Firme",
+   "marca": "Piazza",
    "genero": "Unisex",
    "descripcion": "Deportivos blancos de cuero liso con suela cómoda. Van con jean, vestido o traje.",
    "imagen_principal_url": "muestra/urbana/deportivos_blancos.jpg",
@@ -685,7 +685,7 @@
    "codigo_producto": "US-009",
    "nombre": "Gorra negra",
    "categoria": "Accesorios",
-   "marca": "Urbano",
+   "marca": "Ferrán & Co.",
    "genero": "Unisex",
    "descripcion": "Gorra de algodón con visera curva y ajuste trasero. Un toque urbano para tu look.",
    "imagen_principal_url": "muestra/urbana/gorra_negra.jpg",
@@ -732,7 +732,7 @@
    "codigo_producto": "US-010",
    "nombre": "Bolso de mano café",
    "categoria": "Accesorios",
-   "marca": "Bella Moda",
+   "marca": "Maison Celeste",
    "genero": "Mujer",
    "descripcion": "Bolso de mano de cuero liso con asas cortas y herrajes dorados. Espacioso y elegante.",
    "imagen_principal_url": "muestra/urbana/bolso_mano_cafe.jpg",

@@ -130,7 +130,7 @@ with sync_playwright() as p:
     pg.click('.ui-caja [data-no]'); pg.wait_for_timeout(200)
     v = [x for x in H['prods'] if x['id_producto'] == 'OLD-0'][0]
     ok(len(H['prods']) == 11, 'relleno 2.5: no duplica prendas')
-    ok(v.get('marca') == 'Bella Moda' and v.get('submarca') == 'Noche' and v.get('subcategoria') == 'Vestidos', f'relleno 2.5: vestido con marca {v.get("marca")}/{v.get("submarca")}/{v.get("subcategoria")}')
+    ok(v.get('marca') == 'Maison Celeste' and v.get('submarca') == 'Noche' and v.get('subcategoria') == 'Vestidos', f'relleno 2.5: vestido con marca {v.get("marca")}/{v.get("submarca")}/{v.get("subcategoria")}')
     ok(v.get('precio') == 99 and v.get('stock') == 7, 'relleno 2.5: precio y stock de la tienda se respetan')
     mia = [x for x in H['prods'] if x['id_producto'] == 'MIA'][0]; ok(not mia.get('submarca') and mia.get('precio') == 10, 'relleno 2.5: prenda propia no se toca')
     mc = json.loads(H['config'].get('marcas') or '[]'); sc = json.loads(H['config'].get('subcategorias') or '[]')
