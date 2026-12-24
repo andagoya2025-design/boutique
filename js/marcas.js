@@ -1,4 +1,4 @@
-/* BOUTIQUE 2.5.0 · Marcas, submarcas y subcategorías (panel)
+/* BOUTIQUE 2.5.1 · Marcas, submarcas y subcategorías (panel)
    - Sección «Marcas y subcategorías» (solo administrador).
    - En el formulario de prenda: subcategoría (según categoría), marca de la lista y submarca.
    Necesita Cloud 2.2.0 para guardar. */

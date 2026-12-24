@@ -11,10 +11,10 @@
   <link rel="apple-touch-icon" href="icono-192.png">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://drive.google.com">
-  <link rel="stylesheet" href="css/tienda.css?v=2.5.0">
-  <script src="js/config.js?v=2.5.0"></script>
-  <script src="js/licencia.js?v=2.5.0" data-rol="publico" data-producto="Boutique" data-version="2.5.0"></script>
-  <script src="js/tienda.js?v=2.5.0"></script>
+  <link rel="stylesheet" href="css/tienda.css?v=2.5.1">
+  <script src="js/config.js?v=2.5.1"></script>
+  <script src="js/licencia.js?v=2.5.1" data-rol="publico" data-producto="Boutique" data-version="2.5.1"></script>
+  <script src="js/tienda.js?v=2.5.1"></script>
 </head>
 <body data-titulo="Catálogo">
   <header class="barra">
@@ -183,7 +183,7 @@
     var vm = document.getElementById('verMas'); if (vm) vm.onclick = function () { limite += 24; mostrar(); };
   }
 
-  /* ---------- 2.5.0 · catálogo inteligente ---------- */
+  /* ---------- 2.5.1 · catálogo inteligente ---------- */
   function lst(v) { if (Array.isArray(v)) return v; try { var x = JSON.parse(v || '[]'); return Array.isArray(x) ? x : []; } catch (e) { return []; } }
   function coloresDe(p) { var c = lst(p.colores).filter(function (x) { return x && x.nombre; }); return c.length ? c : (p.color ? [{ nombre: String(p.color).trim(), hex: '' }] : []); }
   function extras() { return tallasSel.length + coloresSel.length + (pMin !== '' ? 1 : 0) + (pMax !== '' ? 1 : 0) + (oferta ? 1 : 0); }

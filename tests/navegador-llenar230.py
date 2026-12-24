@@ -117,6 +117,26 @@ with sync_playwright() as p:
     color = pg.evaluate("getComputedStyle(document.querySelector('#seccionMiTienda .nota a')).color")
     ok(color != 'rgb(0, 0, 238)', 'enlace «Datos de la tienda» con el color de la marca: ' + color)
     pg.screenshot(path=SAL + 'l230_aviso_390.png'); ctx.close()
+    # 2.5.0 · tienda llenada ANTES (sin marcas): volver a llenar pone marca/submarca/subcategoría sin tocar precio ni stock
+    pg, err, E, ctx = correr('2.2.0', ancho=390, alto=844)
+    H = hoja_falsa(pg); H['config']['version'] = '2.2.0'; H['config']['barra_promo'] = 'Envíos a todo el país · Cambios de talla en 7 días'
+    for i, m in enumerate(MUESTRA['productos']):
+        H['prods'].append({'id_producto': 'OLD-%d' % i, 'nombre': m['nombre'], 'categoria': m['categoria'], 'precio': 99, 'stock': 7, 'estado': 'activo', 'imagen_principal_url': g['B'] + m['imagen_principal_url'], 'marca': ''})
+    H['prods'].append({'id_producto': 'MIA', 'nombre': 'Prenda mía', 'categoria': 'Mujer', 'precio': 10, 'stock': 1, 'estado': 'activo', 'imagen_principal_url': 'https://drive.google.com/x', 'marca': ''})
+    abrir(pg, '?llenar=1'); pg.evaluate("mostrarSeccion('seccionMiTienda')"); pg.wait_for_timeout(400)
+    pg.click('#llenarCaja [data-llenar]'); pg.wait_for_timeout(300); pg.click('.ui-caja [data-si]')
+    pg.wait_for_selector('.ui-caja >> text=Tu tienda ya está llena', timeout=20000)
+    ok('10 con marcas y subcategorías al día' in pg.text_content('.ui-caja'), 'relleno 2.5: avisa 10 prendas puestas al día')
+    pg.click('.ui-caja [data-no]'); pg.wait_for_timeout(200)
+    v = [x for x in H['prods'] if x['id_producto'] == 'OLD-0'][0]
+    ok(len(H['prods']) == 11, 'relleno 2.5: no duplica prendas')
+    ok(v.get('marca') == 'Bella Moda' and v.get('submarca') == 'Noche' and v.get('subcategoria') == 'Vestidos', f'relleno 2.5: vestido con marca {v.get("marca")}/{v.get("submarca")}/{v.get("subcategoria")}')
+    ok(v.get('precio') == 99 and v.get('stock') == 7, 'relleno 2.5: precio y stock de la tienda se respetan')
+    mia = [x for x in H['prods'] if x['id_producto'] == 'MIA'][0]; ok(not mia.get('submarca') and mia.get('precio') == 10, 'relleno 2.5: prenda propia no se toca')
+    mc = json.loads(H['config'].get('marcas') or '[]'); sc = json.loads(H['config'].get('subcategorias') or '[]')
+    ok(len(mc) == 4 and len(sc) == 5, f'relleno 2.5: marcas {len(mc)} y subcategorías {len(sc)} en la configuración')
+    ok('15 días' in H['config'].get('barra_promo', ''), 'relleno 2.5: barra pasa a 15 días')
+    ok(not err, f'relleno 2.5: sin errores {err[:2]}'); ctx.close()
     pg, err, E, ctx = correr('2.1.0', rol='operador', ancho=390, alto=844)
     abrir(pg, '?llenar=1'); pg.evaluate("cargarProductosAdmin()"); pg.wait_for_timeout(500); pg.evaluate("mostrarSeccion('seccionProductos')"); pg.wait_for_timeout(300)
     ok(not pg.is_visible('[data-llenar]'), 'operador: no ve el botón de llenar'); ctx.close()

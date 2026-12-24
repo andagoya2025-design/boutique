@@ -73,7 +73,7 @@
         paso('Categoría ' + (i + 1) + ' de ' + cats.length);
       }
 
-      var prodHoja = await leer('productosAdmin'), mapa = {}, nuevos = [];
+      var prodHoja = await leer('productosAdmin'), mapa = {}, nuevos = [], actualizadas = 0;
       function datosProducto(p, combina) {
         var o = { nombre: p.nombre, categoria: p.categoria, marca: p.marca || '', subcategoria: p.subcategoria || '', submarca: p.submarca || '', genero: p.genero || '', descripcion: p.descripcion || '', estado: 'activo',
           destacado: p.destacado === 'si' ? 'si' : 'no', precio: p.precio, precio_oferta: p.precio_oferta === undefined ? '' : p.precio_oferta,
@@ -86,7 +86,18 @@
       for (var k = 0; k < prods.length; k++) {
         var p = prods[k];
         var existe = prodHoja.filter(function (x) { return String(x.nombre).toLowerCase() === p.nombre.toLowerCase() && x.estado !== 'eliminado'; })[0];
-        if (existe) mapa[p.id_producto] = existe.id_producto;
+        if (existe) {
+          mapa[p.id_producto] = existe.id_producto;
+          /* 2.5.1 · prenda de muestra llenada antes: se le ponen marca, submarca y subcategoría sin tocar precio, stock ni fotos */
+          var foto = String(existe.imagen_principal_url || '');
+          if (cloud22() && /\/muestra\/urbana\//.test(foto) && (!existe.subcategoria || !existe.submarca || !existe.marca) && (p.subcategoria || p.submarca || p.marca)) {
+            var ju = await api({ accion: 'actualizarProducto', id_producto: existe.id_producto, nombre: existe.nombre, categoria: existe.categoria, genero: existe.genero || '',
+              descripcion: existe.descripcion || '', estado: existe.estado || 'activo', destacado: existe.destacado || 'no', precio: existe.precio, precio_oferta: existe.precio_oferta === undefined ? '' : existe.precio_oferta,
+              stock: existe.stock, color: existe.color || '', talla: existe.talla || '', observacion: existe.observacion || '',
+              marca: existe.marca || p.marca || '', submarca: existe.submarca || p.submarca || '', subcategoria: existe.subcategoria || p.subcategoria || '' });
+            if (ju && ju.ok) actualizadas++;
+          }
+        }
         else {
           var jp = await api(Object.assign({ accion: 'guardarProducto' }, datosProducto(p)));
           if (!jp.ok) throw new Error(jp.mensaje || 'No se pudo guardar «' + p.nombre + '».');
@@ -141,6 +152,7 @@
       if (typeof cargarConfiguracionAdmin === 'function') try { cargarConfiguracionAdmin(); } catch (e) {}
       if (window.Tienda && window.Tienda.aplicar) try { window.Tienda.aplicar(Object.assign({}, valores)); } catch (e) {}
       var nuevasTxt = nuevos.length ? nuevos.length + (nuevos.length === 1 ? ' prenda nueva' : ' prendas nuevas') : 'Las prendas ya estaban';
+      if (actualizadas) nuevasTxt += ' (' + actualizadas + (actualizadas === 1 ? ' con marca y subcategoría al día' : ' con marcas y subcategorías al día') + ')';
       await UI.confirmar('Tu tienda ya está llena\n\n' + nuevasTxt + ', con categorías, portadas, looks, zonas de envío y el cupón URBANA10. Recuerda poner tu WhatsApp en Datos de la tienda y tus cuentas en Pagos y envíos.', { si: 'Ver mi tienda', no: 'Seguir en el panel' })
         .then(function (ver) { if (ver) window.open('index.html' + (window.BOUTIQUE_X ? '?x=' + encodeURIComponent(window.BOUTIQUE_X) : ''), '_blank', 'noopener'); });
     } catch (err) {
@@ -220,7 +232,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poner); else poner();
   window.BoutiqueLlenar = { llenar: llenar, quitar: quitar };
 
-  /* 2.5.0 · marcas y subcategorías de la muestra: se suman a las de la tienda y al quitar se restan solo las de la muestra */
+  /* 2.5.1 · marcas y subcategorías de la muestra: se suman a las de la tienda y al quitar se restan solo las de la muestra */
   function cloud22() { var P = window.__panel; return !P || P.versionMayorIgual(P.cloud(), '2.2.0'); }
   function low(v) { return String(v == null ? '' : v).trim().toLowerCase(); }
   function sumar(a, b) { var r = (a || []).slice(); (b || []).forEach(function (x) { if (!r.some(function (y) { return low(y) === low(x); })) r.push(x); }); return r; }
