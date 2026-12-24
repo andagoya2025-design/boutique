@@ -43,7 +43,7 @@
   if (typeof origVersion === 'function') window.mostrarVersionCloud = function (v) {
     origVersion(v);
     var el = $('versionPanel'), lado = $('versionLado'), viejo = !P.versionMayorIgual(v || '0', '2.1.0');
-    var t = 'Pantalla 2.4.1 · Cloud ' + (v || '?') + (viejo ? ' · actualice el Cloud a 2.1.0' : ' ✓');
+    var t = 'Pantalla 2.4.2 · Cloud ' + (v || '?') + (viejo ? ' · actualice el Cloud a 2.1.0' : ' ✓');
     if (el) { el.textContent = t; el.classList.toggle('version-vieja', viejo); }
     document.body.classList.toggle('con-aviso-version', viejo);
     if (lado) lado.textContent = t;
@@ -396,7 +396,9 @@
       $('vContraentrega').checked = String(c.pago_contraentrega || 'si') === 'si'; $('vTienda').checked = String(c.pago_tienda || 'si') === 'si';
       $('vGratis').value = c.envio_gratis_desde || '';
       $('vCambiosDias').value = c.cambios_dias || 15; $('vCambiosEnvio').value = c.cambios_envio === 'tienda' ? 'tienda' : 'cliente';
-      $('vCambiosEx').value = c.cambios_excepciones === undefined ? 'Ropa interior y trajes de baño, por higiene.' : c.cambios_excepciones; $('vCambiosNota').value = c.cambios_nota || '';
+      $('vCambiosEx').value = c.cambios_excepciones === undefined ? 'Ropa interior, trajes de baño y medias, por higiene; y prendas hechas a medida o personalizadas.' : c.cambios_excepciones;
+      $('vCambiosForma').value = ['libre', 'solo_si_no_hay'].indexOf(c.cambios_forma) > -1 ? c.cambios_forma : 'cambio_primero'; avisoForma();
+      $('vCambiosRevision').value = c.cambios_revision || 3; $('vCambiosEmpaque').checked = c.cambios_empaque !== 'no'; $('vCambiosNota').value = c.cambios_nota || '';
       pintarVentas();
     } catch (e) { aviso.innerHTML = '<div class="aviso-script">No se pudo conectar.</div>'; }
   }
@@ -421,6 +423,8 @@
     var a = e.target.closest('[data-agregar-v]'); if (a) { var n = a.getAttribute('data-agregar-v'); ventas[n].push(n === 'cuentas' ? { banco: '', tipo: 'Ahorros', numero: '', titular: '', cedula: '' } : n === 'zonas' ? { nombre: '', costo: '', tiempo: '' } : { codigo: '', tipo: '%', valor: 10, minimo: '', vence: '', activo: true }); pintarVentas(); return; }
     var q = e.target.closest('[data-quitar-v]'); if (q) { ventas[q.getAttribute('data-quitar-v')].splice(+q.getAttribute('data-i'), 1); pintarVentas(); }
   });
+  function avisoForma() { var a = $('vCambiosForma'); if (!a) return; $('vCambiosFormaAviso').textContent = a.value === 'solo_si_no_hay' ? 'Ojo: la ley de Ecuador reconoce devolución o cambio. Esta opción es más estricta: consúltala con tu abogado.' : ''; }
+  document.addEventListener('change', function (e) { if (e.target && e.target.id === 'vCambiosForma') avisoForma(); });
   window.guardarVentas = async function () {
     var msg = 'mensajeVentas';
     if (!cloud2()) { mostrarMensaje(msg, 'Actualice el Cloud a la versión 2.1.0 para guardar pagos y envíos.', 'error'); return; }
@@ -434,7 +438,7 @@
     try {
       var j = await (await fetch(API_URL, { method: 'POST', body: JSON.stringify({ accion: 'actualizarConfiguracion', valores: {
         retiro_tienda: $('vRetiro').checked ? 'si' : 'no', pago_transferencia: $('vTransferencia').checked ? 'si' : 'no', pago_contraentrega: $('vContraentrega').checked ? 'si' : 'no', pago_tienda: $('vTienda').checked ? 'si' : 'no',
-        envio_gratis_desde: $('vGratis').value, cambios_dias: String(Math.min(90, dias)), cambios_envio: $('vCambiosEnvio').value, cambios_excepciones: $('vCambiosEx').value.trim(), cambios_nota: $('vCambiosNota').value.trim(), cuentas_bancarias: ventas.cuentas.slice(), envio_zonas: ventas.zonas.slice(), cupones: ventas.cupones.map(function (c) { return Object.assign({}, c, { codigo: String(c.codigo || '').toUpperCase() }); }) } }) })).json();
+        envio_gratis_desde: $('vGratis').value, cambios_dias: String(Math.min(90, dias)), cambios_envio: $('vCambiosEnvio').value, cambios_forma: $('vCambiosForma').value, cambios_revision: String(Math.min(10, Math.max(1, parseInt($('vCambiosRevision').value, 10) || 3))), cambios_empaque: $('vCambiosEmpaque').checked ? 'si' : 'no', cambios_excepciones: $('vCambiosEx').value.trim(), cambios_nota: $('vCambiosNota').value.trim(), cuentas_bancarias: ventas.cuentas.slice(), envio_zonas: ventas.zonas.slice(), cupones: ventas.cupones.map(function (c) { return Object.assign({}, c, { codigo: String(c.codigo || '').toUpperCase() }); }) } }) })).json();
       mostrarMensaje(msg, j.ok ? 'Guardado ✓ Tus clientes ya ven estas opciones al finalizar la compra.' : (j.mensaje || 'No se pudo guardar.'), j.ok ? 'ok' : 'error');
       if (j.ok) cargarVentas();
     } catch (e) { mostrarMensaje(msg, 'No se pudo conectar. Revise su internet.', 'error'); }

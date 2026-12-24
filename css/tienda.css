@@ -404,3 +404,4 @@ a:focus-visible, button:focus-visible { outline: 3px solid rgba(201, 162, 39, .5
 /* 2.4.1 · portadas: que no corte cabezas (el recorte se hace abajo, no arriba) */
 .diapo picture img { object-position: center 12%; }
 .portada-foto { background-position: 72% 15%; }
+.lista-cond, .lista-pasos { padding-left: 22px; } .lista-cond li, .lista-pasos li { margin: 6px 0; line-height: 1.55; }

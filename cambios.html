@@ -11,10 +11,10 @@
   <link rel="apple-touch-icon" href="icono-192.png">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://drive.google.com">
-  <link rel="stylesheet" href="css/tienda.css?v=2.4.1">
-  <script src="js/config.js?v=2.4.1"></script>
-  <script src="js/licencia.js?v=2.4.1" data-rol="publico" data-producto="Boutique" data-version="2.4.1"></script>
-  <script src="js/tienda.js?v=2.4.1"></script>
+  <link rel="stylesheet" href="css/tienda.css?v=2.4.2">
+  <script src="js/config.js?v=2.4.2"></script>
+  <script src="js/licencia.js?v=2.4.2" data-rol="publico" data-producto="Boutique" data-version="2.4.2"></script>
+  <script src="js/tienda.js?v=2.4.2"></script>
 </head>
 <body data-titulo="Cambios y devoluciones">
   <header class="barra">
@@ -32,25 +32,34 @@
   <main class="envoltura">
     <article class="legal" id="politica">
       <h1>Cambios y devoluciones</h1>
-      <p class="legal-resumen">Tienes <b data-c="dias">15 días</b> desde que recibes tu pedido para cambiar una prenda o pedir la devolución de tu dinero.</p>
-      <h2>Qué puedes pedir</h2>
-      <ul><li>Cambio por otra talla, otro color u otra prenda.</li><li>Devolución de tu dinero, si prefieres.</li></ul>
-      <p>No necesitas explicar el motivo.</p>
-      <h2>Cómo debe estar la prenda</h2>
-      <p>Sin usar, sin lavar, con sus etiquetas y en el mismo estado en que la recibiste.</p>
+      <p class="legal-resumen">Tienes <b data-c="dias">15 días</b> desde que recibes tu pedido para pedir un cambio o una devolución, siempre que la prenda cumpla las condiciones de abajo.</p>
+      <h2>Condiciones de la prenda</h2>
+      <ul class="lista-cond">
+        <li>Sin usar, sin lavar y sin olores, manchas ni daños.</li>
+        <li>Con todas sus etiquetas originales puestas.</li>
+        <li data-c="empaque">En su empaque o funda original.</li>
+        <li>Con tu número de pedido o tu factura.</li>
+      </ul>
       <h2>Cómo pedirlo</h2>
-      <p>Escríbenos por WhatsApp con tu número de pedido. Te decimos cómo enviarla o dónde traerla.</p>
+      <ol class="lista-pasos">
+        <li>Escríbenos por WhatsApp <b>dentro del plazo</b>, con tu número de pedido y una foto de la prenda.</li>
+        <li>Te decimos cómo enviarla o dónde traerla.</li>
+        <li>Revisamos la prenda en máximo <b data-c="revision">3 días hábiles</b> desde que la recibimos.</li>
+        <li>Si cumple las condiciones, hacemos el cambio o la devolución. Si no las cumple, te la regresamos y te explicamos el motivo.</li>
+      </ol>
       <p><a class="boton boton-oscuro" data-wa-cambio target="_blank" rel="noopener">Pedir un cambio por WhatsApp</a></p>
-      <h2>El envío de vuelta</h2>
-      <p data-c="envio">El envío de vuelta lo pagas tú. Si la prenda llegó con una falla o no es la que pediste, lo pagamos nosotros.</p>
+      <h2>Cambio o devolución</h2>
+      <p data-c="forma">Primero te ofrecemos el cambio por otra talla, otro color u otra prenda (si cuesta más, pagas la diferencia). Si prefieres tu dinero, te lo devolvemos.</p>
       <h2>Tu dinero</h2>
-      <p>Te devolvemos el dinero por el mismo medio en que pagaste (a tu cuenta, si pagaste por transferencia), en máximo 15 días después de recibir la prenda. Siempre en dinero, no en vales.</p>
-      <h2 data-c="ex-titulo">Lo que no tiene cambio</h2>
-      <p data-c="excepciones">Ropa interior y trajes de baño, por higiene.</p>
+      <p>Si corresponde devolución, te pagamos por el mismo medio en que pagaste (a tu cuenta, si fue por transferencia), en máximo 15 días después de aprobarla. Siempre en dinero, no en vales.</p>
+      <h2>El envío de vuelta</h2>
+      <p data-c="envio">El envío de vuelta y el nuevo envío del cambio los pagas tú. Si la prenda llegó con una falla o no es la que pediste, los pagamos nosotros.</p>
+      <h2 data-c="ex-titulo">Lo que no tiene cambio ni devolución</h2>
+      <p data-c="excepciones">Ropa interior, trajes de baño y medias, por higiene; y prendas hechas a medida o personalizadas.</p>
       <h2>Prendas con falla</h2>
-      <p>Si una prenda sale con un defecto de fábrica, te la cambiamos o te devolvemos el dinero aunque ya hayan pasado los días del cambio.</p>
+      <p>Si una prenda sale con un defecto de fábrica, te la cambiamos o te devolvemos el dinero aunque ya haya pasado el plazo. Escríbenos con una foto de la falla.</p>
       <p data-c="nota" class="oculto"></p>
-      <p class="legal-pie">Texto base según la Ley Orgánica de Defensa del Consumidor del Ecuador. Responsable: <span data-t="nombre">Boutique</span>.</p>
+      <p class="legal-pie">El plazo cuenta desde el día en que recibes tu pedido. Texto base según la Ley Orgánica de Defensa del Consumidor del Ecuador. Responsable: <span data-t="nombre">Boutique</span>.</p>
     </article>
   </main>
   <footer class="pie">
@@ -84,12 +93,18 @@
       var dias = Math.max(15, parseInt(c.cambios_dias, 10) || 15);
       document.querySelectorAll('[data-c="dias"]').forEach(function (e) { e.textContent = dias + ' días'; });
       if (c.cambios_envio === 'tienda') document.querySelector('[data-c="envio"]').textContent = 'El envío de vuelta lo pagamos nosotros.';
-      var ex = c.cambios_excepciones === undefined ? 'Ropa interior y trajes de baño, por higiene.' : String(c.cambios_excepciones).trim();
+      var rev = Math.min(10, Math.max(1, parseInt(c.cambios_revision, 10) || 3));
+      document.querySelector('[data-c="revision"]').textContent = rev + (rev === 1 ? ' día hábil' : ' días hábiles');
+      if (c.cambios_empaque === 'no') document.querySelector('[data-c="empaque"]').remove();
+      var FORMAS = { libre: 'Tú eliges: cambio por otra talla, otro color u otra prenda (si cuesta más, pagas la diferencia), o la devolución de tu dinero.',
+        solo_si_no_hay: 'Hacemos cambios por otra talla, otro color u otra prenda (si cuesta más, pagas la diferencia). Si no tenemos lo que buscas, te devolvemos tu dinero.' };
+      if (FORMAS[c.cambios_forma]) document.querySelector('[data-c="forma"]').textContent = FORMAS[c.cambios_forma];
+      var ex = c.cambios_excepciones === undefined ? 'Ropa interior, trajes de baño y medias, por higiene; y prendas hechas a medida o personalizadas.' : String(c.cambios_excepciones).trim();
       if (ex) document.querySelector('[data-c="excepciones"]').textContent = ex;
       else { document.querySelector('[data-c="excepciones"]').remove(); document.querySelector('[data-c="ex-titulo"]').remove(); }
       if (String(c.cambios_nota || '').trim()) { var n = document.querySelector('[data-c="nota"]'); n.textContent = c.cambios_nota; n.classList.remove('oculto'); }
       var w = document.querySelector('[data-wa-cambio]'), num = String(c.whatsapp || '').replace(/\D/g, '');
-      if (num) w.href = 'https://wa.me/' + num + '?text=' + encodeURIComponent('Hola, quiero pedir un cambio o devolución. Mi número de pedido es #');
+      if (num) w.href = 'https://wa.me/' + num + '?text=' + encodeURIComponent('Hola, quiero pedir un cambio o devolución. Mi número de pedido es # y te envío una foto de la prenda.');
       else w.parentNode.remove();
     });
   });
