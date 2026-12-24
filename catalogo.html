@@ -11,10 +11,10 @@
   <link rel="apple-touch-icon" href="icono-192.png">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://drive.google.com">
-  <link rel="stylesheet" href="css/tienda.css?v=2.4.2">
-  <script src="js/config.js?v=2.4.2"></script>
-  <script src="js/licencia.js?v=2.4.2" data-rol="publico" data-producto="Boutique" data-version="2.4.2"></script>
-  <script src="js/tienda.js?v=2.4.2"></script>
+  <link rel="stylesheet" href="css/tienda.css?v=2.5.0">
+  <script src="js/config.js?v=2.5.0"></script>
+  <script src="js/licencia.js?v=2.5.0" data-rol="publico" data-producto="Boutique" data-version="2.5.0"></script>
+  <script src="js/tienda.js?v=2.5.0"></script>
 </head>
 <body data-titulo="Catálogo">
   <header class="barra">
@@ -38,8 +38,13 @@
       <input id="buscar" type="search" placeholder="Buscar: vestido, jean, talla M, negro…" autocomplete="off" aria-label="Buscar productos">
     </label>
     <div class="chips" id="chips" role="tablist" aria-label="Categorías"></div>
+    <div class="chips chips-sub oculto" id="subchips" aria-label="Subcategorías"></div>
+    <div class="sel-doble oculto" id="selMarcas">
+      <label class="sel-caja"><small>Marca</small><select id="marca" aria-label="Marca"></select></label>
+      <label class="sel-caja" id="cajaSub"><small>Submarca</small><select id="submarca" aria-label="Submarca"></select></label>
+    </div>
     <div class="filtros-fila">
-      <select id="marca" aria-label="Marca" class="oculto"></select>
+      <button type="button" class="btn-filtros" id="abrirFiltros" aria-controls="panelFiltros"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Talla, color y precio</span><b id="nFiltros" class="oculto"></b></button>
       <select id="orden" aria-label="Ordenar">
         <option value="">Ordenar: recomendados</option>
         <option value="menor">Precio: menor a mayor</option>
@@ -50,7 +55,19 @@
       <button type="button" class="limpiar oculto" id="limpiar">Quitar filtros</button>
       <span class="contador" id="contador"></span>
     </div>
-    <div id="resultado"><div class="productos"><div class="mensaje">Cargando productos…</div></div></div>
+    <div class="activos" id="activos"></div>
+    <div class="cat-cuerpo">
+      <aside class="panel-filtros" id="panelFiltros" aria-label="Filtros">
+        <div class="pf-cab"><b>Filtros</b><button type="button" class="pf-cerrar" id="cerrarFiltros" aria-label="Cerrar">✕</button></div>
+        <div class="pf-grupo" id="pfTallas"><h4>Talla</h4><div class="pf-tallas" id="listaTallas"></div></div>
+        <div class="pf-grupo" id="pfColores"><h4>Color</h4><div class="pf-colores" id="listaColores"></div></div>
+        <div class="pf-grupo"><h4>Precio</h4><div class="pf-precio"><label><small>Desde $</small><input type="number" id="precioMin" min="0" inputmode="decimal" placeholder="0"></label><label><small>Hasta $</small><input type="number" id="precioMax" min="0" inputmode="decimal" placeholder="Sin límite"></label></div></div>
+        <label class="pf-oferta"><input type="checkbox" id="soloOferta" role="switch"><span>Solo ofertas</span></label>
+        <div class="pf-pie"><button type="button" class="boton boton-linea-osc" id="pfLimpiar">Limpiar</button><button type="button" class="boton boton-oscuro" id="pfVer">Ver prendas</button></div>
+      </aside>
+      <div id="resultado"><div class="productos"><div class="mensaje">Cargando productos…</div></div></div>
+    </div>
+    <div class="pf-fondo" id="pfFondo"></div>
   </main>
 
   <footer class="pie">
@@ -83,6 +100,7 @@
   'use strict';
   var T = window.Tienda, esc = T.esc;
   var datos = null, conf = {}, categoria = '', marca = '', texto = '', orden = '', limite = 24, look = '', soloFav = false;
+  var sub = '', submarca = '', tallasSel = [], coloresSel = [], pMin = '', pMax = '', oferta = false;
   try { var q = new URLSearchParams(location.search); categoria = q.get('categoria') || ''; look = q.get('look') || ''; soloFav = q.get('favoritos') === '1'; orden = /^(menor|mayor|nuevo|oferta)$/.test(q.get('orden') || '') ? q.get('orden') : ''; } catch (e) {}
   document.querySelector('.wa-flotante').innerHTML = T.ico('wa');
 
@@ -99,12 +117,7 @@
     document.getElementById('chips').innerHTML = ['<button type="button" class="chip" data-c="">Todo</button>'].concat(cats.map(function (c) {
       return '<button type="button" class="chip" data-c="' + esc(c) + '">' + esc(c) + '</button>';
     })).join('');
-    var marcas = [];
-    (data.productos || []).forEach(function (p) { var m = String(p.marca || '').trim(); if (m && marcas.indexOf(m) < 0) marcas.push(m); });
-    marcas.sort();
-    var sel = document.getElementById('marca');
-    sel.innerHTML = '<option value="">Todas las marcas</option>' + marcas.map(function (m) { return '<option value="' + esc(m) + '">' + esc(m) + '</option>'; }).join('');
-    sel.value = marca; sel.classList.toggle('oculto', marcas.length < 2);
+    pintarMarcas(); pintarFacetas();
     document.getElementById('orden').value = orden;
     var lk = (conf.looks || []).filter(function (k) { return k.id === look; })[0];
     if (look && !lk) look = '';
@@ -122,8 +135,15 @@
       if (soloFav && T.favoritos().indexOf(String(p.id_producto)) < 0) return false;
       if (categoria && p.categoria !== categoria) return false;
       if (marca && String(p.marca || '').trim() !== marca) return false;
+      if (sub && String(p.subcategoria || '').trim() !== sub) return false;
+      if (submarca && String(p.submarca || '').trim() !== submarca) return false;
+      if (tallasSel.length && !T.tallas(p).some(function (t) { return tallasSel.indexOf(t) > -1; })) return false;
+      if (coloresSel.length && !coloresDe(p).some(function (c) { return coloresSel.indexOf(c.nombre) > -1; })) return false;
+      if (pMin !== '' && precioFinal(p) < +pMin) return false;
+      if (pMax !== '' && precioFinal(p) > +pMax) return false;
+      if (oferta && !enOferta(p)) return false;
       if (!q.length) return true;
-      var todo = sinTildes([p.nombre, p.categoria, p.marca, p.genero, p.descripcion, p.color, p.talla, p.codigo_producto].join(' '));
+      var todo = sinTildes([p.nombre, p.categoria, p.subcategoria, p.marca, p.submarca, p.genero, p.descripcion, p.color, p.talla, p.codigo_producto].join(' '));
       return q.every(function (w) { return todo.indexOf(w) > -1; });
     });
     var agotado = function (p) { return String(p.estado || '').toLowerCase() === 'agotado' || T.numero(T.variante(p).stock) <= 0 ? 1 : 0; };
@@ -142,7 +162,8 @@
     if (!datos) return;
     T.$$('.chip').forEach(function (b) { var a = b.getAttribute('data-c') === categoria; b.classList.toggle('activo', a); b.setAttribute('aria-selected', a ? 'true' : 'false'); });
     var lista = filtrados(), caja = document.getElementById('resultado');
-    var hayFiltro = !!(categoria || marca || texto || orden || look || soloFav);
+    pintarSub(); pintarFacetas(); pintarActivos();
+    var hayFiltro = !!(categoria || marca || texto || orden || look || soloFav || sub || submarca || extras());
     document.getElementById('limpiar').classList.toggle('oculto', !hayFiltro);
     document.getElementById('contador').textContent = lista.length + (lista.length === 1 ? ' producto' : ' productos');
     if (!lista.length) {
@@ -150,7 +171,7 @@
       return;
     }
     var visibles = lista.slice(0, limite), html = '';
-    if (!categoria && !texto && !orden && !marca && !look && !soloFav) {
+    if (!categoria && !texto && !orden && !marca && !look && !soloFav && !sub && !submarca && !extras()) {
       var grupos = {}, orden_ = [];
       visibles.forEach(function (p) { var c = p.categoria || 'Otros'; if (!grupos[c]) { grupos[c] = []; orden_.push(c); } grupos[c].push(p); });
       orden_.forEach(function (c) { html += '<h3 class="grupo-titulo">' + esc(c) + '</h3><div class="productos">' + grupos[c].map(function (p) { return T.tarjeta(p, conf); }).join('') + '</div>'; });
@@ -162,20 +183,114 @@
     var vm = document.getElementById('verMas'); if (vm) vm.onclick = function () { limite += 24; mostrar(); };
   }
 
+  /* ---------- 2.5.0 · catálogo inteligente ---------- */
+  function lst(v) { if (Array.isArray(v)) return v; try { var x = JSON.parse(v || '[]'); return Array.isArray(x) ? x : []; } catch (e) { return []; } }
+  function coloresDe(p) { var c = lst(p.colores).filter(function (x) { return x && x.nombre; }); return c.length ? c : (p.color ? [{ nombre: String(p.color).trim(), hex: '' }] : []); }
+  function extras() { return tallasSel.length + coloresSel.length + (pMin !== '' ? 1 : 0) + (pMax !== '' ? 1 : 0) + (oferta ? 1 : 0); }
+  function unir(a, b) { var r = a.slice(); b.forEach(function (x) { if (x && !r.some(function (y) { return y.toLowerCase() === x.toLowerCase(); })) r.push(x); }); return r; }
+  function marcasConf() { return lst(conf.marcas); }
+  function listaMarcas() {
+    var deProd = []; (datos.productos || []).forEach(function (p) { var m = String(p.marca || '').trim(); if (m) deProd.push(m); });
+    var deConf = marcasConf().map(function (m) { return m.nombre; }).filter(function (m) { return deProd.some(function (x) { return x.toLowerCase() === m.toLowerCase(); }); });
+    return unir(deConf, deProd.sort());
+  }
+  function listaSubmarcas(m) {
+    if (!m) return [];
+    var deProd = []; (datos.productos || []).forEach(function (p) { if (String(p.marca || '').trim() === m && p.submarca) deProd.push(String(p.submarca).trim()); });
+    var c = marcasConf().filter(function (x) { return x.nombre.toLowerCase() === m.toLowerCase(); })[0];
+    return unir((c ? c.submarcas : []).filter(function (s) { return deProd.indexOf(s) > -1; }), deProd);
+  }
+  function listaSubs(cat) {
+    if (!cat) return [];
+    var deProd = []; (datos.productos || []).forEach(function (p) { if (p.categoria === cat && p.subcategoria) deProd.push(String(p.subcategoria).trim()); });
+    var c = lst(conf.subcategorias).filter(function (x) { return String(x.categoria).toLowerCase() === cat.toLowerCase(); })[0];
+    return unir((c ? c.subs : []).filter(function (s) { return deProd.indexOf(s) > -1; }), deProd);
+  }
+  function opciones(l, todas) { return '<option value="">' + todas + '</option>' + l.map(function (m) { return '<option value="' + esc(m) + '">' + esc(m) + '</option>'; }).join(''); }
+  function pintarMarcas() {
+    var ms = listaMarcas(), sel = document.getElementById('marca');
+    if (marca && ms.indexOf(marca) < 0) marca = '';
+    sel.innerHTML = opciones(ms, 'Todas'); sel.value = marca;
+    var ss = listaSubmarcas(marca), s2 = document.getElementById('submarca');
+    if (submarca && ss.indexOf(submarca) < 0) submarca = '';
+    s2.innerHTML = opciones(ss, marca ? 'Todas' : 'Elige marca'); s2.value = submarca; s2.disabled = !ss.length;
+    document.getElementById('cajaSub').classList.toggle('apagado', !ss.length);
+    document.getElementById('selMarcas').classList.toggle('oculto', ms.length < 1);
+  }
+  function pintarSub() {
+    var l = listaSubs(categoria), c = document.getElementById('subchips');
+    if (sub && l.indexOf(sub) < 0) sub = '';
+    c.classList.toggle('oculto', !l.length);
+    c.innerHTML = l.length ? ['<button type="button" class="chip" data-s="">Todo ' + esc(categoria) + '</button>'].concat(l.map(function (s) { return '<button type="button" class="chip" data-s="' + esc(s) + '">' + esc(s) + '</button>'; })).join('') : '';
+    T.$$('#subchips .chip').forEach(function (b) { b.classList.toggle('activo', b.getAttribute('data-s') === sub); });
+  }
+  function pintarFacetas() {
+    var ts = tallasSel.slice(), cs = coloresSel.map(function (n) { return { nombre: n, hex: '' }; });
+    (datos.productos || []).filter(function (p) { return (!categoria || p.categoria === categoria) && (!sub || String(p.subcategoria || '').trim() === sub) && (!marca || String(p.marca || '').trim() === marca) && (!submarca || String(p.submarca || '').trim() === submarca); }).forEach(function (p) {
+      T.tallas(p).forEach(function (t) { if (ts.indexOf(t) < 0) ts.push(t); });
+      coloresDe(p).forEach(function (c) { if (!cs.some(function (x) { return x.nombre.toLowerCase() === c.nombre.toLowerCase(); })) cs.push(c); });
+    });
+    var ORDEN = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL', 'ÚNICA', 'UNICA'];
+    ts.sort(function (a, b) { var na = +a, nb = +b; if (!isNaN(na) && !isNaN(nb)) return na - nb; var ia = ORDEN.indexOf(a.toUpperCase()), ib = ORDEN.indexOf(b.toUpperCase()); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b); });
+    document.getElementById('listaTallas').innerHTML = ts.map(function (t) { return '<button type="button" class="pf-t" data-t="' + esc(t) + '" aria-pressed="false">' + esc(t) + '</button>'; }).join('');
+    document.getElementById('listaColores').innerHTML = cs.slice(0, 24).map(function (c) {
+      return '<button type="button" class="pf-c" data-col="' + esc(c.nombre) + '" aria-pressed="false" title="' + esc(c.nombre) + '"><i style="background:' + esc(/^#[0-9a-f]{3,8}$/i.test(c.hex || '') ? c.hex : '#ddd') + '"></i><span>' + esc(c.nombre) + '</span></button>';
+    }).join('');
+    document.getElementById('pfTallas').classList.toggle('oculto', ts.length < 2);
+    document.getElementById('pfColores').classList.toggle('oculto', cs.length < 2);
+  }
+  function pintarActivos() {
+    var a = [];
+    if (sub) a.push(['sub', sub]);
+    if (marca) a.push(['marca', submarca ? marca + ' · ' + submarca : marca]);
+    if (tallasSel.length) a.push(['tallas', 'Talla ' + tallasSel.join(', ')]);
+    coloresSel.forEach(function (c) { a.push(['color:' + c, c]); });
+    if (pMin !== '' || pMax !== '') a.push(['precio', pMin !== '' && pMax !== '' ? '$' + pMin + '–$' + pMax : pMin !== '' ? 'Desde $' + pMin : 'Hasta $' + pMax]);
+    if (oferta) a.push(['oferta', 'Ofertas']);
+    document.getElementById('activos').innerHTML = a.map(function (x) { return '<button type="button" class="act" data-quitar="' + esc(x[0]) + '">' + esc(x[1]) + '<span aria-hidden="true">✕</span><span class="oculto">Quitar</span></button>'; }).join('');
+    var n = extras(), b = document.getElementById('nFiltros'); b.textContent = n; b.classList.toggle('oculto', !n);
+    T.$$('.pf-t').forEach(function (e) { e.setAttribute('aria-pressed', tallasSel.indexOf(e.getAttribute('data-t')) > -1 ? 'true' : 'false'); });
+    T.$$('.pf-c').forEach(function (e) { e.setAttribute('aria-pressed', coloresSel.indexOf(e.getAttribute('data-col')) > -1 ? 'true' : 'false'); });
+    document.getElementById('soloOferta').checked = oferta;
+    var cuantos = filtradosSolo().length; document.getElementById('pfVer').textContent = 'Ver ' + cuantos + (cuantos === 1 ? ' prenda' : ' prendas');
+  }
+  function filtradosSolo() { return datos ? filtrados() : []; }
+  function abrir(v) { document.body.classList.toggle('filtros-abiertos', v); if (v) document.getElementById('cerrarFiltros').focus(); }
+  document.getElementById('abrirFiltros').addEventListener('click', function () { if (matchMedia('(min-width: 1000px)').matches) { document.getElementById('panelFiltros').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; } abrir(true); });
+  document.getElementById('cerrarFiltros').addEventListener('click', function () { abrir(false); });
+  document.getElementById('pfFondo').addEventListener('click', function () { abrir(false); });
+  document.getElementById('pfVer').addEventListener('click', function () { abrir(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') abrir(false); });
+  document.getElementById('subchips').addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b) return; sub = b.getAttribute('data-s') || ''; limite = 24; mostrar(); });
+  document.getElementById('submarca').addEventListener('change', function (e) { submarca = e.target.value; limite = 24; mostrar(); });
+  document.getElementById('listaTallas').addEventListener('click', function (e) { var b = e.target.closest('.pf-t'); if (!b) return; var t = b.getAttribute('data-t'), i = tallasSel.indexOf(t); if (i > -1) tallasSel.splice(i, 1); else tallasSel.push(t); limite = 24; mostrar(); });
+  document.getElementById('listaColores').addEventListener('click', function (e) { var b = e.target.closest('.pf-c'); if (!b) return; var c = b.getAttribute('data-col'), i = coloresSel.indexOf(c); if (i > -1) coloresSel.splice(i, 1); else coloresSel.push(c); limite = 24; mostrar(); });
+  var esperaP;
+  ['precioMin', 'precioMax'].forEach(function (id) { document.getElementById(id).addEventListener('input', function () { clearTimeout(esperaP); esperaP = setTimeout(function () { var a = document.getElementById('precioMin').value, b = document.getElementById('precioMax').value; pMin = a === '' ? '' : String(Math.max(0, +a)); pMax = b === '' ? '' : String(Math.max(0, +b)); limite = 24; mostrar(); }, 250); }); });
+  document.getElementById('soloOferta').addEventListener('change', function (e) { oferta = e.target.checked; limite = 24; mostrar(); });
+  function limpiarExtras() { tallasSel = []; coloresSel = []; pMin = pMax = ''; oferta = false; document.getElementById('precioMin').value = ''; document.getElementById('precioMax').value = ''; }
+  document.getElementById('pfLimpiar').addEventListener('click', function () { limpiarExtras(); mostrar(); });
+  document.getElementById('activos').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-quitar]'); if (!b) return; var k = b.getAttribute('data-quitar');
+    if (k === 'sub') sub = ''; else if (k === 'marca') { marca = submarca = ''; pintarMarcas(); } else if (k === 'tallas') tallasSel = [];
+    else if (k.indexOf('color:') === 0) coloresSel.splice(coloresSel.indexOf(k.slice(6)), 1);
+    else if (k === 'precio') { pMin = pMax = ''; document.getElementById('precioMin').value = ''; document.getElementById('precioMax').value = ''; } else if (k === 'oferta') oferta = false;
+    limite = 24; mostrar();
+  });
   function recordarCategoria() {
     try { var u = new URL(location.href); if (categoria) u.searchParams.set('categoria', categoria); else u.searchParams.delete('categoria'); if (!look) u.searchParams.delete('look'); if (!soloFav) u.searchParams.delete('favoritos'); if (!orden) u.searchParams.delete('orden'); history.replaceState(null, '', u.toString()); } catch (e) {}
   }
 
   document.getElementById('chips').addEventListener('click', function (e) {
     var b = e.target.closest('.chip'); if (!b) return;
-    categoria = b.getAttribute('data-c') || ''; limite = 24; recordarCategoria(); mostrar();
+    categoria = b.getAttribute('data-c') || ''; sub = ''; limite = 24; recordarCategoria(); mostrar();
   });
   var espera;
   document.getElementById('buscar').addEventListener('input', function (e) { clearTimeout(espera); espera = setTimeout(function () { texto = e.target.value.trim(); limite = 24; mostrar(); }, 180); });
-  document.getElementById('marca').addEventListener('change', function (e) { marca = e.target.value; limite = 24; mostrar(); });
+  document.getElementById('marca').addEventListener('change', function (e) { marca = e.target.value; submarca = ''; pintarMarcas(); limite = 24; mostrar(); });
   document.getElementById('orden').addEventListener('change', function (e) { orden = e.target.value; mostrar(); });
   document.getElementById('limpiar').addEventListener('click', function () {
-    categoria = marca = texto = orden = look = ''; soloFav = false; limite = 24;
+    categoria = marca = texto = orden = look = sub = submarca = ''; soloFav = false; limite = 24; limpiarExtras(); pintarMarcas();
     document.getElementById('cabezaEspecial').classList.add('oculto');
     document.getElementById('buscar').value = ''; document.getElementById('marca').value = ''; document.getElementById('orden').value = '';
     recordarCategoria(); mostrar();

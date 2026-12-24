@@ -46,9 +46,9 @@ def correr(version, rol='admin', ancho=1280, alto=900):
 MEDIR = "(()=>({w:document.documentElement.scrollWidth}))()"
 with sync_playwright() as p:
     nav = p.chromium.launch()
-    pg, err, E, ctx = correr('2.1.0')
+    pg, err, E, ctx = correr('2.2.0')
     ok(pg.is_visible('.lado-panel') and not pg.is_visible('.menu-abajo') and not pg.is_visible('#adminBox > .tabs'), 'computadora: menú al costado, sin botones viejos')
-    ok('Cloud 2.1.0 ✓' in pg.text_content('#versionLado'), 'versión: ' + pg.text_content('#versionLado'))
+    ok('Cloud 2.2.0 ✓' in pg.text_content('#versionLado'), 'versión: ' + pg.text_content('#versionLado'))
     ok('$34.90' in pg.text_content('#dashNuevo') and 'Lo más vendido' in pg.text_content('#dashNuevo') and 'Poco stock' in pg.text_content('#dashNuevo'), 'inicio: ventas, más vendido y poco stock')
     ok(pg.eval_on_selector_all('.barras div', 'e=>e.length') == 7 and 'Deja tu tienda lista' in pg.text_content('#dashNuevo'), 'inicio: gráfico de 7 días y lista de tareas')
     ok(pg.text_content('.lado-panel .nav-cuenta') == '1', 'menú: 1 pedido nuevo')
@@ -139,7 +139,7 @@ with sync_playwright() as p:
     ok(not err, 'sin errores ' + str(err[:2])); ctx.close()
     # script 1.3.0 y operador
     pg, err, E, ctx = correr('1.3.0')
-    ok('actualice el Cloud a 2.1.0' in pg.text_content('#versionLado'), 'script viejo: aviso')
+    ok('actualice el Cloud a 2.2.0' in pg.text_content('#versionLado'), 'script viejo: aviso')
     pg.click('.lado-panel [data-nav="seccionVentas"]'); pg.wait_for_timeout(400); ok('Cloud a la versión 2.1.0' in pg.text_content('#avisoVentas'), 'script viejo: pagos y envíos pide actualizar')
     pg.click('.lado-panel [data-nav="seccionPedidos"]'); pg.wait_for_timeout(600)
     pg.click('[data-num="0002"][data-p2="pagado"]'); pg.wait_for_timeout(400); ok(('0002', 'pagado', None) in E['estados'], 'script 1.3.0: «pagado» como antes')

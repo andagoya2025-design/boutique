@@ -156,6 +156,74 @@
     "titular": "Urbana Store (tienda de muestra)",
     "cedula": ""
    }
+  ],
+  "marcas": [
+   {
+    "nombre": "Bella Moda",
+    "submarcas": [
+     "Noche",
+     "Esencial",
+     "Cuero"
+    ]
+   },
+   {
+    "nombre": "Urbano",
+    "submarcas": [
+     "Básicos",
+     "Calle",
+     "Oficina"
+    ]
+   },
+   {
+    "nombre": "Denim Co.",
+    "submarcas": [
+     "Clásico"
+    ]
+   },
+   {
+    "nombre": "Paso Firme",
+    "submarcas": [
+     "Urbano"
+    ]
+   }
+  ],
+  "subcategorias": [
+   {
+    "categoria": "Mujer",
+    "subs": [
+     "Vestidos",
+     "Blusas",
+     "Faldas"
+    ]
+   },
+   {
+    "categoria": "Hombre",
+    "subs": [
+     "Camisas",
+     "Polos",
+     "Chompas"
+    ]
+   },
+   {
+    "categoria": "Jeans",
+    "subs": [
+     "Mom",
+     "Recto"
+    ]
+   },
+   {
+    "categoria": "Calzado",
+    "subs": [
+     "Deportivos"
+    ]
+   },
+   {
+    "categoria": "Accesorios",
+    "subs": [
+     "Gorras",
+     "Bolsos"
+    ]
+   }
   ]
  },
  "categorias": [
@@ -206,7 +274,7 @@
    "codigo_producto": "US-001",
    "nombre": "Vestido midi negro",
    "categoria": "Mujer",
-   "marca": "",
+   "marca": "Bella Moda",
    "genero": "Mujer",
    "descripcion": "Vestido midi de tirantes finos con escote suave y falda con caída. Elegante para la noche y fácil de combinar con sandalias o tacones.",
    "imagen_principal_url": "muestra/urbana/vestido_midi_negro.jpg",
@@ -244,14 +312,16 @@
    "combina": [
     "MU-10",
     "MU-08"
-   ]
+   ],
+   "subcategoria": "Vestidos",
+   "submarca": "Noche"
   },
   {
    "id_producto": "MU-02",
    "codigo_producto": "US-002",
    "nombre": "Blusa satinada vino",
    "categoria": "Mujer",
-   "marca": "",
+   "marca": "Bella Moda",
    "genero": "Mujer",
    "descripcion": "Blusa satinada de manga larga con brillo sutil y botones al frente. Queda perfecta con jean o pantalón de vestir.",
    "imagen_principal_url": "muestra/urbana/blusa_satinada_vino.jpg",
@@ -289,14 +359,16 @@
    "combina": [
     "MU-06",
     "MU-10"
-   ]
+   ],
+   "subcategoria": "Blusas",
+   "submarca": "Esencial"
   },
   {
    "id_producto": "MU-03",
    "codigo_producto": "US-003",
    "nombre": "Camisa oxford celeste",
    "categoria": "Hombre",
-   "marca": "",
+   "marca": "Urbano",
    "genero": "Hombre",
    "descripcion": "Camisa oxford clásica de manga larga con bolsillo al pecho. Fresca, cómoda y lista para la oficina o el fin de semana.",
    "imagen_principal_url": "muestra/urbana/camisa_oxford_celeste.jpg",
@@ -339,14 +411,16 @@
    "combina": [
     "MU-07",
     "MU-08"
-   ]
+   ],
+   "subcategoria": "Camisas",
+   "submarca": "Oficina"
   },
   {
    "id_producto": "MU-04",
    "codigo_producto": "US-004",
    "nombre": "Polo azul marino",
    "categoria": "Hombre",
-   "marca": "",
+   "marca": "Urbano",
    "genero": "Hombre",
    "descripcion": "Polo de piqué suave con cuello y tres botones. Un básico que combina con todo.",
    "imagen_principal_url": "muestra/urbana/polo_azul_marino.jpg",
@@ -406,14 +480,16 @@
     "XL|Azul marino": 3,
     "XL|Blanco": 1,
     "XL|Vino": 3
-   }
+   },
+   "subcategoria": "Polos",
+   "submarca": "Básicos"
   },
   {
    "id_producto": "MU-05",
    "codigo_producto": "US-005",
    "nombre": "Chompa bomber oliva",
    "categoria": "Hombre",
-   "marca": "",
+   "marca": "Urbano",
    "genero": "Hombre",
    "descripcion": "Chompa bomber con cierre, puños y cuello en rib. Ligera, ideal para las noches frescas.",
    "imagen_principal_url": "muestra/urbana/chompa_bomber_oliva.jpg",
@@ -452,14 +528,16 @@
     "MU-07",
     "MU-09",
     "MU-08"
-   ]
+   ],
+   "subcategoria": "Chompas",
+   "submarca": "Calle"
   },
   {
    "id_producto": "MU-06",
    "codigo_producto": "US-006",
    "nombre": "Jean mom beige",
    "categoria": "Jeans",
-   "marca": "",
+   "marca": "Denim Co.",
    "genero": "Mujer",
    "descripcion": "Jean mom de tiro alto, corte relajado y tobillo afinado. Cómodo y favorecedor.",
    "imagen_principal_url": "muestra/urbana/jean_mom_beige.jpg",
@@ -503,14 +581,16 @@
     "MU-02",
     "MU-10",
     "MU-08"
-   ]
+   ],
+   "subcategoria": "Mom",
+   "submarca": "Clásico"
   },
   {
    "id_producto": "MU-07",
    "codigo_producto": "US-007",
    "nombre": "Jean recto azul oscuro",
    "categoria": "Jeans",
-   "marca": "",
+   "marca": "Denim Co.",
    "genero": "Hombre",
    "descripcion": "Jean de corte recto en denim oscuro con costuras en contraste. Un clásico para cualquier ocasión.",
    "imagen_principal_url": "muestra/urbana/jean_recto_azul_oscuro.jpg",
@@ -549,14 +629,16 @@
     "MU-03",
     "MU-04",
     "MU-08"
-   ]
+   ],
+   "subcategoria": "Recto",
+   "submarca": "Clásico"
   },
   {
    "id_producto": "MU-08",
    "codigo_producto": "US-008",
    "nombre": "Deportivos blancos",
    "categoria": "Calzado",
-   "marca": "",
+   "marca": "Paso Firme",
    "genero": "Unisex",
    "descripcion": "Deportivos blancos de cuero liso con suela cómoda. Van con jean, vestido o traje.",
    "imagen_principal_url": "muestra/urbana/deportivos_blancos.jpg",
@@ -594,14 +676,16 @@
    "combina": [
     "MU-07",
     "MU-04"
-   ]
+   ],
+   "subcategoria": "Deportivos",
+   "submarca": "Urbano"
   },
   {
    "id_producto": "MU-09",
    "codigo_producto": "US-009",
    "nombre": "Gorra negra",
    "categoria": "Accesorios",
-   "marca": "",
+   "marca": "Urbano",
    "genero": "Unisex",
    "descripcion": "Gorra de algodón con visera curva y ajuste trasero. Un toque urbano para tu look.",
    "imagen_principal_url": "muestra/urbana/gorra_negra.jpg",
@@ -639,14 +723,16 @@
    "combina": [
     "MU-05",
     "MU-04"
-   ]
+   ],
+   "subcategoria": "Gorras",
+   "submarca": "Calle"
   },
   {
    "id_producto": "MU-10",
    "codigo_producto": "US-010",
    "nombre": "Bolso de mano café",
    "categoria": "Accesorios",
-   "marca": "",
+   "marca": "Bella Moda",
    "genero": "Mujer",
    "descripcion": "Bolso de mano de cuero liso con asas cortas y herrajes dorados. Espacioso y elegante.",
    "imagen_principal_url": "muestra/urbana/bolso_mano_cafe.jpg",
@@ -689,7 +775,9 @@
    "combina": [
     "MU-01",
     "MU-02"
-   ]
+   ],
+   "subcategoria": "Bolsos",
+   "submarca": "Cuero"
   }
  ],
  "cupones_muestra": [

@@ -657,9 +657,9 @@
   <link rel="manifest" href="manifest-panel.webmanifest">
   <link rel="apple-touch-icon" href="icono-192.png">
   <meta name="theme-color" content="#111214">
-  <script src="js/config.js?v=2.4.2"></script>
-  <script src="js/licencia.js?v=2.4.2" data-rol="negocio" data-producto="Boutique" data-version="2.4.2"></script>
-  <script src="js/tienda.js?v=2.4.2"></script>
+  <script src="js/config.js?v=2.5.0"></script>
+  <script src="js/licencia.js?v=2.5.0" data-rol="negocio" data-producto="Boutique" data-version="2.5.0"></script>
+  <script src="js/tienda.js?v=2.5.0"></script>
 </head>
 
 <body>
@@ -667,7 +667,7 @@
 <header>
   <h1 data-t="nombre">BOUTIQUE</h1>
   <p>Panel del negocio</p>
-  <p id="versionPanel" class="version-panel">Pantalla 2.4.2</p>
+  <p id="versionPanel" class="version-panel">Pantalla 2.5.0</p>
 </header>
 
 <main>
@@ -693,6 +693,7 @@
 <symbol id="p-inicio" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
 <symbol id="p-pedidos" viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
 <symbol id="p-productos" viewBox="0 0 24 24"><path d="M8 3l-5 3 2 4 2-1v12h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0z"/></symbol>
+<symbol id="p-marcas" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5"/></symbol>
 <symbol id="p-categorias" viewBox="0 0 24 24"><path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="7.5" r="1.3"/></symbol>
 <symbol id="p-tienda" viewBox="0 0 24 24"><path d="M4 9l2-5h12l2 5M4 9h16v11H4zM9 20v-6h6v6"/></symbol>
 <symbol id="p-clientes" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0M16 4a3.5 3.5 0 0 1 0 7M22 20a7 7 0 0 0-4-6"/></symbol>
@@ -724,6 +725,7 @@
       <button type="button" data-nav="seccionPedidos"><svg class="ico-p" aria-hidden="true"><use href="#p-pedidos"/></svg>Pedidos<span class="nav-cuenta oculto"></span></button>
       <button type="button" data-nav="seccionProductos"><svg class="ico-p" aria-hidden="true"><use href="#p-productos"/></svg>Productos</button>
       <button type="button" data-nav="seccionCategorias"><svg class="ico-p" aria-hidden="true"><use href="#p-categorias"/></svg>Categorías</button>
+      <button type="button" data-nav="seccionMarcas" data-solo-admin><svg class="ico-p" aria-hidden="true"><use href="#p-marcas"/></svg>Marcas y subcategorías</button>
       <button type="button" data-nav="seccionMiTienda"><svg class="ico-p" aria-hidden="true"><use href="#p-tienda"/></svg>Mi tienda</button>
       <button type="button" data-nav="seccionClientes"><svg class="ico-p" aria-hidden="true"><use href="#p-clientes"/></svg>Clientes</button>
       <button type="button" data-nav="seccionReportes"><svg class="ico-p" aria-hidden="true"><use href="#p-reportes"/></svg>Reportes</button>
@@ -766,6 +768,7 @@
     <div class="hoja-mas" id="hojaMas"><div class="hoja-mas-caja">
       <button type="button" data-nav="seccionCrear"><svg class="ico-p" aria-hidden="true"><use href="#p-nuevo"/></svg>Nuevo producto</button>
       <button type="button" data-nav="seccionCategorias"><svg class="ico-p" aria-hidden="true"><use href="#p-categorias"/></svg>Categorías</button>
+      <button type="button" data-nav="seccionMarcas" data-solo-admin><svg class="ico-p" aria-hidden="true"><use href="#p-marcas"/></svg>Marcas y subcategorías</button>
       <button type="button" data-nav="seccionClientes"><svg class="ico-p" aria-hidden="true"><use href="#p-clientes"/></svg>Clientes</button>
       <button type="button" data-nav="seccionReportes"><svg class="ico-p" aria-hidden="true"><use href="#p-reportes"/></svg>Reportes</button>
       <button type="button" data-nav="seccionVentas" data-solo-admin><svg class="ico-p" aria-hidden="true"><use href="#p-ventas"/></svg>Pagos y envíos</button>
@@ -846,6 +849,7 @@
         <div class="tarjeta-edit grid">
           <div><label>Nombre del producto *</label><input type="text" id="nombre" maxlength="80" placeholder="Ej.: Polo azul marino"></div>
           <div><label>Categoría *</label><select id="categoria"><option value="">Seleccione categoría</option></select></div>
+          <div id="cajaSubcat" class="oculto"><label>Subcategoría</label><select id="subcategoria"><option value="">Sin subcategoría</option></select></div>
         </div>
       </div>
 
@@ -866,7 +870,8 @@
         </div>
         <div class="tarjeta-edit grid">
           <div><label>Destacado en el inicio</label><select id="destacado"><option value="no">No</option><option value="si">Sí</option></select></div>
-          <div><label>Marca (opcional)</label><input type="text" id="marca" maxlength="40" placeholder="Ej.: Urbana"></div>
+          <div><label>Marca (opcional)</label><select id="marcaSel" class="oculto" aria-label="Marca"></select><input type="text" id="marca" maxlength="40" placeholder="Ej.: Urbana"></div>
+          <div id="cajaSubmarca" class="oculto"><label>Submarca</label><select id="submarca"><option value="">Sin submarca</option></select></div>
           <div><label>Para</label><select id="genero"><option value="Unisex">Unisex</option><option value="Hombre">Hombre</option><option value="Mujer">Mujer</option></select></div>
         </div>
       </div>
@@ -1207,6 +1212,22 @@
       </div>
     </section>
 
+    <section id="seccionMarcas" class="oculto">
+      <div class="cabeza-seccion"><div><h2>Marcas y subcategorías</h2><small>Así se ordena tu catálogo. Al subir una prenda solo eliges de estas listas, y tus clientes filtran por ellas.</small></div></div>
+      <div id="avisoMarcas"></div>
+      <div class="tarjeta-edit"><div class="m-cab"><h3>Marcas y submarcas</h3><button type="button" class="enlace-suave" id="mTraer">Traer de mis prendas</button></div>
+        <small class="ayuda">Ej.: marca «Bella Moda» con submarcas «Noche» y «Básicos». La submarca es opcional.</small>
+        <div id="mLista"></div>
+        <div class="m-nueva"><input type="text" id="mNueva" maxlength="40" placeholder="Nombre de la marca"><button type="button" class="btn-secundario" id="mAgregar">+ Agregar marca</button></div>
+      </div>
+      <div class="tarjeta-edit"><h3>Subcategorías</h3>
+        <small class="ayuda">Dentro de cada categoría. Ej.: Mujer › Vestidos, Blusas. En la tienda salen como botones debajo de la categoría.</small>
+        <div id="sLista"></div>
+      </div>
+      <div class="acciones"><button id="btnGuardarMarcas" type="button">Guardar marcas y subcategorías</button></div>
+      <div id="mensajeMarcas"></div>
+    </section>
+
     <section id="seccionVentas" class="oculto">
       <div class="cabeza-seccion"><div><h2>Pagos y envíos</h2><small>Cómo te pagan y cómo entregas. Lo ve el cliente al finalizar su compra.</small></div></div>
       <div id="avisoVentas"></div>
@@ -1437,7 +1458,8 @@
       "seccionMiTienda",
       "seccionClientes",
       "seccionReportes",
-      "seccionVentas"
+      "seccionVentas",
+      "seccionMarcas"
     ];
 
     secciones.forEach(seccion => {
@@ -1604,6 +1626,7 @@
     document.getElementById("nombre").value = producto.nombre || "";
     document.getElementById("categoria").value = producto.categoria || "";
     document.getElementById("marca").value = producto.marca || "";
+    if (window.marcasLlenarForm) window.marcasLlenarForm(producto);
     document.getElementById("genero").value = producto.genero || "Unisex";
     document.getElementById("precio").value = producto.precio || "";
     document.getElementById("precio_oferta").value = producto.precio_oferta || "";
@@ -2011,6 +2034,8 @@
       nombre,
       categoria,
       marca: document.getElementById("marca").value.trim(),
+      subcategoria: (document.getElementById("subcategoria") || {}).value || "",
+      submarca: (document.getElementById("submarca") || {}).value || "",
       genero: document.getElementById("genero").value,
       descripcion: document.getElementById("descripcion").value.trim(),
       imagen_principal_url: document.getElementById("imagen").value.trim(),
@@ -2079,6 +2104,7 @@
     document.getElementById("nombre").value = "";
     document.getElementById("categoria").value = "";
     document.getElementById("marca").value = "";
+    if (window.marcasLlenarForm) window.marcasLlenarForm({});
     document.getElementById("genero").value = "Unisex";
     document.getElementById("precio").value = "";
     document.getElementById("precio_oferta").value = "";
@@ -3035,10 +3061,11 @@
   var campoClave = document.getElementById('clave');
   if (campoClave) campoClave.addEventListener('keydown', function (e) { if (e.key === 'Enter' && typeof login === 'function') login(); });
 </script>
-<link rel="stylesheet" href="css/panel.css?v=2.4.2">
-<script src="js/ui.js?v=2.4.2"></script>
-<script src="js/panel.js?v=2.4.2"></script>
-<script src="js/panel2.js?v=2.4.2"></script>
-<script src="js/llenar.js?v=2.4.2"></script>
+<link rel="stylesheet" href="css/panel.css?v=2.5.0">
+<script src="js/ui.js?v=2.5.0"></script>
+<script src="js/panel.js?v=2.5.0"></script>
+<script src="js/panel2.js?v=2.5.0"></script>
+<script src="js/llenar.js?v=2.5.0"></script>
+<script src="js/marcas.js?v=2.5.0"></script>
 </body>
 </html>

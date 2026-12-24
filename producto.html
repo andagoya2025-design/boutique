@@ -11,10 +11,10 @@
   <link rel="apple-touch-icon" href="icono-192.png">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://drive.google.com">
-  <link rel="stylesheet" href="css/tienda.css?v=2.4.2">
-  <script src="js/config.js?v=2.4.2"></script>
-  <script src="js/licencia.js?v=2.4.2" data-rol="publico" data-producto="Boutique" data-version="2.4.2"></script>
-  <script src="js/tienda.js?v=2.4.2"></script>
+  <link rel="stylesheet" href="css/tienda.css?v=2.5.0">
+  <script src="js/config.js?v=2.5.0"></script>
+  <script src="js/licencia.js?v=2.5.0" data-rol="publico" data-producto="Boutique" data-version="2.5.0"></script>
+  <script src="js/tienda.js?v=2.5.0"></script>
 </head>
 <body data-titulo="Producto">
   <header class="barra">
@@ -95,6 +95,7 @@
           (ag ? '<span class="etiqueta agotado">Agotado</span>' : pr.descuento ? '<span class="etiqueta">-' + pr.descuento + ' %</span>' : '') + '</div>' +
         '<div class="ficha-info">' +
           (p.categoria ? '<div class="ficha-cat">' + esc(p.categoria) + (p.genero && String(p.genero).toLowerCase() !== String(p.categoria).toLowerCase() ? ' · ' + esc(p.genero) : '') + '</div>' : '') +
+          (p.marca ? '<small class="producto-marca">' + esc(String(p.marca).trim() + (p.submarca ? ' · ' + String(p.submarca).trim() : '')) + '</small>' : '') +
           '<h1>' + esc(p.nombre) + '</h1>' +
           '<div class="precio grande">' + T.precioHTML(pr) + '</div>' +
           (pr.descuento ? '<div class="ahorro">Ahorras ' + T.dinero(pr.precio - pr.final) + '</div>' : '') +

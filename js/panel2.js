@@ -42,8 +42,8 @@
   var origVersion = window.mostrarVersionCloud;
   if (typeof origVersion === 'function') window.mostrarVersionCloud = function (v) {
     origVersion(v);
-    var el = $('versionPanel'), lado = $('versionLado'), viejo = !P.versionMayorIgual(v || '0', '2.1.0');
-    var t = 'Pantalla 2.4.2 · Cloud ' + (v || '?') + (viejo ? ' · actualice el Cloud a 2.1.0' : ' ✓');
+    var el = $('versionPanel'), lado = $('versionLado'), viejo = !P.versionMayorIgual(v || '0', '2.2.0');
+    var t = 'Pantalla 2.5.0 · Cloud ' + (v || '?') + (viejo ? ' · actualice el Cloud a 2.2.0' : ' ✓');
     if (el) { el.textContent = t; el.classList.toggle('version-vieja', viejo); }
     document.body.classList.toggle('con-aviso-version', viejo);
     if (lado) lado.textContent = t;

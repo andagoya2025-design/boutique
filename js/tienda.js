@@ -6,7 +6,7 @@
  * Freno: localStorage boutique_sin_cache = '1' (siempre pide al servidor). */
 (function (g) {
   'use strict';
-  var VERSION = '2.4.2';
+  var VERSION = '2.5.0';
   var X = g.BOUTIQUE_X || '';
   /* 1.3.1 · Tienda de muestra fija (?muestra=urbana): datos y fotos dentro de la página, sin hoja ni panel. */
   var MUESTRA = '';
@@ -196,7 +196,7 @@
       (f2 ? '<img class="foto-2" src="' + esc(f2) + '" alt="" loading="lazy" decoding="async" width="400" height="500" onerror="this.remove()">' : '') +
       (ag ? '<span class="etiqueta agotado">Agotado</span>' : pr.descuento ? '<span class="etiqueta">-' + pr.descuento + ' %</span>' : '') + '</a>' +
       (id ? '<button type="button" class="fav" data-fav="' + esc(id) + '" aria-label="Guardar en favoritos" aria-pressed="' + (esFavorito(id) ? 'true' : 'false') + '">' + ico('corazon') + '</button>' : '') +
-      '<div class="producto-info"><h3><a href="' + esc(url) + '">' + esc(nombre) + '</a></h3>' +
+      '<div class="producto-info">' + (p.marca ? '<small class="producto-marca">' + esc(String(p.marca).trim() + (p.submarca ? ' · ' + String(p.submarca).trim() : '')) + '</small>' : '') + '<h3><a href="' + esc(url) + '">' + esc(nombre) + '</a></h3>' +
       (detalle ? '<div class="producto-detalle">' + esc(detalle) + '</div>' : '') +
       '<div class="precio">' + precioHTML(pr) + '</div>' +
       '<a class="boton" href="' + esc(url) + '">' + (!ag && tallas(p).length > 1 ? 'Elegir talla' : 'Ver producto') + '</a>' +

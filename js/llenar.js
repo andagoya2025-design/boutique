@@ -75,7 +75,7 @@
 
       var prodHoja = await leer('productosAdmin'), mapa = {}, nuevos = [];
       function datosProducto(p, combina) {
-        var o = { nombre: p.nombre, categoria: p.categoria, marca: p.marca || '', genero: p.genero || '', descripcion: p.descripcion || '', estado: 'activo',
+        var o = { nombre: p.nombre, categoria: p.categoria, marca: p.marca || '', subcategoria: p.subcategoria || '', submarca: p.submarca || '', genero: p.genero || '', descripcion: p.descripcion || '', estado: 'activo',
           destacado: p.destacado === 'si' ? 'si' : 'no', precio: p.precio, precio_oferta: p.precio_oferta === undefined ? '' : p.precio_oferta,
           stock: p.stock, color: p.color || '', talla: p.talla || '', imagen_principal_url: abs(p.imagen_principal_url),
           galeria: lista(p.galeria).map(abs), colores: lista(p.colores).map(function (x) { return { nombre: x.nombre, hex: x.hex, imagen: abs(x.imagen) }; }),
@@ -127,6 +127,7 @@
       var codigosM = (d.cupones_muestra || []).map(function (x) { return String(x.codigo).toUpperCase(); });
       valores.cupones = lista(actual.cupones).filter(function (c) { return codigosM.indexOf(String(c.codigo).toUpperCase()) < 0; })
         .concat((d.cupones_muestra || []).map(function (x) { return { codigo: x.codigo, tipo: '%', valor: x.valor, minimo: 0, activo: true }; }));
+      if (cloud22()) { valores.marcas = unirMarcas(lista(actual.marcas), lista(conf.marcas)); valores.subcategorias = unirSubs(lista(actual.subcategorias), lista(conf.subcategorias)); }
       var jcfg = await api({ accion: 'actualizarConfiguracion', valores: valores });
       if (!jcfg.ok) throw new Error(jcfg.mensaje || 'No se pudo guardar la portada y los looks.');
       paso('Portadas y looks');
@@ -179,7 +180,7 @@
       var antes = {}; try { antes = JSON.parse(actual.antes_muestra || '{}') || {}; } catch (e) {}
       var valores = {};
       Object.keys(conf).forEach(function (x) {
-        if (['portadas', 'looks', 'envio_zonas', 'cuentas_bancarias', 'whatsapp', 'version'].indexOf(x) > -1) return;
+        if (['portadas', 'looks', 'envio_zonas', 'cuentas_bancarias', 'whatsapp', 'version', 'marcas', 'subcategorias'].indexOf(x) > -1) return;
         var v = actual[x];
         if (x in antes) { if (String(v) === String(conf[x]) || deMuestra(v)) valores[x] = antes[x]; }
         else if (v !== undefined && (String(v) === String(conf[x]) || deMuestra(v))) valores[x] = '';
@@ -192,6 +193,7 @@
       var cm = (d.cupones_muestra || []).map(function (x) { return String(x.codigo).toUpperCase(); });
       valores.cupones = lista(actual.cupones).filter(function (c) { return cm.indexOf(String(c.codigo).toUpperCase()) < 0; });
       valores.antes_muestra = '';
+      if (cloud22()) { valores.marcas = restarMarcas(lista(actual.marcas), lista(conf.marcas)); valores.subcategorias = restarSubs(lista(actual.subcategorias), lista(conf.subcategorias)); }
       var jc = await api({ accion: 'actualizarConfiguracion', valores: valores });
       if (!jc.ok) throw new Error(jc.mensaje || 'No se pudo limpiar la portada y los looks.');
       paso('Portadas y looks');
@@ -217,4 +219,20 @@
   });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poner); else poner();
   window.BoutiqueLlenar = { llenar: llenar, quitar: quitar };
+
+  /* 2.5.0 · marcas y subcategorías de la muestra: se suman a las de la tienda y al quitar se restan solo las de la muestra */
+  function cloud22() { var P = window.__panel; return !P || P.versionMayorIgual(P.cloud(), '2.2.0'); }
+  function low(v) { return String(v == null ? '' : v).trim().toLowerCase(); }
+  function sumar(a, b) { var r = (a || []).slice(); (b || []).forEach(function (x) { if (!r.some(function (y) { return low(y) === low(x); })) r.push(x); }); return r; }
+  function unirMarcas(act, mu) { var r = act.map(function (m) { return { nombre: m.nombre, submarcas: lista(m.submarcas) }; });
+    mu.forEach(function (m) { var e = r.filter(function (x) { return low(x.nombre) === low(m.nombre); })[0]; if (e) e.submarcas = sumar(e.submarcas, lista(m.submarcas)); else r.push({ nombre: m.nombre, submarcas: lista(m.submarcas) }); });
+    return JSON.stringify(r); }
+  function unirSubs(act, mu) { var r = act.map(function (s) { return { categoria: s.categoria, subs: lista(s.subs) }; });
+    mu.forEach(function (s) { var e = r.filter(function (x) { return low(x.categoria) === low(s.categoria); })[0]; if (e) e.subs = sumar(e.subs, lista(s.subs)); else r.push({ categoria: s.categoria, subs: lista(s.subs) }); });
+    return JSON.stringify(r); }
+  function restar(a, b) { return lista(a).filter(function (x) { return !lista(b).some(function (y) { return low(y) === low(x); }); }); }
+  function restarMarcas(act, mu) { return JSON.stringify(act.map(function (m) { var e = mu.filter(function (x) { return low(x.nombre) === low(m.nombre); })[0];
+      if (!e) return m; var q = restar(m.submarcas, e.submarcas); return q.length ? { nombre: m.nombre, submarcas: q } : null; }).filter(Boolean)); }
+  function restarSubs(act, mu) { return JSON.stringify(act.map(function (s) { var e = mu.filter(function (x) { return low(x.categoria) === low(s.categoria); })[0];
+      if (!e) return s; var q = restar(s.subs, e.subs); return q.length ? { categoria: s.categoria, subs: q } : null; }).filter(Boolean)); }
 })();
