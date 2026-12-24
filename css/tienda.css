@@ -401,3 +401,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid rgba(201, 162, 39, .5
 .legal-resumen { font-size: 17px; background: #faf6ee; border: 1px solid #eadcbc; border-radius: 14px; padding: 14px 16px; }
 .legal .boton { display: inline-flex; min-height: 46px; align-items: center; }
 .legal-pie { font-size: 13px; opacity: .7; margin-top: 24px; }
+/* 2.4.1 · portadas: que no corte cabezas (el recorte se hace abajo, no arriba) */
+.diapo picture img { object-position: center 12%; }
+.portada-foto { background-position: 72% 15%; }
