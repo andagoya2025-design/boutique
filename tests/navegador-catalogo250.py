@@ -139,5 +139,19 @@ with sync_playwright() as p:
     w = pg.evaluate('document.documentElement.scrollWidth'); ok(w <= 390, f'panel 390 sin desborde ({w})')
     pg.screenshot(path=SAL + 'c250_panel_marcas_390.png', full_page=True)
     ok(not err, f'panel 390: sin errores {err}'); ctx.close()
+    # 2.5.2 · hoja llenada con la muestra sin marcas: el panel propone las marcas de ejemplo
+    pg, err, E, ctx = correr('2.2.0', ancho=390, alto=844)
+    M2 = json.load(open(os.path.join(RAIZ, 'muestra/urbana/datos.json'), encoding='utf-8'))
+    def r3(r):
+        u = r.request.url; a = u.split('accion=')[1].split('&')[0] if 'accion=' in u else ''
+        if a == 'productosAdmin': return r.fulfill(body=json.dumps({'ok': True, 'data': [{'id_producto': 'X', 'nombre': 'Vestido', 'categoria': 'Mujer', 'estado': 'activo', 'imagen_principal_url': B + 'muestra/urbana/x.jpg'}]}), content_type='application/json', headers={'Access-Control-Allow-Origin': '*'})
+        r.fallback()
+    pg.route('https://script.google.com/**', r3)
+    pg.evaluate("productosAdminGlobal = []"); pg.evaluate("mostrarSeccion('seccionMarcas')"); pg.wait_for_timeout(900)
+    ok(pg.eval_on_selector_all('[data-mn]', 'e=>e.map(x=>x.value)') == [m['nombre'] for m in M2['configuracion']['marcas']], 'panel 2.5.2: propone marcas de ejemplo')
+    ok('ejemplo' in pg.text_content('#mensajeMarcas'), 'panel 2.5.2: avisa que son de ejemplo')
+    pg.screenshot(path=SAL + 'c252_panel_ejemplo_390.png', full_page=True)
+    pg.click('#btnGuardarMarcas'); pg.wait_for_timeout(500); ok(len(json.loads((E['config'] or {}).get('marcas', '[]'))) == 4, 'panel 2.5.2: se guardan con un toque')
+    ok(not err, f'panel 2.5.2: sin errores {err}'); ctx.close()
     nav.close()
 print('FALLAS', len(F)); [print(' -', x) for x in F]

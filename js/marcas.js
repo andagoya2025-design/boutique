@@ -1,4 +1,4 @@
-/* BOUTIQUE 2.5.1 · Marcas, submarcas y subcategorías (panel)
+/* BOUTIQUE 2.5.2 · Marcas, submarcas y subcategorías (panel)
    - Sección «Marcas y subcategorías» (solo administrador).
    - En el formulario de prenda: subcategoría (según categoría), marca de la lista y submarca.
    Necesita Cloud 2.2.0 para guardar. */
@@ -30,7 +30,7 @@
   async function cargar() {
     $('avisoMarcas').innerHTML = cloudOk() ? '' : '<div class="aviso-script">Para guardar marcas y subcategorías, actualice el Cloud a la versión 2.2.0.</div>';
     $('mLista').innerHTML = '<p class="m-vacio">Cargando…</p>';
-    try { await Promise.all([traerConfig(), traerCategorias()]); pintar(); }
+    try { await Promise.all([traerConfig(), traerCategorias()]); await deMuestra(); pintar(); }
     catch (e) { $('mLista').innerHTML = '<div class="aviso-script">No se pudo conectar.</div>'; }
   }
   function pintar() {
@@ -46,6 +46,18 @@
       return '<div class="m-marca"><div class="m-cat">' + esc(c) + '</div><div class="m-subs">' + subsDe(c).map(function (s, k) { return '<span class="m-chip">' + esc(s) + '<button type="button" data-ssq="' + esc(c) + '|' + k + '" aria-label="Quitar ' + esc(s) + '">✕</button></span>'; }).join('') +
         '<input type="text" class="m-add" maxlength="30" placeholder="+ subcategoría" data-ssa="' + esc(c) + '" aria-label="Nueva subcategoría de ' + esc(c) + '"></div></div>';
     }).join('') : '<p class="m-vacio">Primero crea tus categorías en «Categorías».</p>';
+  }
+  /* 2.5.2 · Tienda llenada con la muestra y sin marcas guardadas: se proponen las marcas de ejemplo de la muestra */
+  async function deMuestra() {
+    if (marcas.length || subcats.length) return;
+    var prods = (typeof productosAdminGlobal !== 'undefined' ? productosAdminGlobal : []) || [];
+    if (!prods.length && typeof API_URL !== 'undefined') { try { var jp = await (await fetch(api() + '?accion=productosAdmin')).json(); prods = (jp && jp.data) || []; } catch (e) {} }
+    if (!prods.some(function (p) { return /\/muestra\/urbana\//.test(String(p.imagen_principal_url || '')); })) return;
+    try {
+      var m = await (await fetch('muestra/urbana/datos.json?v=' + Date.now(), { cache: 'no-store' })).json();
+      normal({ marcas: (m.configuracion || {}).marcas, subcategorias: (m.configuracion || {}).subcategorias });
+      msg($('mensajeMarcas'), 'Estas son las marcas de ejemplo de la muestra. Cámbielas por las suyas y toque Guardar.', 'ok');
+    } catch (e) {}
   }
   function agregarMarca() {
     var n = txt($('mNueva').value); if (!n) { $('mNueva').focus(); return; }
