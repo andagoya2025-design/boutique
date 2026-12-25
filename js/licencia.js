@@ -65,10 +65,18 @@
         d.innerHTML = '<div class="il-caja"><div class="il-ico">🔒</div><h2>Tu licencia está pausada</h2><p>' + txt(r.mensaje || 'Escríbenos para activarla.') + '</p>' +
           (enlace ? '<a class="il-btn" href="' + txt(enlace) + '" target="_blank" rel="noopener">💬 Escribir a IASYN por WhatsApp</a>' : '') +
           '<button type="button" class="il-btn il-sec" id="iasynLicOtraVez">↻ Ya la renové, revisar otra vez</button>' +
-          '<p class="il-nota">Tus datos están a salvo en tu Google Drive. No se borró nada.</p></div>';
+          '<button type="button" class="il-btn il-sec" id="iasynLicVer">Ver y descargar mis datos</button>' +
+          '<p class="il-nota">Tus datos están a salvo en tu Google Drive. No se borró nada. Tu tienda está en pausa para los clientes.</p></div>';
       }
       cuerpo.appendChild(d);
       var b = document.getElementById('iasynLicOtraVez'); if (b) b.onclick = function () { b.textContent = 'Revisando…'; consultar(true); };
+      /* 2.6.0 · Con la licencia pausada, el negocio igual puede entrar a ver y descargar lo suyo (pedidos, clientes, prendas). */
+      var v = document.getElementById('iasynLicVer'); if (v) v.onclick = function () {
+        quitar('iasynLicPausa');
+        var f = document.createElement('div'); f.id = 'iasynLicAviso'; f.className = 'naranja'; f.setAttribute('role', 'status');
+        f.innerHTML = '<span>Licencia pausada: puedes ver y descargar tus datos. Tu tienda no recibe pedidos hasta renovar.</span>' + (enlace ? '<a href="' + txt(enlace) + '" target="_blank" rel="noopener">Renovar</a>' : '');
+        cuerpo.appendChild(f);
+      };
       return;
     }
     if (opc.rol === 'publico') return; /* los avisos de vencimiento solo los ve el negocio */

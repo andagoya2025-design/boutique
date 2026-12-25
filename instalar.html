@@ -147,10 +147,10 @@
 <script>
   // Enlace para «Hacer una copia» de la hoja BOUTIQUE-MAESTRO (lo pone el dueño de IASYN).
   const MAESTRO_COPIA = "https://docs.google.com/spreadsheets/d/1NwY_Ew82tddrrFFTiMwjKpfehmzpE02w2uo039WC3Ok/copy";
-  const VERSION_MINIMA = "1.1.0";
+  const VERSION_MINIMA = "2.2.0";
   // 1.2.0 · licencia IAS OBLIGATORIA: la revisa y la amarra la TIENDA IASYN (solo licencias de tiendas «tienda»).
   const TIENDA = "https://script.google.com/macros/s/AKfycbyUnx0LfnjCrKE5ZJH-EY4_0lsUz__mHtYXLu8nA_-n249VPKFT8SEH6HFQ3inPbtSfHg/exec";
-  const VERSION_PANTALLA = "1.2.0";
+  const VERSION_PANTALLA = "2.6.0";
   let licValida = "", licRevisando = null, amarrada = false;
   const SITIO = location.href.replace(/instalar\.html.*$/, "");
   const $ = id => document.getElementById(id);
@@ -208,9 +208,27 @@
   $("licencia").addEventListener("change", revisarLicenciaUnaVez);
   $("licencia").addEventListener("paste", () => setTimeout(revisarLicenciaUnaVez, 50));
   if (params.get("lic")) setTimeout(revisarLicenciaUnaVez, 0);
+  /* 2.6.0 · La licencia se amarra ANTES de instalar y el instalador no termina sin amarre:
+     una licencia ya usada en otra tienda se rechaza y no se toca la hoja. */
   async function amarrar() {
-    if (amarrada || !licValida || !codigoX) return;
-    try { const r = await alTienda({ accion: "amarrarLicencia", codigo: licValida, url_exec: apiDe(codigoX), gmail: "", version: VERSION_PANTALLA }, 20000); if (r && r.ok) amarrada = true; } catch (e) {}
+    if (amarrada) return { ok: true };
+    if (!licValida || !codigoX) return { ok: false, mensaje: "Falta revisar la licencia o el enlace /exec." };
+    for (let i = 0; i < 3; i++) {
+      try {
+        const r = await alTienda({ accion: "amarrarLicencia", codigo: licValida, url_exec: apiDe(codigoX), gmail: "", version: VERSION_PANTALLA }, 20000);
+        if (r && r.ok) { amarrada = true; return { ok: true }; }
+        let m = (r && r.mensaje) || "La licencia no se pudo registrar.";
+        if (/ya est. instalada/i.test(m)) m = "Esta licencia ya está instalada en otra tienda. Cada licencia sirve para una sola tienda. Si es una renovación o cambiaste de hoja, pide a IASYN que libere la instalación.";
+        return { ok: false, mensaje: m };
+      } catch (e) { await esperar(3000); }
+    }
+    return { ok: false, red: true, mensaje: "No pudimos registrar tu licencia (sin internet o la tienda IASYN tarda). Tu hoja no se tocó. Intenta otra vez en un momento." };
+  }
+  function falloLicencia(a) {
+    instalando = false; $("modal").classList.add("oculto"); $("avance").classList.add("oculto");
+    ["paso1", "paso2", "paso3"].forEach(id => $(id).classList.remove("oculto")); $("listo").classList.add("oculto");
+    aviso("licencia", a.mensaje, "mal"); $("licencia").scrollIntoView({ behavior: "smooth", block: "center" });
+    return false;
   }
 
   async function revisarExec() {
@@ -225,7 +243,12 @@
       if (!r || r.sistema !== "BOUTIQUE") { aviso("exec", "Ese enlace es de otro sistema, no de BOUTIQUE. Revisa que copiaste la hoja correcta.", "mal"); return false; }
       if (!versionMayorIgual(r.version, VERSION_MINIMA)) { aviso("exec", "Tu hoja tiene un script viejo (" + r.version + "). Haz una copia nueva de la hoja BOUTIQUE.", "mal"); return false; }
       codigoX = m[1];
-      if (r.instalado) { aviso("exec", "Esta tienda ya está instalada (" + (r.nombre_tienda || "") + "). No hace falta instalar otra vez.", "ok"); if (await revisarLicenciaUnaVez()) await amarrar(); mostrarListo(r.nombre_tienda); return false; }
+      if (r.instalado) {
+        aviso("exec", "Esta tienda ya está instalada (" + (r.nombre_tienda || "") + "). No hace falta instalar otra vez.", "ok");
+        if (!(await revisarLicenciaUnaVez())) return false;
+        const a = await amarrar(); if (!a.ok) return falloLicencia(a);
+        mostrarListo(r.nombre_tienda); return false;
+      }
       execRevisado = true; aviso("exec", "✓ Hoja BOUTIQUE " + r.version + " lista para instalar.", "ok"); return true;
     } catch (e) {
       aviso("exec", "No pudimos abrir tu hoja. Revisa que en Implementar elegiste acceso «Cualquier usuario» y vuelve a pegar el enlace.", "mal"); return false;
@@ -234,12 +257,23 @@
   $("exec").addEventListener("change", revisarExec);
   $("exec").addEventListener("paste", () => setTimeout(revisarExec, 50));
 
+  /* 2.6.0 · Celular de Ecuador: 0991234567 o 991234567 → 593991234567. Otros países con su código se dejan igual. */
+  function numeroEc(w) {
+    w = String(w || "").replace(/\D/g, "");
+    if (/^09\d{8}$/.test(w)) return "593" + w.slice(1);
+    if (/^9\d{8}$/.test(w)) return "593" + w;
+    if (/^5930\d{9}$/.test(w)) return "593" + w.slice(4);
+    if (/^593\d{9}$/.test(w)) return w;
+    if (/^0/.test(w)) return "";
+    return w.length >= 10 && w.length <= 15 ? w : "";
+  }
   function revisarDatos() {
     let ok = true;
     const n = $("nombre_tienda").value.trim(), w = $("whatsapp").value.replace(/\D/g, ""), u = $("usuario").value.trim().toLowerCase();
     const c = $("clave").value, c2 = $("clave2").value;
     if (!n) { aviso("nombre_tienda", "Escribe el nombre de la tienda.", "mal"); ok = false; } else aviso("nombre_tienda", "", "");
-    if (w.length < 10) { aviso("whatsapp", "Escribe el número con código de país, ej. 593991234567.", "mal"); ok = false; } else { $("whatsapp").value = w; aviso("whatsapp", "", ""); }
+    const wn = numeroEc(w);
+    if (!wn) { aviso("whatsapp", "Escribe un celular válido, ej. 0991234567 o 593991234567.", "mal"); ok = false; } else { $("whatsapp").value = wn; aviso("whatsapp", wn !== w ? "✓ Lo guardamos como " + wn + " (con el código de Ecuador)." : "", wn !== w ? "ok" : ""); }
     if (!/^[a-z0-9._-]{3,30}$/.test(u)) { aviso("usuario", "De 3 a 30 letras o números, sin espacios.", "mal"); ok = false; } else { $("usuario").value = u; aviso("usuario", "", ""); }
     if (c.length < 6) { aviso("clave", "Mínimo 6 caracteres.", "mal"); ok = false; } else aviso("clave", "", "");
     if (c2 !== c) { aviso("clave2", "Las dos claves no son iguales.", "mal"); ok = false; } else aviso("clave2", "", "");
@@ -271,9 +305,11 @@
     $("avance").classList.remove("oculto"); window.scrollTo(0, 0);
     pintarRevision(0);
     const api = apiDe(codigoX);
+    // Primero la licencia: si no se puede amarrar, no se toca la hoja.
+    const a = await amarrar(); if (!a.ok) return falloLicencia(a);
     try {
       const est = await pedir(api + "?accion=estado&t=" + Date.now());
-      if (est.instalado) { pintarRevision(PASOS.length, true); await amarrar(); return mostrarListo(est.nombre_tienda); }
+      if (est.instalado) { pintarRevision(PASOS.length, true); return mostrarListo(est.nombre_tienda); }
     } catch (e) {}
     pintarRevision(1);
     const datos = { accion: "instalar", licencia: $("licencia").value.trim(), nombre_tienda: $("nombre_tienda").value.trim(), whatsapp: $("whatsapp").value,
@@ -286,13 +322,13 @@
       else aviso("exec", r.mensaje || "No se pudo instalar. Intenta otra vez.", "mal");
       return;
     }
-    if (r && (r.ok || r.ya_instalado)) { await animar(); await amarrar(); return mostrarListo(datos.nombre_tienda); }
+    if (r && (r.ok || r.ya_instalado)) { await animar(); return mostrarListo(datos.nombre_tienda); }
     // Google tardó o no respondió: no es un error. Revisamos cada 5 s hasta 3 minutos.
     $("notaAvance").textContent = "Google está tardando un poco. Seguimos revisando tu hoja…";
     const inicio = Date.now();
     while (Date.now() - inicio < 180000) {
       await esperar(5000);
-      try { const e = await pedir(api + "?accion=estado&t=" + Date.now(), null, 15000); if (e.instalado) { await animar(); await amarrar(); return mostrarListo(e.nombre_tienda || datos.nombre_tienda); } } catch (e) {}
+      try { const e = await pedir(api + "?accion=estado&t=" + Date.now(), null, 15000); if (e.instalado) { await animar(); return mostrarListo(e.nombre_tienda || datos.nombre_tienda); } } catch (e) {}
     }
     $("tituloAvance").textContent = "Aún no se completa";
     $("notaAvance").innerHTML = "Tu hoja no respondió a tiempo. Revisa tu internet y <a href=\"#\" onclick=\"location.reload();return false\">vuelve a intentar</a>. Si ya se instaló, el instalador lo detectará y no repetirá nada.";

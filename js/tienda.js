@@ -6,7 +6,7 @@
  * Freno: localStorage boutique_sin_cache = '1' (siempre pide al servidor). */
 (function (g) {
   'use strict';
-  var VERSION = '2.5.4';
+  var VERSION = '2.6.0';
   var X = g.BOUTIQUE_X || '';
   /* 1.3.1 · Tienda de muestra fija (?muestra=urbana): datos y fotos dentro de la página, sin hoja ni panel. */
   var MUESTRA = '';
@@ -78,7 +78,7 @@
     (d.productos || []).forEach(function (p) { ['galeria', 'colores', 'combina'].forEach(function (k) { if (p[k] !== undefined) p[k] = listaJ(p[k]); }); });
     return d;
   }
-  /* 2.5.4 · Las prendas de muestra cargadas en una hoja se mantienen al día solas con la muestra de GitHub:
+  /* 2.6.0 · Las prendas de muestra cargadas en una hoja se mantienen al día solas con la muestra de GitHub:
      si les falta marca, submarca o subcategoría, se completan al mostrarlas (no se escribe en la hoja). */
   var VIEJA_BARRA = 'Envíos a todo el país · Cambios de talla en 7 días';
   function completarMuestra(d, listo) {

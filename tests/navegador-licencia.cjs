@@ -14,7 +14,7 @@ const LIC = { vigente: { ok: true, estado: 'vigente', color: 'verde', mensaje: '
 async function lanzar() { try { return await pw.chromium.launch(); } catch (e) { return pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' }); } }
 (async () => {
   const s = await servidor(), base = 'http://127.0.0.1:' + s.address().port + '/'; const nav = await lanzar(); let n = 0;
-  async function contexto({ estado = 'vigente', tiendaCae = false, ancho = 390 } = {}) {
+  async function contexto({ estado = 'vigente', tiendaCae = false, ancho = 390, amarre = 'ok', version = '2.3.0' } = {}) {
     const ctx = await nav.newContext({ viewport: { width: ancho, height: 800 } }), log = { tienda: [], lic: [], hoja: [] }, hoja = { instalado: false };
     await ctx.route('**/script.google.com/**', async route => {
       const req = route.request(), url = req.url(), sinQ = url.split('?')[0], j = b => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(b) });
@@ -24,10 +24,10 @@ async function lanzar() { try { return await pw.chromium.launch(); } catch (e) {
         if (req.method() === 'GET' && q.get('accion') === 'licencia') { log.lic.push(q.get('exec')); return j(LIC[estado]); }
         const d = JSON.parse(req.postData() || '{}'); log.tienda.push(d);
         if (d.accion === 'validarLicencia') { if (d.codigo === 'IAS-261207-PEDID') return j({ ok: true, producto: 'MiPedido', producto_tipo: 'pedidos' }); if (d.codigo === 'IAS-261207-CERRA') return j({ ok: false, mensaje: 'Tu licencia está en pausa. Escríbenos para activarla.' }); return j({ ok: true, producto: 'Boutique (tienda de ropa)', producto_tipo: 'tienda', cliente: 'Moda Prueba', vence: '2027-12-07' }); }
-        if (d.accion === 'amarrarLicencia') return j({ ok: true, codigo: d.codigo });
+        if (d.accion === 'amarrarLicencia') return amarre === 'ok' ? j({ ok: true, codigo: d.codigo }) : j({ ok: false, mensaje: 'Esta licencia ya está instalada' });
         return j({ ok: false });
       }
-      if (sinQ === EXEC) { log.hoja.push(req.method()); if (req.method() === 'GET') return j({ ok: true, sistema: 'BOUTIQUE', version: '1.1.0', instalado: hoja.instalado, nombre_tienda: hoja.instalado ? 'Moda Prueba' : '' }); hoja.instalado = true; return j({ ok: true }); }
+      if (sinQ === EXEC) { log.hoja.push(req.method()); if (req.method() === 'GET') return j({ ok: true, sistema: 'BOUTIQUE', version: version, instalado: hoja.instalado, nombre_tienda: hoja.instalado ? 'Moda Prueba' : '' }); hoja.instalado = true; return j({ ok: true }); }
       return route.abort();
     });
     await ctx.route('https://api.qrserver.com/**', r => r.fulfill({ status: 200, contentType: 'image/png', body: fs.readFileSync(path.join(RAIZ, 'favicon.png')) }));
@@ -65,5 +65,28 @@ async function lanzar() { try { return await pw.chromium.launch(); } catch (e) {
     const b = await p.locator('#iasynLicPausa .il-caja').boundingBox(); assert.ok(b.x >= 0 && b.width <= ancho);
     for (const pg of ['index.html', 'catalogo.html']) { await p.goto(base + pg + '?x=' + ID); await p.waitForTimeout(900); const t = await p.textContent('#iasynLicPausa'); assert.match(t, /No disponible/); assert.doesNotMatch(t, /licencia/i); }
     if (ancho === 320) await p.screenshot({ path: '/tmp/boutique-licencia-320.png' }); n++; await ctx.close(); }
+  // ===== 2.6.0 =====
+  { const { ctx, log } = await contexto({ amarre: 'rechaza' }); const p = await ctx.newPage(); await p.goto(base + 'instalar.html?lic=IAS-261207-BOUT1');
+    await p.waitForFunction(() => /Licencia válida/.test(document.getElementById('aviso_licencia').textContent));
+    await p.fill('#exec', EXEC); await p.dispatchEvent('#exec', 'change'); await p.waitForFunction(() => /lista para instalar/.test(document.getElementById('aviso_exec').textContent));
+    await p.fill('#nombre_tienda', 'Moda Prueba'); await p.fill('#whatsapp', '0990000001'); await p.fill('#usuario', 'ana'); await p.fill('#clave', 'claveprueba'); await p.fill('#clave2', 'claveprueba');
+    await p.click('#btnInstalar'); await p.waitForSelector('#modal:not(.oculto)'); assert.match(await p.textContent('#resumen'), /593990000001/, 'WhatsApp 09 → 593'); await p.click('#btnConfirmar');
+    await p.waitForFunction(() => /otra tienda/.test(document.getElementById('aviso_licencia').textContent), null, { timeout: 15000 });
+    assert.ok(await p.isHidden('#listo'), 'sin amarre no dice «lista»'); assert.equal(log.hoja.filter(m => m === 'POST').length, 0, 'la hoja no se tocó'); n++;
+    await p.screenshot({ path: '/tmp/b260_licencia_usada_390.png' }); await ctx.close(); }
+  { const { ctx, log } = await contexto({ version: '1.1.0' }); const p = await ctx.newPage(); await p.goto(base + 'instalar.html');
+    await p.fill('#exec', EXEC); await p.dispatchEvent('#exec', 'change'); await p.waitForFunction(() => /script viejo/.test(document.getElementById('aviso_exec').textContent)); n++; await ctx.close(); }
+  { const { ctx } = await contexto({ estado: 'cerrada' }); const p = await ctx.newPage(); await p.goto(base + 'admin.html?x=' + ID); await p.waitForTimeout(900);
+    await p.click('#iasynLicVer'); await p.waitForTimeout(200); assert.equal(await p.locator('#iasynLicPausa').count(), 0, 'puede entrar a ver'); assert.match(await p.textContent('#iasynLicAviso'), /ver y descargar/); n++; await ctx.close(); }
+  { const { ctx } = await contexto(); const p = await ctx.newPage(); const err = []; p.on('pageerror', e => err.push(String(e)));
+    for (const pg of ['index.html', 'catalogo.html', 'admin.html']) { await p.goto(base + pg + '?x=AKfyCORTADO'); await p.waitForTimeout(700); assert.match(await p.textContent('body'), /Este enlace está incompleto/, pg); }
+    await p.screenshot({ path: '/tmp/b260_enlace_roto_390.png' }); n++;
+    await p.goto(base + 'index.html?x=' + ID); await p.waitForTimeout(900);
+    const man = await p.getAttribute('link[rel="manifest"]', 'href'); const m = JSON.parse(decodeURIComponent(man.split(',')[1]));
+    assert.ok(m.start_url.includes('x=' + ID) && m.start_url.startsWith(base + 'index.html'), 'app instalada abre ESTA tienda: ' + m.start_url); assert.ok(m.icons[0].src.startsWith('http')); n++;
+    await p.goto(base + 'admin.html?x=' + ID); await p.waitForTimeout(900); const m2 = JSON.parse(decodeURIComponent((await p.getAttribute('link[rel="manifest"]', 'href')).split(',')[1]));
+    assert.ok(m2.start_url.includes('admin.html') && m2.start_url.includes('x=' + ID)); assert.ok((await p.getAttribute('a.enlace-ver', 'href')).includes('x=' + ID), 'Ver cómo lo ve el cliente con su ?x'); n++;
+    await p.goto(base + 'index.html'); await p.waitForTimeout(500); assert.equal(await p.getAttribute('link[rel="manifest"]', 'href'), 'manifest.webmanifest', 'original sin cambios'); n++;
+    await ctx.close(); }
   await nav.close(); s.close(); console.log('BOUTIQUE licencia: ' + n + ' grupos de comprobaciones correctos');
 })().catch(e => { console.error(e); process.exit(1); });
