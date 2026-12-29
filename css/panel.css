@@ -393,3 +393,15 @@ body:not(.con-menu) > main { padding: 0 !important; max-width: none !important; 
 .login-foto-texto { padding-bottom: 64px; }
 @media (min-width: 900px) { .login-foto-texto { padding-bottom: 56px; } #loginBox .login-form h2 { font-size: 28px; } }
 body:not(.con-menu) > main { margin: 0 !important; width: 100% !important; }
+
+/* 2.6.3 · Tarjeta «Licencia» */
+.lic-cab { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.lic-cab h3 { margin: 0 !important; }
+.lic-estado { display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px; border-radius: 15px; font-size: 13.5px; font-weight: 700; }
+.lic-estado.ok { background: #e3f3e9; color: #1d6b3f; } .lic-estado.amarillo { background: #fff3cf; color: #6b5200; } .lic-estado.naranja { background: #ffe6d1; color: #7a3500; } .lic-estado.rojo { background: #fde4e1; color: #a1261b; } .lic-estado.gris { background: #eeece8; color: #55525c; }
+.lic-datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 12px 0 4px; }
+.lic-datos div { background: #faf7f1; border: 1px solid var(--p-linea); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.lic-datos small { font-size: 13px; color: var(--p-suave); } .lic-datos b { font-size: 15.5px; overflow-wrap: anywhere; }
+.lic-texto { font-size: 14.5px; color: #3d3d47; line-height: 1.5; margin: 10px 0 0; }
+.lic-acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.lic-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border-radius: 12px; background: #1f9d55; color: #fff !important; font-weight: 700; text-decoration: none; font-size: 14.5px; }

@@ -70,7 +70,7 @@
       }
       cuerpo.appendChild(d);
       var b = document.getElementById('iasynLicOtraVez'); if (b) b.onclick = function () { b.textContent = 'Revisando…'; consultar(true); };
-      /* 2.6.2 · Con la licencia pausada, el negocio igual puede entrar a ver y descargar lo suyo (pedidos, clientes, prendas). */
+      /* 2.6.3 · Con la licencia pausada, el negocio igual puede entrar a ver y descargar lo suyo (pedidos, clientes, prendas). */
       var v = document.getElementById('iasynLicVer'); if (v) v.onclick = function () {
         quitar('iasynLicPausa');
         var f = document.createElement('div'); f.id = 'iasynLicAviso'; f.className = 'naranja'; f.setAttribute('role', 'status');
@@ -97,9 +97,9 @@
       .then(function (x) { if (!x.ok) throw new Error('http'); return x.json(); })
       .then(function (j) {
         if (!j || typeof j !== 'object' || !j.estado) throw new Error('raro');
-        if (j.estado === 'no_existe') { borrar(k); pintar(null); return null; } /* sin licencia amarrada: no se bloquea */
-        var r = { estado: j.estado, color: j.color, mensaje: j.mensaje, dias: j.dias, whatsapp: j.whatsapp, codigo: j.codigo, t: Date.now() };
-        guardar(k, r); pintar(r); return r;
+        if (j.estado === 'no_existe') { borrar(k); guardar(k + '_info', { estado: 'no_existe', whatsapp: j.whatsapp || '', t: Date.now() }); pintar(null); avisar({ estado: 'no_existe', whatsapp: j.whatsapp || '' }); return null; } /* sin licencia amarrada: no se bloquea */
+        var r = { estado: j.estado, color: j.color, mensaje: j.mensaje, dias: j.dias, whatsapp: j.whatsapp, codigo: j.codigo, vence: j.vence, producto: j.producto, nivel: j.nivel, t: Date.now() };
+        guardar(k, r); guardar(k + '_info', r); pintar(r); avisar(r); return r;
       })
       .catch(function () { if (ult) pintar(ult); return ult; }) /* sin internet: lo último que se supo */
       .then(function (r) { clearTimeout(tm); return r; });
@@ -117,7 +117,9 @@
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') consultar(false); });
   }
 
-  g.IASYNLicencia = { iniciar: iniciar, revisar: function () { return consultar(true); }, version: VERSION_MOD };
+  /* 2.6.3 · Para la tarjeta «Licencia» del panel: lo último que se supo (también «sin licencia») y un aviso cuando cambia. */
+  function avisar(r) { try { document.dispatchEvent(new CustomEvent('iasyn-licencia', { detail: r })); } catch (e) {} }
+  g.IASYNLicencia = { iniciar: iniciar, revisar: function () { return consultar(true); }, version: VERSION_MOD, ultimo: function () { return opc.id ? leer('iasyn_lic_' + opc.id + '_info') : null; }, exec: function () { return opc.exec || ''; } };
 
   /* arranque automático desde los data-* del <script> */
   try {

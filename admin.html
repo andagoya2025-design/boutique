@@ -657,9 +657,9 @@
   <link rel="manifest" href="manifest-panel.webmanifest">
   <link rel="apple-touch-icon" href="icono-192.png">
   <meta name="theme-color" content="#111214">
-  <script src="js/config.js?v=2.6.2"></script>
-  <script src="js/licencia.js?v=2.6.2" data-rol="negocio" data-producto="Boutique" data-version="2.6.2"></script>
-  <script src="js/tienda.js?v=2.6.2"></script>
+  <script src="js/config.js?v=2.6.3"></script>
+  <script src="js/licencia.js?v=2.6.3" data-rol="negocio" data-producto="Boutique" data-version="2.6.3"></script>
+  <script src="js/tienda.js?v=2.6.3"></script>
 </head>
 
 <body>
@@ -667,7 +667,7 @@
 <header>
   <h1 data-t="nombre">BOUTIQUE</h1>
   <p>Panel del negocio</p>
-  <p id="versionPanel" class="version-panel">Pantalla 2.6.2</p>
+  <p id="versionPanel" class="version-panel">Pantalla 2.6.3</p>
 </header>
 
 <main>
@@ -697,7 +697,7 @@
     </div>
   </section>
   <script>
-  /* 2.6.2 · Ingreso premium: nombre, logo, colores y foto de portada de ESTA tienda antes de entrar. */
+  /* 2.6.3 · Ingreso premium: nombre, logo, colores y foto de portada de ESTA tienda antes de entrar. */
   (function () {
     var poner = function (c) {
       try {
@@ -1182,6 +1182,7 @@
     <section id="seccionConfiguracion" class="oculto">
       <h2>Configuración de la tienda</h2>
       <p class="nota">Todo lo que cambies aquí se ve en tu tienda en 2 minutos. Lo que dejes vacío no aparece.</p>
+      <div id="tarjetaLicencia" class="tarjeta-edit lic-tarjeta oculto" data-solo-admin aria-live="polite"></div>
       <div class="avance"><div class="avance-texto" id="avanceTexto">Tu tienda está lista al 0 %</div><div class="avance-barra"><span id="avanceBarra"></span></div><div class="avance-falta" id="avanceFalta"></div></div>
       <div id="configGrupos"></div>
       <div class="acciones">
@@ -2601,7 +2602,7 @@
   async function guardarConfiguracion() {
     const valores = {};
     document.querySelectorAll("#configGrupos [data-clave]").forEach(el => { valores[el.getAttribute("data-clave")] = String(el.value || "").trim(); });
-    if (valores.whatsapp) { /* 2.6.2 · 0991234567 → 593991234567 */
+    if (valores.whatsapp) { /* 2.6.3 · 0991234567 → 593991234567 */
       let w = valores.whatsapp.replace(/\D/g, "");
       if (/^09\d{8}$/.test(w)) w = "593" + w.slice(1); else if (/^9\d{8}$/.test(w)) w = "593" + w; else if (/^5930\d{9}$/.test(w)) w = "593" + w.slice(4);
       valores.whatsapp = w; const c = document.querySelector('#configGrupos [data-clave="whatsapp"]'); if (c) c.value = w;
@@ -3034,11 +3035,12 @@
   var campoClave = document.getElementById('clave');
   if (campoClave) campoClave.addEventListener('keydown', function (e) { if (e.key === 'Enter' && typeof login === 'function') login(); });
 </script>
-<link rel="stylesheet" href="css/panel.css?v=2.6.2">
-<script src="js/ui.js?v=2.6.2"></script>
-<script src="js/panel.js?v=2.6.2"></script>
-<script src="js/panel2.js?v=2.6.2"></script>
-<script src="js/llenar.js?v=2.6.2"></script>
-<script src="js/marcas.js?v=2.6.2"></script>
+<link rel="stylesheet" href="css/panel.css?v=2.6.3">
+<script src="js/ui.js?v=2.6.3"></script>
+<script src="js/panel.js?v=2.6.3"></script>
+<script src="js/panel2.js?v=2.6.3"></script>
+<script src="js/llenar.js?v=2.6.3"></script>
+<script src="js/marcas.js?v=2.6.3"></script>
+<script src="js/licencia-panel.js?v=2.6.3"></script>
 </body>
 </html>
