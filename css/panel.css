@@ -351,3 +351,8 @@ button.ped-comprobante { width: 100%; border: 1px solid #ece5d8; cursor: pointer
 #adminBox table.matriz-stock { min-width: 0 !important; width: 100%; }
 .usuarios-barra .filtros-admin { display: flex; flex-wrap: wrap; gap: 8px; }
 #adminBox .usuarios-barra .filtros-admin button { width: auto; flex: 0 0 auto; }
+
+/* 2.6.1 · El ojito de «ver clave» se ve (antes salía blanco sobre blanco) */
+#loginBox .clave-ojito, #adminBox .clave-ojito, .clave-ojito { color: #55525c !important; background: transparent !important; width: 44px !important; height: 44px !important; right: 2px !important; border-radius: 10px !important; display: inline-flex !important; align-items: center; justify-content: center; }
+.clave-ojito svg, .clave-ojito .ico-p { color: inherit !important; stroke: currentColor; width: 22px !important; height: 22px !important; }
+.clave-ojito:hover, .clave-ojito:focus-visible { color: #17161a !important; background: #f3efe6 !important; }

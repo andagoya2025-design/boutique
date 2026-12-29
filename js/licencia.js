@@ -70,7 +70,7 @@
       }
       cuerpo.appendChild(d);
       var b = document.getElementById('iasynLicOtraVez'); if (b) b.onclick = function () { b.textContent = 'Revisando…'; consultar(true); };
-      /* 2.6.0 · Con la licencia pausada, el negocio igual puede entrar a ver y descargar lo suyo (pedidos, clientes, prendas). */
+      /* 2.6.1 · Con la licencia pausada, el negocio igual puede entrar a ver y descargar lo suyo (pedidos, clientes, prendas). */
       var v = document.getElementById('iasynLicVer'); if (v) v.onclick = function () {
         quitar('iasynLicPausa');
         var f = document.createElement('div'); f.id = 'iasynLicAviso'; f.className = 'naranja'; f.setAttribute('role', 'status');

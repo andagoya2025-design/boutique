@@ -1,4 +1,4 @@
-/* BOUTIQUE · config.js 2.6.0 · pantalla única para todas las tiendas.
+/* BOUTIQUE · config.js 2.6.1 · pantalla única para todas las tiendas.
  * Cada tienda se abre con su enlace: index.html?x=CODIGO (CODIGO = la parte AKfy… de su /exec).
  * Sin ?x se abre la tienda BOUTIQUE original. Un dominio propio se agrega en DOMINIOS. */
 (function () {
@@ -11,7 +11,7 @@
   var x = '', crudo = '';
   try { crudo = x = (new URLSearchParams(location.search).get('x') || '').trim(); } catch (e) {}
   if (!valido(x)) x = '';
-  /* 2.6.0 · Un ?x roto (enlace cortado o mal copiado) ya no abre la tienda ORIGINAL: muestra «enlace incompleto». */
+  /* 2.6.1 · Un ?x roto (enlace cortado o mal copiado) ya no abre la tienda ORIGINAL: muestra «enlace incompleto». */
   var roto = !!crudo && !x;
   var host = (location.hostname || '').replace(/^www\./, '');
   var codigo = x || DOMINIOS[host] || ORIGINAL;
@@ -36,7 +36,7 @@
     return;
   }
 
-  /* 2.6.0 · App instalada: el ícono abre ESTA tienda (no la original). El manifiesto se arma con el ?x de la tienda. */
+  /* 2.6.1 · App instalada: el ícono abre ESTA tienda (no la original). El manifiesto se arma con el ?x de la tienda. */
   if (x) {
     var manifiesto = function () {
       var l = document.querySelector('link[rel="manifest"]'); if (!l || !window.fetch) return;
