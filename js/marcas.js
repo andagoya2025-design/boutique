@@ -1,4 +1,4 @@
-/* BOUTIQUE 2.6.1 · Marcas, submarcas y subcategorías (panel)
+/* BOUTIQUE 2.6.2 · Marcas, submarcas y subcategorías (panel)
    - Sección «Marcas y subcategorías» (solo administrador).
    - En el formulario de prenda: subcategoría (según categoría), marca de la lista y submarca.
    Necesita Cloud 2.2.0 para guardar. */
@@ -47,7 +47,7 @@
         '<input type="text" class="m-add" maxlength="30" placeholder="+ subcategoría" data-ssa="' + esc(c) + '" aria-label="Nueva subcategoría de ' + esc(c) + '"></div></div>';
     }).join('') : '<p class="m-vacio">Primero crea tus categorías en «Categorías».</p>';
   }
-  /* 2.6.1 · Tienda llenada con la muestra y sin marcas guardadas: se proponen las marcas de ejemplo de la muestra */
+  /* 2.6.2 · Tienda llenada con la muestra y sin marcas guardadas: se proponen las marcas de ejemplo de la muestra */
   async function deMuestra() {
     if (marcas.length || subcats.length) return;
     var prods = (typeof productosAdminGlobal !== 'undefined' ? productosAdminGlobal : []) || [];

@@ -356,3 +356,40 @@ button.ped-comprobante { width: 100%; border: 1px solid #ece5d8; cursor: pointer
 #loginBox .clave-ojito, #adminBox .clave-ojito, .clave-ojito { color: #55525c !important; background: transparent !important; width: 44px !important; height: 44px !important; right: 2px !important; border-radius: 10px !important; display: inline-flex !important; align-items: center; justify-content: center; }
 .clave-ojito svg, .clave-ojito .ico-p { color: inherit !important; stroke: currentColor; width: 22px !important; height: 22px !important; }
 .clave-ojito:hover, .clave-ojito:focus-visible { color: #17161a !important; background: #f3efe6 !important; }
+
+/* ============ 2.6.2 · Ingreso premium ============ */
+body:not(.con-menu) > header { display: none; }
+#loginBox:not(.oculto) { max-width: none; margin: 0; padding: 0; border-radius: 0; box-shadow: none; background: var(--p-fondo); min-height: 100dvh; display: grid; grid-template-rows: auto 1fr; }
+.login-foto { position: relative; min-height: 210px; background: radial-gradient(120% 90% at 85% 0%, rgba(201, 162, 39, .35), transparent 60%), linear-gradient(160deg, #1b1c20 0%, #0c0d0f 100%); background-size: cover; background-position: center 20%; display: flex; align-items: flex-end; }
+.login-foto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12, 13, 15, .15) 0%, rgba(12, 13, 15, .72) 100%); }
+.login-foto-texto { position: relative; z-index: 1; padding: 22px 24px 46px; color: #fff; display: flex; flex-direction: column; gap: 4px; }
+.login-foto-texto b { font-size: 26px; font-weight: 800; letter-spacing: .01em; line-height: 1.15; }
+.login-foto-texto span { font-size: 15px; opacity: .85; }
+.login-form { position: relative; z-index: 2; background: #fff; margin: -28px 14px 24px; border-radius: 22px; padding: 26px 22px 22px; box-shadow: 0 20px 50px rgba(17, 18, 20, .14); align-self: start; }
+.login-form .login-marca { flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; margin-top: -54px; }
+.login-form .login-logo { width: 60px !important; height: 60px !important; border-radius: 18px !important; box-shadow: 0 10px 24px rgba(17, 18, 20, .22); border: 3px solid #fff; overflow: hidden; }
+.login-form .login-logo img { width: 100%; height: 100%; object-fit: cover; }
+.login-form .login-marca small { margin-top: 26px; font-weight: 600; color: var(--p-suave); }
+#loginBox .login-form h2 { text-align: left; font-size: 23px; margin: 16px 0 4px; }
+.login-sub { margin: 0 0 8px; color: var(--p-suave); font-size: 15px; line-height: 1.45; }
+#loginBox .login-form input { min-height: 50px; font-size: 16px; border-radius: 14px; }
+#loginBox .login-form .acciones button { min-height: 52px; font-size: 16px; border-radius: 14px; background: var(--p-oscuro); margin-top: 6px; }
+.login-ayuda { font-size: 13.5px; color: var(--p-suave); text-align: center; margin: 14px 0 4px; }
+.login-tienda { display: flex; align-items: center; justify-content: center; min-height: 44px; font-weight: 700; color: #8a6a12; text-decoration: underline; text-underline-offset: 3px; font-size: 14.5px; }
+@media (min-width: 900px) {
+  #loginBox:not(.oculto) { grid-template-rows: none; grid-template-columns: 1.15fr 1fr; }
+  .login-foto { min-height: 100dvh; align-items: flex-end; }
+  .login-foto-texto { padding: 48px; max-width: 560px; }
+  .login-foto-texto b { font-size: 40px; }
+  .login-foto-texto span { font-size: 18px; }
+  .login-form { margin: 0; align-self: center; justify-self: center; width: min(420px, calc(100% - 64px)); box-shadow: none; background: transparent; padding: 0; }
+  .login-form .login-marca { margin-top: 0; }
+  .login-form .login-marca small { margin-top: 0; }
+}
+@media (prefers-reduced-motion: no-preference) { .login-form { animation: subeLogin .35s ease-out both; } @keyframes subeLogin { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } } }
+body:not(.con-menu) > main { padding: 0 !important; max-width: none !important; }
+#loginBox .login-form .acciones { display: block; }
+#loginBox .login-form .acciones button { width: 100% !important; }
+.login-foto-texto { padding-bottom: 64px; }
+@media (min-width: 900px) { .login-foto-texto { padding-bottom: 56px; } #loginBox .login-form h2 { font-size: 28px; } }
+body:not(.con-menu) > main { margin: 0 !important; width: 100% !important; }

@@ -150,7 +150,7 @@
   const VERSION_MINIMA = "2.2.0";
   // 1.2.0 · licencia IAS OBLIGATORIA: la revisa y la amarra la TIENDA IASYN (solo licencias de tiendas «tienda»).
   const TIENDA = "https://script.google.com/macros/s/AKfycbyUnx0LfnjCrKE5ZJH-EY4_0lsUz__mHtYXLu8nA_-n249VPKFT8SEH6HFQ3inPbtSfHg/exec";
-  const VERSION_PANTALLA = "2.6.1";
+  const VERSION_PANTALLA = "2.6.2";
   let licValida = "", licRevisando = null, amarrada = false;
   const SITIO = location.href.replace(/instalar\.html.*$/, "");
   const $ = id => document.getElementById(id);
@@ -208,7 +208,7 @@
   $("licencia").addEventListener("change", revisarLicenciaUnaVez);
   $("licencia").addEventListener("paste", () => setTimeout(revisarLicenciaUnaVez, 50));
   if (params.get("lic")) setTimeout(revisarLicenciaUnaVez, 0);
-  /* 2.6.1 · La licencia se amarra ANTES de instalar y el instalador no termina sin amarre:
+  /* 2.6.2 · La licencia se amarra ANTES de instalar y el instalador no termina sin amarre:
      una licencia ya usada en otra tienda se rechaza y no se toca la hoja. */
   async function amarrar() {
     if (amarrada) return { ok: true };
@@ -257,7 +257,7 @@
   $("exec").addEventListener("change", revisarExec);
   $("exec").addEventListener("paste", () => setTimeout(revisarExec, 50));
 
-  /* 2.6.1 · Celular de Ecuador: 0991234567 o 991234567 → 593991234567. Otros países con su código se dejan igual. */
+  /* 2.6.2 · Celular de Ecuador: 0991234567 o 991234567 → 593991234567. Otros países con su código se dejan igual. */
   function numeroEc(w) {
     w = String(w || "").replace(/\D/g, "");
     if (/^09\d{8}$/.test(w)) return "593" + w.slice(1);
