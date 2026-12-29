@@ -743,8 +743,8 @@
 
     <div class="tabs">
       <button onclick="mostrarSeccion('seccionDashboard')">Dashboard</button>
-      <button onclick="mostrarSeccion('seccionCrear')">Agregar Producto</button>
-      <button onclick="mostrarSeccion('seccionProductos')">Productos Registrados</button>
+      <button onclick="mostrarSeccion('seccionCrear')">Agregar producto</button>
+      <button onclick="mostrarSeccion('seccionProductos')">Productos registrados</button>
       <button onclick="mostrarSeccion('seccionPedidos')">Pedidos</button>
       <button onclick="mostrarSeccion('seccionMiTienda')">Mi tienda</button>
       <button onclick="mostrarSeccion('seccionCategorias')">Categorías</button>
@@ -754,7 +754,7 @@
       <button onclick="mostrarSeccion('seccionUsuarios')">Usuarios</button>
       <button onclick="mostrarSeccion('seccionActividad')">Actividad</button>
       <a class="btn-ver-tienda" id="verTienda" data-x="index.html" href="index.html" target="_blank" rel="noopener">Ver mi tienda</a>
-      <button onclick="cerrarSesion()" class="btn-peligro">Cerrar Sesión</button>
+      <button onclick="cerrarSesion()" class="btn-peligro">Cerrar sesión</button>
     </div>
 
 
@@ -785,7 +785,7 @@
     <section id="seccionDashboard">
       <div id="dashNuevo"></div>
       <div class="dash-viejo oculto">
-      <h2>Dashboard Administrativo</h2>
+      <h2>Dashboard administrativo</h2>
 
       <div class="dashboard-grid">
         <div class="dashboard-card"><span class="numero" id="dashProductosTotal">0</span><span class="texto">Productos totales</span></div>
@@ -800,8 +800,8 @@
 
       <div class="acciones">
         <button onclick="actualizarDashboard()">Actualizar Dashboard</button>
-        <button onclick="mostrarSeccion('seccionProductos')" class="btn-secundario">Ver Productos</button>
-        <button onclick="mostrarSeccion('seccionCategorias')" class="btn-secundario">Ver Categorías</button>
+        <button onclick="mostrarSeccion('seccionProductos')" class="btn-secundario">Ver productos</button>
+        <button onclick="mostrarSeccion('seccionCategorias')" class="btn-secundario">Ver categorías</button>
       </div>
 
       <div id="mensajeDashboard"></div>
@@ -929,7 +929,7 @@
       </div>
 
       <div class="acciones">
-        <button onclick="cargarProductosAdmin()">Actualizar Lista</button>
+        <button onclick="cargarProductosAdmin()">Actualizar lista</button>
       </div>
 
       <div id="mensajeProductos"></div>
@@ -960,12 +960,12 @@
     </section>
 
     <section id="seccionCategorias" class="oculto">
-      <h2>Administrar Categorías</h2>
+      <h2>Administrar categorías</h2>
 
-      <h3 id="tituloFormularioCategoria">Agregar Categoría</h3>
+      <h3 id="tituloFormularioCategoria">Agregar categoría</h3>
 
       <div id="modoCategoriaTexto" class="modo-creacion">
-        Nueva categoría: complete los datos y presione Guardar Categoría.
+        Nueva categoría: complete los datos y presione Guardar categoría.
       </div>
 
       <input type="hidden" id="modoCategoria" value="crear">
@@ -1007,13 +1007,13 @@
       <div class="nota">Use esto solo si no selecciona imagen desde archivo.</div>
 
       <div class="acciones">
-        <button id="btnGuardarCategoria" onclick="guardarCategoria()">Guardar Categoría</button>
-        <button onclick="limpiarFormularioCategoria()" class="btn-secundario">Nueva Categoría</button>
+        <button id="btnGuardarCategoria" onclick="guardarCategoria()">Guardar categoría</button>
+        <button onclick="limpiarFormularioCategoria()" class="btn-secundario">Nueva categoría</button>
       </div>
 
       <div id="mensajeCategorias"></div>
 
-      <h3>Categorías Registradas</h3>
+      <h3>Categorías registradas</h3>
 
       <div class="filtros-admin">
         <button class="activo" onclick="filtrarCategoriasPorEstado('todas', this)">Todas</button>
@@ -1023,7 +1023,7 @@
       </div>
 
       <div class="acciones">
-        <button onclick="cargarCategoriasAdmin()">Actualizar Categorías</button>
+        <button onclick="cargarCategoriasAdmin()">Actualizar categorías</button>
       </div>
 
       <div class="tabla-contenedor">
@@ -1047,7 +1047,7 @@
     </section>
 
     <section id="seccionDestacados" class="oculto">
-      <h2>Administrar Productos Destacados</h2>
+      <h2>Administrar productos destacados</h2>
 
       <p class="nota">
         En esta sección no se crean productos nuevos. Aquí se marca o se quita un producto como destacado para usarlo luego en la página principal.
@@ -1071,7 +1071,7 @@
       </div>
 
       <div class="acciones">
-        <button onclick="cargarDestacados()">Actualizar Destacados</button>
+        <button onclick="cargarDestacados()">Actualizar destacados</button>
       </div>
 
       <div id="mensajeDestacados"></div>
@@ -1107,12 +1107,12 @@
       </p>
 
       <div class="acciones">
-        <button onclick="cargarPapelera()">Actualizar Papelera</button>
+        <button onclick="cargarPapelera()">Actualizar papelera</button>
       </div>
 
       <div id="mensajePapelera"></div>
 
-      <h3>Productos Eliminados</h3>
+      <h3>Productos eliminados</h3>
       <div class="tabla-contenedor">
         <table>
           <thead>
@@ -1130,7 +1130,7 @@
         </table>
       </div>
 
-      <h3>Categorías Eliminadas</h3>
+      <h3>Categorías eliminadas</h3>
       <div class="tabla-contenedor">
         <table>
           <thead>
@@ -1266,98 +1266,49 @@
 
 
     <section id="seccionUsuarios" class="oculto">
-      <h2>Usuarios del Sistema</h2>
+      <div class="cabeza-seccion"><div><h2>Usuarios</h2><small>Quién entra a tu panel. El administrador ve todo; el operador atiende pedidos y prendas; consulta solo mira.</small></div>
+        <button type="button" class="btn-oro" id="btnAbrirUsuario" onclick="abrirFormUsuario()"><svg class="ico-p" aria-hidden="true"><use href="#p-nuevo"/></svg>Nuevo usuario</button></div>
 
-      <p class="nota">
-        Desde aquí puedes crear usuarios, editar datos, activar/desactivar accesos y cambiar claves.
-      </p>
-
-      <h3 id="tituloFormularioUsuario">Nuevo Usuario</h3>
-
-      <div id="modoUsuarioTexto" class="modo-usuario-creacion">
-        Modo creación: estás creando un usuario nuevo.
-      </div>
-
-      <input type="hidden" id="usuario_id">
-
-      <div class="usuario-form-grid">
-        <div>
-          <label>Usuario de acceso</label>
-          <input type="text" id="usuario_usuario" placeholder="Ej: operador1">
+      <div class="tarjeta-edit oculto" id="formUsuario">
+        <div class="m-cab"><h3 id="tituloFormularioUsuario">Nuevo usuario</h3><button type="button" class="m-icono" onclick="cerrarFormUsuario()" aria-label="Cerrar">✕</button></div>
+        <p id="modoUsuarioTexto" class="ayuda-usuario">Crea su acceso con una clave inicial. Podrá cambiarla después.</p>
+        <input type="hidden" id="usuario_id">
+        <div class="usuario-form-grid">
+          <div><label>Usuario de acceso</label><input type="text" id="usuario_usuario" placeholder="Ej.: maria" autocomplete="off"></div>
+          <div><label>Nombre completo</label><input type="text" id="usuario_nombre" placeholder="Ej.: María Pérez"></div>
+          <div><label>Clave</label><input type="password" id="usuario_clave" placeholder="Mínimo 6 caracteres" autocomplete="new-password"></div>
+          <div><label>Rol</label>
+            <select id="usuario_rol">
+              <option value="administrador">Administrador</option>
+              <option value="operador">Operador</option>
+              <option value="consulta">Consulta</option>
+            </select></div>
+          <div><label>Estado</label>
+            <select id="usuario_estado">
+              <option value="activo">Activo</option>
+              <option value="inactivo">Inactivo</option>
+            </select></div>
         </div>
-
-        <div>
-          <label>Nombre completo</label>
-          <input type="text" id="usuario_nombre" placeholder="Nombre del usuario">
+        <label>Nota interna (opcional)</label>
+        <textarea id="usuario_observacion" placeholder="Ej.: atiende el turno de la tarde"></textarea>
+        <div class="acciones">
+          <button id="btnGuardarUsuario" type="button" onclick="guardarUsuarioAdmin()">Crear usuario</button>
+          <button id="btnNuevoUsuario" type="button" onclick="cerrarFormUsuario()" class="btn-secundario">Cancelar</button>
         </div>
-
-        <div>
-          <label>Clave</label>
-          <input type="password" id="usuario_clave" placeholder="Clave inicial">
-        </div>
-
-        <div>
-          <label>Rol</label>
-          <select id="usuario_rol">
-            <option value="administrador">Administrador</option>
-            <option value="operador">Operador</option>
-            <option value="consulta">Consulta</option>
-          </select>
-        </div>
-
-        <div>
-          <label>Estado</label>
-          <select id="usuario_estado">
-            <option value="activo">Activo</option>
-            <option value="inactivo">Inactivo</option>
-          </select>
-        </div>
-      </div>
-
-      <label>Observación</label>
-      <textarea id="usuario_observacion" placeholder="Observación interna"></textarea>
-
-      <div class="acciones">
-        <button id="btnGuardarUsuario" onclick="guardarUsuarioAdmin()">Crear Usuario</button>
-        <button id="btnNuevoUsuario" onclick="limpiarFormularioUsuario()" class="btn-secundario">Limpiar Formulario</button>
-        <button onclick="cargarUsuariosAdmin()" class="btn-secundario">Recargar Lista</button>
       </div>
 
       <div id="mensajeUsuarios"></div>
 
-      <h3>Usuarios Registrados</h3>
-
-      <div class="buscador">
-        <label>Buscar usuario</label>
-        <input type="text" id="buscarUsuarioAdmin" placeholder="Buscar por usuario, nombre o rol" oninput="filtrarUsuariosAdmin()">
+      <div class="usuarios-barra">
+        <input type="search" id="buscarUsuarioAdmin" placeholder="Buscar por usuario, nombre o rol" oninput="filtrarUsuariosAdmin()" aria-label="Buscar usuario">
+        <div class="filtros-admin">
+          <button type="button" class="activo" onclick="filtrarUsuariosPorEstado('todos', this)">Todos</button>
+          <button type="button" onclick="filtrarUsuariosPorEstado('activo', this)">Activos</button>
+          <button type="button" onclick="filtrarUsuariosPorEstado('inactivo', this)">Inactivos</button>
+        </div>
       </div>
 
-      <div class="filtros-admin">
-        <button class="activo" onclick="filtrarUsuariosPorEstado('todos', this)">Todos</button>
-        <button onclick="filtrarUsuariosPorEstado('activo', this)">Activos</button>
-        <button onclick="filtrarUsuariosPorEstado('inactivo', this)">Inactivos</button>
-      </div>
-
-      <div class="tabla-contenedor">
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Usuario</th>
-              <th>Nombre</th>
-              <th>Rol</th>
-              <th>Estado</th>
-              <th>Último acceso</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-          <tbody id="tablaUsuariosAdmin">
-            <tr>
-              <td colspan="7">Cargando usuarios...</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <div id="tablaUsuariosAdmin" class="lista-usuarios"><p class="m-vacio">Cargando usuarios…</p></div>
     </section>
 
 
@@ -1835,7 +1786,7 @@
     catImagenNombre = "";
     catImagenTipo = "";
 
-    document.getElementById("tituloFormularioCategoria").innerText = "Editar Categoría";
+    document.getElementById("tituloFormularioCategoria").innerText = "Editar categoría";
     document.getElementById("btnGuardarCategoria").innerText = "Actualizar Categoría";
     document.getElementById("modoCategoriaTexto").className = "modo-edicion";
     document.getElementById("modoCategoriaTexto").innerText = "Editando categoría: " + (categoria.nombre || "");
@@ -1978,10 +1929,10 @@
     catImagenNombre = "";
     catImagenTipo = "";
 
-    document.getElementById("tituloFormularioCategoria").innerText = "Agregar Categoría";
-    document.getElementById("btnGuardarCategoria").innerText = "Guardar Categoría";
+    document.getElementById("tituloFormularioCategoria").innerText = "Agregar categoría";
+    document.getElementById("btnGuardarCategoria").innerText = "Guardar categoría";
     document.getElementById("modoCategoriaTexto").className = "modo-creacion";
-    document.getElementById("modoCategoriaTexto").innerText = "Nueva categoría: complete los datos y presione Guardar Categoría.";
+    document.getElementById("modoCategoriaTexto").innerText = "Nueva categoría: complete los datos y presione Guardar categoría.";
   }
 
 
@@ -2656,14 +2607,14 @@
     const tbody = document.getElementById("tablaUsuariosAdmin");
     if (!tbody) return;
 
-    tbody.innerHTML = '<tr><td colspan="7">Cargando usuarios...</td></tr>';
+    tbody.innerHTML = '<p class="m-vacio">Cargando usuarios…</p>';
 
     try {
       const res = await fetch(API_URL + "?accion=usuariosAdmin");
       const json = await res.json();
 
       if (!json.ok) {
-        tbody.innerHTML = '<tr><td colspan="7">No se pudieron cargar usuarios.</td></tr>';
+        tbody.innerHTML = '<p class="m-vacio">No se pudieron cargar los usuarios.</p>';
         mostrarMensaje("mensajeUsuarios", json.mensaje || "Error al cargar usuarios.", "error");
         return;
       }
@@ -2672,46 +2623,34 @@
       renderizarUsuariosAdmin(usuariosAdminGlobal);
 
     } catch (error) {
-      tbody.innerHTML = '<tr><td colspan="7">Error al conectar con el servidor.</td></tr>';
+      tbody.innerHTML = '<p class="m-vacio">No se pudo conectar. Revise su internet.</p>';
       mostrarMensaje("mensajeUsuarios", "Error al cargar usuarios.", "error");
       console.error(error);
     }
   }
 
   function renderizarUsuariosAdmin(usuarios) {
-    const tbody = document.getElementById("tablaUsuariosAdmin");
-    tbody.innerHTML = "";
-
-    if (!usuarios || usuarios.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="7">No hay usuarios registrados.</td></tr>';
-      return;
-    }
-
-    usuarios.forEach(u => {
-      const estadoClase = String(u.estado || "").toLowerCase() === "activo" ? "estado-activo" : "estado-oculto";
-
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td>${esc(u.id_usuario || '')}</td>
-        <td><strong>${esc(u.usuario || '')}</strong></td>
-        <td>${esc(u.nombre || '')}</td>
-        <td><span class="rol-badge">${esc(u.rol || '')}</span></td>
-        <td><span class="estado ${estadoClase}">${esc(u.estado || '')}</span></td>
-        <td>${esc(u.ultimo_acceso || '')}</td>
-        <td>
-          <button onclick="editarUsuarioAdmin('${idSeguro(u.id_usuario)}')">Editar</button>
-          ${
-            String(u.estado || "").toLowerCase() === "activo"
-              ? `<button onclick="cambiarEstadoUsuarioAdmin('${idSeguro(u.id_usuario)}', 'inactivo')" class="btn-secundario">Desactivar</button>`
-              : `<button onclick="cambiarEstadoUsuarioAdmin('${idSeguro(u.id_usuario)}', 'activo')" class="btn-ok">Activar</button>`
-          }
-          <button onclick="cambiarClaveUsuarioAdmin('${idSeguro(u.id_usuario)}')" class="btn-secundario">Cambiar clave</button>
-        </td>
-      `;
-
-      tbody.appendChild(tr);
-    });
+    const caja = document.getElementById("tablaUsuariosAdmin");
+    if (!usuarios || usuarios.length === 0) { caja.innerHTML = '<p class="m-vacio">No hay usuarios con ese filtro.</p>'; return; }
+    const ROL = { administrador: "Administrador", admin: "Administrador", operador: "Operador", consulta: "Consulta" };
+    const fechaBonita = f => { if (!f) return "Nunca entró"; const d = new Date(f); return isNaN(d) ? esc(f) : "Último acceso: " + d.toLocaleDateString("es-EC", { day: "numeric", month: "short" }) + " · " + d.toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit" }); };
+    caja.innerHTML = usuarios.map(u => {
+      const activo = String(u.estado || "").toLowerCase() === "activo", id = idSeguro(u.id_usuario);
+      const nom = String(u.nombre || u.usuario || "?").trim();
+      return `<div class="usuario-tarjeta${activo ? "" : " apagado"}">
+        <div class="u-avatar" aria-hidden="true">${esc(nom.charAt(0).toUpperCase())}</div>
+        <div class="u-datos"><b>${esc(nom)}</b><span>@${esc(u.usuario || "")} · ${esc(ROL[String(u.rol || "").toLowerCase()] || u.rol || "")}</span>
+          <small>${activo ? fechaBonita(u.ultimo_acceso) : "Desactivado: no puede entrar"}</small></div>
+        <div class="u-acciones">
+          <button type="button" class="btn-secundario" onclick="editarUsuarioAdmin('${id}')">Editar</button>
+          <button type="button" class="btn-secundario" onclick="cambiarClaveUsuarioAdmin('${id}')">Cambiar clave</button>
+          ${activo ? `<button type="button" class="btn-secundario u-peligro" onclick="cambiarEstadoUsuarioAdmin('${id}', 'inactivo')">Desactivar</button>`
+                   : `<button type="button" class="btn-secundario" onclick="cambiarEstadoUsuarioAdmin('${id}', 'activo')">Activar</button>`}
+        </div></div>`;
+    }).join("");
   }
+  function abrirFormUsuario() { limpiarFormularioUsuario(); document.getElementById("formUsuario").classList.remove("oculto"); document.getElementById("usuario_usuario").focus(); }
+  function cerrarFormUsuario() { limpiarFormularioUsuario(); document.getElementById("formUsuario").classList.add("oculto"); }
 
   function filtrarUsuariosPorEstado(estado, boton) {
     filtroUsuariosActual = estado;
@@ -2790,8 +2729,8 @@
         return;
       }
 
-      mostrarMensaje("mensajeUsuarios", idUsuario ? "Cambios del usuario guardados correctamente." : "Usuario creado correctamente.", "ok");
-      limpiarFormularioUsuario();
+      mostrarMensaje("mensajeUsuarios", idUsuario ? "Cambios guardados ✓" : "Usuario creado ✓ Ya puede entrar con su clave.", "ok");
+      cerrarFormUsuario();
       await cargarUsuariosAdmin();
 
     } catch (error) {
@@ -2816,13 +2755,12 @@
     document.getElementById("usuario_estado").value = u.estado || "activo";
     document.getElementById("usuario_observacion").value = u.observacion || "";
 
-    document.getElementById("tituloFormularioUsuario").innerText = "Editando usuario: " + (u.usuario || "");
-    document.getElementById("btnGuardarUsuario").innerText = "Guardar Cambios";
-    document.getElementById("btnNuevoUsuario").innerText = "Cancelar Edición / Nuevo Usuario";
-    document.getElementById("modoUsuarioTexto").className = "modo-usuario-edicion";
-    document.getElementById("modoUsuarioTexto").innerText = "Modo edición: estás modificando un usuario existente.";
-
-    document.getElementById("seccionUsuarios").scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById("tituloFormularioUsuario").innerText = "Editar a " + (u.nombre || u.usuario || "");
+    document.getElementById("btnGuardarUsuario").innerText = "Guardar cambios";
+    document.getElementById("btnNuevoUsuario").innerText = "Cancelar";
+    document.getElementById("modoUsuarioTexto").innerText = "Deja la clave vacía para no cambiarla.";
+    document.getElementById("formUsuario").classList.remove("oculto");
+    document.getElementById("formUsuario").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function limpiarFormularioUsuario() {
@@ -2834,11 +2772,10 @@
     document.getElementById("usuario_estado").value = "activo";
     document.getElementById("usuario_observacion").value = "";
 
-    document.getElementById("tituloFormularioUsuario").innerText = "Nuevo Usuario";
-    document.getElementById("btnGuardarUsuario").innerText = "Crear Usuario";
-    document.getElementById("btnNuevoUsuario").innerText = "Limpiar Formulario";
-    document.getElementById("modoUsuarioTexto").className = "modo-usuario-creacion";
-    document.getElementById("modoUsuarioTexto").innerText = "Modo creación: estás creando un usuario nuevo.";
+    document.getElementById("tituloFormularioUsuario").innerText = "Nuevo usuario";
+    document.getElementById("btnGuardarUsuario").innerText = "Crear usuario";
+    document.getElementById("btnNuevoUsuario").innerText = "Cancelar";
+    document.getElementById("modoUsuarioTexto").innerText = "Crea su acceso con una clave inicial. Podrá cambiarla después.";
   }
 
   async function cambiarEstadoUsuarioAdmin(idUsuario, estado) {

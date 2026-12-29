@@ -165,7 +165,7 @@
   }
   function slotFoto(tipo, i, campo, url, etiqueta) {
     var f = foto(url);
-    return '<label class="slot-portada ' + campo + '">' + (f ? '<img src="' + esc(f) + '" alt="">' : '<span>+ ' + etiqueta + '</span>') + '<small>' + etiqueta + '</small>' +
+    return '<label class="slot-portada ' + campo + '">' + (f ? '<img src="' + esc(f) + '" alt="">' : '<span>+ Subir foto</span>') + '<small>' + etiqueta + '</small>' +
       '<input type="file" accept="image/*" data-subir="' + tipo + '" data-i="' + i + '" data-campo="' + campo + '"></label>';
   }
   function pintarPortadas() {
@@ -175,7 +175,7 @@
         (i ? '<button type="button" class="btn-secundario mini-btn" data-p-mover="' + i + '" data-d="-1">↑</button>' : '') +
         (i < portadas.length - 1 ? '<button type="button" class="btn-secundario mini-btn" data-p-mover="' + i + '" data-d="1">↓</button>' : '') +
         '<button type="button" class="btn-secundario mini-btn" data-p-quitar="' + i + '">✕</button></span></div>' +
-        '<div class="portada-fotos">' + slotFoto('portada', i, 'cel', p.cel, 'Celular (vertical)') + slotFoto('portada', i, 'pc', p.pc, 'Computadora (horizontal)') + '</div>' +
+        '<div class="portada-fotos">' + slotFoto('portada', i, 'cel', p.cel, 'Celular') + slotFoto('portada', i, 'pc', p.pc, 'Computadora') + '</div>' +
         '<label>Título</label><input type="text" maxlength="60" data-p-campo="titulo" data-i="' + i + '" value="' + esc(p.titulo || '') + '" placeholder="Ej.: Nueva colección">' +
         '<label>Texto</label><input type="text" maxlength="120" data-p-campo="subtitulo" data-i="' + i + '" value="' + esc(p.subtitulo || '') + '" placeholder="Ej.: Moda para hombre y mujer">' +
         '<div class="grid"><div><label>Botón</label><input type="text" maxlength="30" data-p-campo="boton" data-i="' + i + '" value="' + esc(p.boton || 'Ver catálogo') + '"></div>' +
