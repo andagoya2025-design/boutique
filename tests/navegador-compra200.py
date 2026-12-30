@@ -30,7 +30,7 @@ with sync_playwright() as p:
     pg.click('#confirmar'); pg.wait_for_timeout(200)
     ok('nombre' in pg.text_content('#errorCompra'), 'pide nombre')
     pg.fill('#cNombre', 'Ana López'); pg.fill('#cTelefono', '0991234567')
-    pg.click('.opcion:has-text("Envío a domicilio")'); pg.select_option('#cZona', 'Guayaquil Norte'); pg.fill('#cDireccion', 'Av. 9 de Octubre 100')
+    pg.click('.opcion:has-text("Envío a domicilio")'); pg.click('.zona-op:has-text("Guayaquil Norte")'); pg.fill('#cDireccion', 'Av. 9 de Octubre 100')
     ok(pg.text_content('#tEnvio') == '$3.00' and pg.text_content('#tTotal') == '$18.90', 'envío $3 → total $18.90: ' + pg.text_content('#tTotal'))
     pg.fill('#cCupon', 'urbana10'); pg.click('#aplicarCupon'); pg.wait_for_timeout(200)
     ok(pg.text_content('#tDescuento') == '−$1.59' and pg.text_content('#tTotal') == '$17.31', 'cupón URBANA10 −10 %: ' + pg.text_content('#tTotal'))

@@ -411,3 +411,9 @@ body:not(.con-menu) > main { margin: 0 !important; width: 100% !important; }
 .ped-ubic-nota { display: block; color: var(--p-suave, #6b6b76); font-size: 12.5px; margin-top: 2px; }
 .ped-mapa { flex: none; display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--p-oro, #c9a227); color: #5c4a10; background: #fffaf0; font-size: 13px; font-weight: 600; text-decoration: none; }
 .ped-mapa:hover { background: #fff3d6; }
+
+/* 2.9.1 · Ordenar zonas y aviso de cuentas */
+.orden-fila { display: flex; gap: 6px; align-self: end; }
+.btn-orden { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #ddd6c8; background: #fff; color: #2a2a30; font: inherit; font-size: 14px; cursor: pointer; }
+.btn-orden:disabled { opacity: .35; cursor: default; }
+.aviso-cuentas { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; background: #fff7e6; border: 1px solid #f0d9a6; color: #5c4a10; font-size: 14px; line-height: 1.45; }

@@ -24,7 +24,7 @@ def abrir(b, ancho, geo=True):
 def llenar(pg):
     pg.fill('#cNombre', 'María López'); pg.fill('#cTelefono', '0991234567')
     pg.check('[name="entrega"][value="envio"]', force=True); pg.wait_for_timeout(200)
-    pg.select_option('#cZona', index=1)
+    pg.locator('.zona-op').first.click()
 def pedido(pg):
     n = pg.evaluate("localStorage.getItem('boutique_num_muestra')")
     return pg.evaluate("n => JSON.parse(localStorage.getItem('boutique_pedido_muestra_' + String(n).padStart(4,'0')) || 'null')", n)

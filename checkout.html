@@ -12,11 +12,11 @@
   <link rel="apple-touch-icon" href="icono-192.png">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://drive.google.com">
-  <link rel="stylesheet" href="css/tienda.css?v=2.9.0">
-  <script src="js/config.js?v=2.9.0"></script>
-  <script src="js/licencia.js?v=2.9.0" data-rol="publico" data-producto="Boutique" data-version="2.9.0"></script>
-  <script src="js/tienda.js?v=2.9.0"></script>
-  <script src="js/mapa.js?v=2.9.0" defer></script>
+  <link rel="stylesheet" href="css/tienda.css?v=2.9.1">
+  <script src="js/config.js?v=2.9.1"></script>
+  <script src="js/licencia.js?v=2.9.1" data-rol="publico" data-producto="Boutique" data-version="2.9.1"></script>
+  <script src="js/tienda.js?v=2.9.1"></script>
+  <script src="js/mapa.js?v=2.9.1" defer></script>
 </head>
 <body data-titulo="Finalizar compra" class="pagina-compra">
   <header class="barra">
@@ -58,7 +58,7 @@
               </div>
               <div id="ubicZona" aria-live="polite"></div>
             </div>
-            <label class="campo"><span>Zona de envío</span><select id="cZona"></select></label>
+            <div class="campo zona-campo"><span>Zona de envío</span><select id="cZona" class="oculto" aria-hidden="true" tabindex="-1"></select><div class="zonas-lista" id="zonasLista" role="radiogroup" aria-label="Zona de envío"></div></div>
             <label class="campo"><span>Dirección</span><input id="cDireccion" autocomplete="street-address" maxlength="160" placeholder="Calle, número, manzana, villa…"></label>
             <label class="campo"><span>Referencia (opcional)</span><input id="cReferencia" maxlength="120" placeholder="Ej.: frente al parque, portón negro"></label>
           </div>
@@ -185,6 +185,20 @@
     caja.innerHTML = lugar ? '<div class="retiro-info"><span><b>' + esc(conf.nombre_tienda || 'La tienda') + '</b><br>' + esc(lugar) + (conf.horario ? '<br><small>' + esc(conf.horario) + '</small>' : '') + '</span><a class="boton boton-linea-osc chico" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(lugar) + '">Cómo llegar</a></div>' : '';
   }
 
+  /* 2.9.1 · Zonas como tarjetas (nombre, tiempo y costo alineados), en el orden que el dueño pone en el panel. El select oculto sigue siendo la fuente. */
+  function pintarZonas() {
+    var sel = document.getElementById('cZona'), g = Number(conf.envio_gratis_desde) || 0, gratisYa = g > 0 && subtotal() >= g;
+    document.getElementById('zonasLista').innerHTML = zonas().filter(function (z) { return z && z.nombre; }).map(function (z) {
+      var costo = gratisYa || !Number(z.costo) ? 'Gratis' : T.dinero(z.costo);
+      return '<label class="zona-op"><input type="radio" name="zonaElegida" value="' + esc(z.nombre) + '"' + (sel.value === z.nombre ? ' checked' : '') + '>' +
+        '<span class="zona-caja"><b>' + esc(z.nombre) + '</b>' + (z.tiempo ? '<small>Llega en ' + esc(z.tiempo) + '</small>' : '') + '<em' + (costo === 'Gratis' ? ' class="verde"' : '') + '>' + costo + '</em></span></label>';
+    }).join('');
+  }
+  document.addEventListener('change', function (e) {
+    if (e.target.name !== 'zonaElegida') return;
+    var sel = document.getElementById('cZona'); sel.value = e.target.value; sel.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+
   function subtotal() { return T.totalCarrito(); }
   function entrega() { var r = document.querySelector('[name="entrega"]:checked'); return r ? r.value : ''; }
   function pago() { var r = document.querySelector('[name="pago"]:checked'); return r ? r.value : ''; }
@@ -208,6 +222,7 @@
     if (zonas().length) ops.push(['envio', 'Envío a domicilio', 'Elige tu zona', Number(conf.envio_gratis_desde) > 0 ? 'Gratis desde ' + T.dinero(conf.envio_gratis_desde) : '']);
     document.getElementById('opcionesEntrega').innerHTML = ops.map(function (o, i) { return opcion('entrega', o[0], o[1], o[2], o[3], i === 0 && ops.length === 1 || d.entrega === o[0]); }).join('') || '<p class="nota-pedido">La tienda aún no configuró la entrega. Escríbenos por WhatsApp.</p>';
     document.getElementById('cZona').innerHTML = '<option value="">Elige tu zona…</option>' + zonas().map(function (z) { return '<option value="' + esc(z.nombre) + '"' + (d.zona === z.nombre ? ' selected' : '') + '>' + esc(z.nombre) + ' · ' + (Number(z.costo) ? T.dinero(z.costo) : 'Gratis') + (z.tiempo ? ' · ' + esc(z.tiempo) : '') + '</option>'; }).join('');
+    pintarZonas();
     document.getElementById('resumenItems').innerHTML = l.map(function (x) { return '<li><img src="' + esc(T.mediana(x.foto || '')) + '" alt="" width="52" height="65" onerror="this.style.visibility=\'hidden\'"><div><b>' + esc(x.nombre) + '</b><small>' + esc([x.talla ? 'Talla ' + x.talla : '', x.color].filter(Boolean).join(' · ')) + ' · ×' + x.cantidad + '</small></div><span>' + T.dinero(x.precio * x.cantidad) + '</span></li>'; }).join('');
     pintarPago(); cambioEntrega(); totales();
   }
@@ -246,7 +261,7 @@
   }
   function error(texto, campo) {
     var e = document.getElementById('errorCompra'); e.textContent = texto; e.classList.toggle('oculto', !texto);
-    var mapa = { cliente: 'cNombre', telefono: 'cTelefono', zona: 'cZona', direccion: 'cDireccion', cupon: 'cCupon', entrega: 'opcionesEntrega', pago: 'opcionesPago' };
+    var mapa = { cliente: 'cNombre', telefono: 'cTelefono', zona: 'zonasLista', direccion: 'cDireccion', cupon: 'cCupon', entrega: 'opcionesEntrega', pago: 'opcionesPago' };
     if (campo && mapa[campo]) { var el = document.getElementById(mapa[campo]); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); if (el.focus) try { el.focus({ preventScroll: true }); } catch (x) {} }
   }
 
@@ -295,15 +310,28 @@
           items: l.map(function (x) { return { id: x.id, nombre: x.nombre, talla: x.talla, color: x.color, cantidad: x.cantidad, subtotal: x.precio * x.cantidad }; }) };
         T.guardarLS('boutique_pedido_muestra_' + r.numero, { numero: r.numero, fecha: new Date().toISOString(), estado: 'nuevo', cliente: nombre, items: r.items, subtotal: r.subtotal, descuento: r.descuento, cupon: cuponOk, costo_envio: env, total: r.total, entrega: e, zona: z, direccion: dir, referencia: refEnvio, pago: pg, comprobante: false, guia: '', historial: [{ estado: 'nuevo', fecha: new Date().toISOString() }], cuentas: r.cuentas, tienda: { nombre: conf.nombre_tienda, direccion: conf.direccion, ciudad: conf.ciudad, horario: conf.horario } });
       } else {
-        var ctrl = typeof AbortController === 'function' ? new AbortController() : null, reloj = setTimeout(function () { if (ctrl) ctrl.abort(); }, 20000);
-        r = await (await fetch(window.BOUTIQUE_API, { method: 'POST', body: JSON.stringify(datos), signal: ctrl ? ctrl.signal : undefined })).json();
-        clearTimeout(reloj);
+        /* 2.9.1 · 45 s (Google a veces tarda en despertar) y la causa real del fallo, sin culpar al internet cuando no es eso. */
+        var ctrl = typeof AbortController === 'function' ? new AbortController() : null, reloj = setTimeout(function () { if (ctrl) ctrl.abort(); }, 45000), resp, crudo;
+        try { resp = await fetch(window.BOUTIQUE_API, { method: 'POST', body: JSON.stringify(datos), signal: ctrl ? ctrl.signal : undefined }); }
+        catch (x) { clearTimeout(reloj); throw { tipo: x && x.name === 'AbortError' ? 'tarde' : 'red' }; }
+        crudo = await resp.text(); clearTimeout(reloj);
+        try { r = JSON.parse(crudo); } catch (x) { throw { tipo: 'servidor', detalle: 'HTTP ' + resp.status + ' · ' + crudo.slice(0, 80) }; }
       }
       if (!r.ok) { error(r.mensaje || 'No pudimos enviar tu pedido.', r.campo); return; }
       var mis = T.leerLS('boutique_mis_pedidos') || []; mis.unshift({ n: r.numero, c: r.codigo, t: r.total, f: Date.now(), x: window.BOUTIQUE_X || '', m: T.MUESTRA || '' }); T.guardarLS('boutique_mis_pedidos', mis.slice(0, 20));
       T.guardarCarrito([]);
-      hecho(r, pg, nombre, e === 'envio' && ubic && ubic.fuente === 'whatsapp');
-    } catch (x) { error('No pudimos conectar. Revisa tu internet e intenta de nuevo. Tu pedido sigue guardado aquí.'); }
+      try { hecho(r, pg, nombre, e === 'envio' && ubic && ubic.fuente === 'whatsapp'); }
+      catch (x) { /* el pedido YA llegó: nunca decir que falló */ try { console.error('Boutique · pantalla final', x); } catch (y) {}
+        document.getElementById('compra').classList.add('oculto'); var h = document.getElementById('hecho'); h.classList.remove('oculto');
+        h.innerHTML = '<div class="hecho-caja"><div class="confirmado-ico">✓</div><h1>¡Pedido #' + esc(r.numero) + ' recibido!</h1><p class="nota-pedido grande-txt">Total <b>' + T.dinero(r.total) + '</b>.</p><a class="boton boton-oscuro ancho" href="' + esc(enlacePedido(r)) + '">Ver mi pedido</a></div>'; }
+    } catch (x) {
+      var tipo = x && x.tipo;
+      if (tipo === 'red') error('No pudimos conectar con la tienda. Revisa tu internet e intenta de nuevo. Tu pedido sigue guardado aquí.');
+      else if (tipo === 'tarde') error('La tienda tardó en responder. Antes de enviarlo otra vez, escríbenos por WhatsApp para confirmar si tu pedido llegó.');
+      else if (tipo === 'servidor') error('La tienda no pudo recibir el pedido en este momento. Intenta en un minuto o escríbenos por WhatsApp. (' + x.detalle + ')');
+      else error('Algo falló en esta página: ' + ((x && x.message) || x) + '. Escríbenos por WhatsApp y te ayudamos.');
+      try { console.error('Boutique · confirmar', x); } catch (y) {}
+    }
     finally { enviando = false; btn.disabled = false; btn.textContent = 'Confirmar pedido'; }
   }
 
