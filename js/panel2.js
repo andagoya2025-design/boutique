@@ -298,7 +298,13 @@
         '<ul class="pedido-items">' + x.items.map(function (it) { return '<li><span>' + esc(it.nombre) + esc([it.talla ? ' · ' + it.talla : '', it.color ? ' · ' + it.color : ''].join('')) + ' ×' + esc(it.cantidad) + '</span><b>' + dinero(it.subtotal) + '</b></li>'; }).join('') +
           (x.descuento ? '<li><span>Descuento</span><b>−' + dinero(x.descuento) + '</b></li>' : '') + (x.entrega === 'envio' ? '<li><span>Envío</span><b>' + (x.costo_envio ? dinero(x.costo_envio) : 'Gratis') + '</b></li>' : '') + '</ul>' +
         '<div class="pedido-total"><span>Total</span><b>' + dinero(x.total) + '</b></div>' +
-        (x.direccion ? '<div class="ped-direccion">' + ico('lugar') + '<span>' + esc(x.direccion) + (x.referencia ? ' · ' + esc(x.referencia) : '') + '</span></div>' : '') +
+        (x.direccion ? (function () { /* 2.9.0 · la ubicación del cliente viaja en la referencia */
+          var ref = String(x.referencia || ''), m = /https:\/\/\S+/.exec(ref), mapa = m ? m[0] : '', porWa = /Ubicación por WhatsApp/.test(ref);
+          var resto = ref.replace(mapa, '').replace('Ubicación por WhatsApp', '').replace(/\s*·\s*$/, '').replace(/^\s*·\s*/, '').trim();
+          return '<div class="ped-direccion">' + ico('lugar') + '<span>' + esc(x.direccion) + (resto ? ' · ' + esc(resto) : '') +
+            (porWa ? '<small class="ped-ubic-nota">El cliente manda su ubicación por WhatsApp</small>' : '') + '</span>' +
+            (mapa ? '<a class="ped-mapa" href="' + esc(mapa) + '" target="_blank" rel="noopener">Ver en el mapa</a>' : '') + '</div>';
+        })() : '') +
         (x.comprobante_url ? '<button type="button" class="ped-comprobante" data-comp="' + esc(x.numero) + '"><span class="comp-ico">' + ico('recibo') + '</span><span><b>Ver comprobante</b><br>Revisa que el monto sea ' + dinero(x.total) + '</span></button>' : '') +
         (x.guia ? '<div class="ped-direccion">' + ico('envio') + '<span>Guía: ' + esc(x.guia) + '</span></div>' : '') +
         (x.estado === 'verificado' && !retiro && cloud2() ? '<div class="ped-guia"><input type="text" maxlength="60" placeholder="Número de guía (opcional)" data-guia="' + esc(x.numero) + '"></div>' : '') +

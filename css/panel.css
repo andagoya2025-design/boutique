@@ -405,3 +405,9 @@ body:not(.con-menu) > main { margin: 0 !important; width: 100% !important; }
 .lic-texto { font-size: 14.5px; color: #3d3d47; line-height: 1.5; margin: 10px 0 0; }
 .lic-acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .lic-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border-radius: 12px; background: #1f9d55; color: #fff !important; font-weight: 700; text-decoration: none; font-size: 14.5px; }
+
+/* 2.9.0 · Ubicación del cliente en el pedido */
+.ped-direccion span { flex: 1; min-width: 0; }
+.ped-ubic-nota { display: block; color: var(--p-suave, #6b6b76); font-size: 12.5px; margin-top: 2px; }
+.ped-mapa { flex: none; display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--p-oro, #c9a227); color: #5c4a10; background: #fffaf0; font-size: 13px; font-weight: 600; text-decoration: none; }
+.ped-mapa:hover { background: #fff3d6; }

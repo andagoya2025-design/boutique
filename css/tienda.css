@@ -468,3 +468,42 @@ a:focus-visible, button:focus-visible { outline: 3px solid rgba(201, 162, 39, .5
 .impuesto-nota { display: block; font-size: 12.5px; color: var(--suave, #6b6b76); margin-top: 4px; letter-spacing: .01em; }
 .precio.grande + .impuesto-nota { margin-top: -2px; margin-bottom: 6px; }
 .pie-sri { color: #b3b3bd; }
+
+/* 2.9.0 · Ubicación de entrega (adaptado de MiPedido 3.1.89) */
+.ubic-bloque { margin: 4px 0 14px; }
+.ubic-titulo { display: block; font-size: 15px; margin-bottom: 10px; }
+.ubic-opciones { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.ubic-op { display: grid; grid-template-columns: 36px minmax(0, 1fr); grid-template-areas: "i t" "i s"; align-items: center; column-gap: 12px; text-align: left; min-height: 60px; padding: 10px 14px; border-radius: 14px; border: 1.5px solid var(--linea); background: #fff; color: var(--texto); font: inherit; cursor: pointer; transition: border-color .15s; }
+.ubic-op:hover { border-color: var(--oro); }
+.ubic-op:focus-visible { outline: 3px solid rgba(201, 162, 39, .35); outline-offset: 2px; }
+.ubic-op[aria-busy="true"] { opacity: .6; }
+.ubic-op .ubic-ico { grid-area: i; width: 36px; height: 36px; border-radius: 10px; background: var(--claro); display: grid; place-items: center; }
+.ubic-op .ubic-ico svg { width: 20px; height: 20px; fill: none; stroke: var(--texto); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ubic-op b { grid-area: t; font-size: 15px; } .ubic-op small { grid-area: s; color: var(--suave); font-size: 13px; }
+@media (min-width: 620px) {
+  .ubic-opciones { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ubic-op { grid-template-columns: 1fr; grid-template-areas: "i" "t" "s"; justify-items: center; text-align: center; row-gap: 4px; padding: 14px 8px; }
+}
+.ubic-lista { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 14px; line-height: 1.45; }
+.ubic-lista span { flex: 1; min-width: 0; }
+.boton.chico { min-height: 40px; padding: 0 14px; font-size: 14px; }
+.ubic-error { margin-top: 10px; text-align: left; line-height: 1.5; }
+.ubic-pegar { margin-top: 10px; padding: 14px; border: 1px dashed var(--linea); border-radius: 14px; background: #fcfbf8; }
+.ubic-pasos { margin: 0 0 10px; padding-left: 20px; font-size: 14px; line-height: 1.6; }
+.ubic-pegar-botones { display: flex; flex-wrap: wrap; gap: 8px; }
+.ubic-falta { text-align: left; margin: 14px 0 8px; }
+.mapa-caja { margin-top: 12px; height: 260px; border-radius: 14px; overflow: hidden; border: 1px solid var(--linea); }
+.mapa { position: relative; overflow: hidden; touch-action: none; cursor: grab; background: #e8e4dc; user-select: none; -webkit-user-select: none; }
+.mapa.moviendo { cursor: grabbing; }
+.mapa-capa { position: absolute; inset: 0; }
+.mapa-capa img { position: absolute; left: 0; top: 0; width: 256px; height: 256px; max-width: none; }
+.mapa-pin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%); font-size: 38px; pointer-events: none; filter: drop-shadow(0 4px 4px rgba(0,0,0,.35)); transition: transform .15s; }
+.mapa.moviendo .mapa-pin { transform: translate(-50%, -118%); }
+.mapa-pin::after { content: ""; position: absolute; left: 50%; bottom: -4px; width: 12px; height: 5px; margin-left: -6px; border-radius: 50%; background: rgba(0,0,0,.3); }
+.mapa-zoom { position: absolute; right: 10px; top: 10px; display: grid; gap: 6px; }
+.mapa-zoom button { width: 40px; height: 40px; border-radius: 12px; border: 0; background: #fff; color: var(--texto); font-size: 20px; font-weight: 800; box-shadow: var(--sombra); cursor: pointer; }
+.mapa-ayuda { position: absolute; left: 10px; right: 60px; bottom: 10px; background: rgba(17,18,20,.78); color: #fff; font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 10px; pointer-events: none; }
+.mapa-credito { position: absolute; right: 6px; bottom: 4px; font-size: 10px; color: #333; background: rgba(255,255,255,.75); padding: 1px 5px; border-radius: 6px; text-decoration: none; }
+.mapa-error:not([hidden]) { position: absolute; z-index: 2; top: 8px; left: 8px; right: 60px; padding: 8px 10px; border-radius: 10px; background: #fff; font-size: 12px; line-height: 1.4; border: 1px solid var(--linea); pointer-events: none; }
+.retiro-info { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--claro); font-size: 14px; line-height: 1.45; }
+.retiro-info span { flex: 1; min-width: 0; } .retiro-info small { color: var(--suave); }

@@ -12,10 +12,11 @@
   <link rel="apple-touch-icon" href="icono-192.png">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://drive.google.com">
-  <link rel="stylesheet" href="css/tienda.css?v=2.8.1">
-  <script src="js/config.js?v=2.8.1"></script>
-  <script src="js/licencia.js?v=2.8.1" data-rol="publico" data-producto="Boutique" data-version="2.8.1"></script>
-  <script src="js/tienda.js?v=2.8.1"></script>
+  <link rel="stylesheet" href="css/tienda.css?v=2.9.0">
+  <script src="js/config.js?v=2.9.0"></script>
+  <script src="js/licencia.js?v=2.9.0" data-rol="publico" data-producto="Boutique" data-version="2.9.0"></script>
+  <script src="js/tienda.js?v=2.9.0"></script>
+  <script src="js/mapa.js?v=2.9.0" defer></script>
 </head>
 <body data-titulo="Finalizar compra" class="pagina-compra">
   <header class="barra">
@@ -46,7 +47,17 @@
         <section class="caja-paso" id="pasoEntrega">
           <h2><span class="num">2</span>Entrega</h2>
           <div class="opciones" id="opcionesEntrega"></div>
+          <div id="camposRetiro" class="oculto"></div>
           <div id="camposEnvio" class="oculto">
+            <div class="ubic-bloque">
+              <b class="ubic-titulo">¿Dónde te lo llevamos?</b>
+              <div class="ubic-opciones">
+                <button class="ubic-op" type="button" id="btnGps"><span class="ubic-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg></span><b>Usar mi ubicación</b><small>La más exacta</small></button>
+                <button class="ubic-op" type="button" id="btnPegar"><span class="ubic-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4.5h6V3H9zM9 10h6M9 14h6M9 18h4"/></svg></span><b>Pegar ubicación</b><small>Copiada de Google Maps</small></button>
+                <button class="ubic-op" type="button" id="btnUbicWa"><span class="ubic-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></span><b>Por WhatsApp</b><small>La mandas al terminar</small></button>
+              </div>
+              <div id="ubicZona" aria-live="polite"></div>
+            </div>
             <label class="campo"><span>Zona de envío</span><select id="cZona"></select></label>
             <label class="campo"><span>Dirección</span><input id="cDireccion" autocomplete="street-address" maxlength="160" placeholder="Calle, número, manzana, villa…"></label>
             <label class="campo"><span>Referencia (opcional)</span><input id="cReferencia" maxlength="120" placeholder="Ej.: frente al parque, portón negro"></label>
@@ -82,6 +93,97 @@
 (function () {
   'use strict';
   var T = window.Tienda, esc = T.esc, conf = {}, envioCosto = null, descuento = 0, cuponOk = '', enviando = false, cuponesMuestra = [];
+
+  /* 2.9.0 · Ubicación de entrega: adaptado de MiPedido (js/pedir.js 3.1.89 y js/comun.js). GPS con mapa movible, pegar enlace o mandarla por WhatsApp.
+     Sin cambiar el Cloud: el enlace viaja dentro de «referencia» (máx. 120). */
+  var ubic = null, mapa = null, ubicSolicitud = 0, errorUbic = '';
+  var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  function leerUbicacion() {
+    return new Promise(function (resolver) {
+      if (!navigator.geolocation) return resolver(null);
+      errorUbic = '';
+      function bien(pos) { resolver({ lat: Math.round(pos.coords.latitude * 1e6) / 1e6, lng: Math.round(pos.coords.longitude * 1e6) / 1e6, precision: Math.round(pos.coords.accuracy) }); }
+      navigator.geolocation.getCurrentPosition(bien, function (e) {
+        if (e && e.code === 1) { errorUbic = 'permiso'; return resolver(null); }
+        navigator.geolocation.getCurrentPosition(bien, function (e2) { errorUbic = e2 && e2.code === 1 ? 'permiso' : 'senal'; resolver(null); }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 120000 });
+      }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
+    });
+  }
+  function ayudaUbicacion() {
+    if (errorUbic === 'senal') return 'Tu teléfono no encontró la señal del GPS. Acércate a una ventana e inténtalo otra vez, o usa «Pegar ubicación».';
+    if (IOS) return '<b>En iPhone:</b><br>1) Ajustes → Privacidad y seguridad → <b>Localización</b>: activada.<br>2) Ahí mismo, baja a <b>Sitios web de Safari</b> → «Al usar la app».<br>3) Vuelve aquí y toca otra vez «Usar mi ubicación» → <b>Permitir</b>.';
+    return '<b>En Android:</b><br>1) Baja la barra de arriba y enciende <b>Ubicación</b>.<br>2) En Chrome toca el <b>candado</b> junto a la dirección → Permisos → Ubicación → <b>Permitir</b>.<br>3) Vuelve a tocar «Usar mi ubicación».';
+  }
+  function sacarEnlace(t) {
+    t = String(t || '');
+    var m = /https:\/\/[^\s"<>]+/.exec(t); if (m) return m[0].replace(/[.,;)]+$/, '');
+    var c = /-?\d{1,2}\.\d{3,}\s*,\s*-?\d{1,3}\.\d{3,}/.exec(t); return c ? c[0].replace(/\s/g, '') : '';
+  }
+  /* Saca el punto del enlace sin servidor (MiPedido lo hace en su Cloud); los enlaces cortos maps.app.goo.gl se guardan tal cual. */
+  function puntoDe(t) {
+    var s = decodeURIComponent(String(t || '')), m = /(?:@|[?&](?:q|query|ll|destination)=|^)(-?\d{1,2}\.\d{3,}),\s*(-?\d{1,3}\.\d{3,})/.exec(s) || /!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/.exec(s);
+    if (!m) return null; var lat = +m[1], lng = +m[2];
+    return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6 } : null;
+  }
+  async function leerCopiado() { try { return sacarEnlace(await navigator.clipboard.readText()); } catch (e) { return ''; } }
+  function vigente(sol) { return sol === ubicSolicitud && entrega() === 'envio'; }
+  function enlaceUbic() { if (!ubic) return ''; if (ubic.lat !== '' && ubic.lat != null) return 'https://maps.google.com/?q=' + ubic.lat + ',' + ubic.lng; return ubic.enlace || ''; }
+  function estadoUbic(html) { document.getElementById('ubicZona').innerHTML = html; }
+  function lineaLista(texto) { return '<div class="ubic-lista"><span>' + texto + '</span><button class="boton boton-linea-osc chico" type="button" id="btnQuitarUbic">Quitar</button></div>'; }
+  function mostrarMapa() {
+    if (mapa) { mapa.destruir(); mapa = null; }
+    estadoUbic('<div class="mapa-caja" id="mapaUbic"></div>' + lineaLista('✓ ' + (ubic.fuente === 'gps' && ubic.precision ? 'Ubicación lista (±' + ubic.precision + ' m). ' : 'Ubicación lista. ') + '¿No es tu puerta? Mueve el mapa.'));
+    if (window.BoutiqueMapa && window.BoutiqueMapa.mapa) mapa = window.BoutiqueMapa.mapa(document.getElementById('mapaUbic'), { lat: ubic.lat, lng: ubic.lng, zoom: 17, alMover: function (pt) { ubic.lat = pt.lat; ubic.lng = pt.lng; } });
+  }
+  function quitarUbicacion() { ubicSolicitud++; ubic = null; if (mapa) { mapa.destruir(); mapa = null; } estadoUbic(''); }
+  async function usarGps(btn) {
+    var sol = ++ubicSolicitud; btn.setAttribute('aria-busy', 'true');
+    estadoUbic('<p class="nota-pedido">Buscando tu ubicación… acepta el permiso si te lo pide.</p>');
+    var pos = await leerUbicacion(); btn.removeAttribute('aria-busy');
+    if (!vigente(sol)) return;
+    if (!pos) { estadoUbic('<div class="aviso-compra ubic-error">No pudimos tomar tu ubicación.<br>' + ayudaUbicacion() + '<br><br>Si no se puede, usa <b>«Pegar ubicación»</b> o <b>«Por WhatsApp»</b>, o escribe tu dirección.</div>'); return; }
+    ubic = { lat: pos.lat, lng: pos.lng, precision: pos.precision, fuente: 'gps' }; mostrarMapa();
+  }
+  function usarEnlace(enlace) {
+    var p = puntoDe(enlace);
+    if (p) { ubic = { lat: p.lat, lng: p.lng, fuente: 'enlace', enlace: enlace }; mostrarMapa(); return; }
+    ubic = { lat: '', lng: '', fuente: 'enlace', enlace: enlace }; if (mapa) { mapa.destruir(); mapa = null; }
+    estadoUbic(lineaLista('✓ Ubicación guardada. Quien entrega abrirá tu enlace.'));
+  }
+  async function pegarUbicacion() {
+    var sol = ++ubicSolicitud, enlace = await leerCopiado();
+    if (!vigente(sol)) return;
+    if (enlace) return usarEnlace(enlace);
+    if (mapa) { mapa.destruir(); mapa = null; }
+    estadoUbic('<div class="ubic-pegar"><ol class="ubic-pasos"><li>Abre <b>Google Maps</b> y toca el punto de tu casa.</li><li>Toca <b>Compartir</b> → <b>Copiar</b>.</li><li>Vuelve aquí y pega el enlace abajo.</li></ol>' +
+      '<label class="campo"><span>' + (IOS ? 'Mantén el dedo en el cuadro → Pegar' : 'Pega aquí el enlace') + '</span><input id="ubicDato" maxlength="400" placeholder="https://maps.app.goo.gl/…" autocomplete="off"></label>' +
+      '<div class="ubic-pegar-botones"><button class="boton boton-oscuro" type="button" id="ubicUsar">Usar esta ubicación</button><a class="boton boton-linea-osc" href="https://www.google.com/maps" target="_blank" rel="noopener">Abrir Google Maps</a><button class="boton boton-linea-osc" type="button" id="ubicCancelar">Cancelar</button></div></div>');
+    var inp = document.getElementById('ubicDato'); if (inp) inp.focus();
+  }
+  function porWhatsApp() {
+    ubicSolicitud++; ubic = { lat: '', lng: '', fuente: 'whatsapp', enlace: '' }; if (mapa) { mapa.destruir(); mapa = null; }
+    estadoUbic(lineaLista('💬 Al confirmar te sale el botón <b>«Enviar mi ubicación por WhatsApp»</b>. En el chat toca <b>📎 (o +) → Ubicación → Enviar mi ubicación actual</b>.'));
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('#btnGps, #btnPegar, #btnUbicWa, #btnQuitarUbic, #ubicUsar, #ubicCancelar'); if (!b) return;
+    if (b.id === 'btnGps') usarGps(b);
+    else if (b.id === 'btnPegar') pegarUbicacion();
+    else if (b.id === 'btnUbicWa') porWhatsApp();
+    else if (b.id === 'btnQuitarUbic' || b.id === 'ubicCancelar') quitarUbicacion();
+    else if (b.id === 'ubicUsar') { var d = sacarEnlace((document.getElementById('ubicDato') || {}).value); if (!d) { T.aviso('Pega el enlace completo (empieza con https://).'); return; } usarEnlace(d); }
+  });
+  /* Referencia + ubicación sin pasar de 120 letras (lo que guarda el Cloud). */
+  function referenciaConUbicacion(ref) {
+    var u = ubic && ubic.fuente === 'whatsapp' ? 'Ubicación por WhatsApp' : enlaceUbic();
+    if (!u) return ref;
+    var cabe = 120 - u.length - 3;
+    if (cabe < 1) return u.slice(0, 120);
+    return (ref ? ref.slice(0, cabe) + ' · ' : '') + u;
+  }
+  function pintarRetiro() {
+    var caja = document.getElementById('camposRetiro'), lugar = [conf.direccion, conf.ciudad].filter(Boolean).join(', ');
+    caja.innerHTML = lugar ? '<div class="retiro-info"><span><b>' + esc(conf.nombre_tienda || 'La tienda') + '</b><br>' + esc(lugar) + (conf.horario ? '<br><small>' + esc(conf.horario) + '</small>' : '') + '</span><a class="boton boton-linea-osc chico" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(lugar) + '">Cómo llegar</a></div>' : '';
+  }
 
   function subtotal() { return T.totalCarrito(); }
   function entrega() { var r = document.querySelector('[name="entrega"]:checked'); return r ? r.value : ''; }
@@ -122,6 +224,8 @@
   function cambioEntrega() {
     var e = entrega();
     document.getElementById('camposEnvio').classList.toggle('oculto', e !== 'envio');
+    document.getElementById('camposRetiro').classList.toggle('oculto', e !== 'retiro'); if (e === 'retiro') pintarRetiro();
+    if (e !== 'envio') ubicSolicitud++;
     pintarPago(); calcularEnvio();
   }
   function calcularEnvio() {
@@ -171,13 +275,16 @@
     if (telefono.length < 9) return error('Escribe tu número de WhatsApp completo.', 'telefono');
     if (!e) return error('Elige si retiras en la tienda o te lo enviamos.', 'entrega');
     if (e === 'envio' && !z) return error('Elige tu zona de envío.', 'zona');
-    if (e === 'envio' && dir.length < 5) return error('Escribe tu dirección de entrega.', 'direccion');
+    var conPunto = e === 'envio' && ubic && ubic.fuente !== 'whatsapp' && !!enlaceUbic();
+    if (e === 'envio' && dir.length < 5 && !conPunto) return error(ubic ? 'Escribe tu dirección (la ubicación la mandas luego por WhatsApp).' : 'Escribe tu dirección o marca tu ubicación.', 'direccion');
+    if (e === 'envio' && dir.length < 5) dir = 'Ubicación marcada en el mapa';
+    var refEnvio = e === 'envio' ? referenciaConUbicacion(ref) : ref;
     if (!pg) return error('Elige cómo vas a pagar.', 'pago');
     error('');
     T.guardarLS('boutique_cliente', { nombre: nombre, telefono: telefono, entrega: e, zona: z, direccion: dir, referencia: ref });
     var l = T.carrito(), btn = document.getElementById('confirmar');
     enviando = true; btn.disabled = true; btn.textContent = 'Enviando tu pedido…';
-    var datos = { accion: 'crearPedido', checkout: true, cliente: nombre, telefono: telefono, entrega: e, zona: z, direccion: dir, referencia: ref, pago: pg, cupon: cuponOk,
+    var datos = { accion: 'crearPedido', checkout: true, cliente: nombre, telefono: telefono, entrega: e, zona: z, direccion: dir, referencia: refEnvio, pago: pg, cupon: cuponOk,
       items: l.map(function (x) { return { id: x.id, talla: x.talla, color: x.color, cantidad: x.cantidad }; }) };
     try {
       var r;
@@ -186,7 +293,7 @@
         var st = subtotal(), env = envioCosto || 0;
         r = { ok: true, numero: String(n).padStart(4, '0'), codigo: 'muestra', subtotal: st, descuento: descuento, costo_envio: env, total: Math.max(0, st - descuento) + env, cuentas: pg === 'transferencia' ? cuentas() : [],
           items: l.map(function (x) { return { id: x.id, nombre: x.nombre, talla: x.talla, color: x.color, cantidad: x.cantidad, subtotal: x.precio * x.cantidad }; }) };
-        T.guardarLS('boutique_pedido_muestra_' + r.numero, { numero: r.numero, fecha: new Date().toISOString(), estado: 'nuevo', cliente: nombre, items: r.items, subtotal: r.subtotal, descuento: r.descuento, cupon: cuponOk, costo_envio: env, total: r.total, entrega: e, zona: z, direccion: dir, pago: pg, comprobante: false, guia: '', historial: [{ estado: 'nuevo', fecha: new Date().toISOString() }], cuentas: r.cuentas, tienda: { nombre: conf.nombre_tienda, direccion: conf.direccion, ciudad: conf.ciudad, horario: conf.horario } });
+        T.guardarLS('boutique_pedido_muestra_' + r.numero, { numero: r.numero, fecha: new Date().toISOString(), estado: 'nuevo', cliente: nombre, items: r.items, subtotal: r.subtotal, descuento: r.descuento, cupon: cuponOk, costo_envio: env, total: r.total, entrega: e, zona: z, direccion: dir, referencia: refEnvio, pago: pg, comprobante: false, guia: '', historial: [{ estado: 'nuevo', fecha: new Date().toISOString() }], cuentas: r.cuentas, tienda: { nombre: conf.nombre_tienda, direccion: conf.direccion, ciudad: conf.ciudad, horario: conf.horario } });
       } else {
         var ctrl = typeof AbortController === 'function' ? new AbortController() : null, reloj = setTimeout(function () { if (ctrl) ctrl.abort(); }, 20000);
         r = await (await fetch(window.BOUTIQUE_API, { method: 'POST', body: JSON.stringify(datos), signal: ctrl ? ctrl.signal : undefined })).json();
@@ -195,15 +302,17 @@
       if (!r.ok) { error(r.mensaje || 'No pudimos enviar tu pedido.', r.campo); return; }
       var mis = T.leerLS('boutique_mis_pedidos') || []; mis.unshift({ n: r.numero, c: r.codigo, t: r.total, f: Date.now(), x: window.BOUTIQUE_X || '', m: T.MUESTRA || '' }); T.guardarLS('boutique_mis_pedidos', mis.slice(0, 20));
       T.guardarCarrito([]);
-      hecho(r, pg, nombre);
+      hecho(r, pg, nombre, e === 'envio' && ubic && ubic.fuente === 'whatsapp');
     } catch (x) { error('No pudimos conectar. Revisa tu internet e intenta de nuevo. Tu pedido sigue guardado aquí.'); }
     finally { enviando = false; btn.disabled = false; btn.textContent = 'Confirmar pedido'; }
   }
 
   function enlacePedido(r) { var u = new URL('pedido.html', location.href); u.search = ''; u.searchParams.set('n', r.numero); u.searchParams.set('c', r.codigo); if (window.BOUTIQUE_X) u.searchParams.set('x', window.BOUTIQUE_X); if (T.MUESTRA) u.searchParams.set('muestra', T.MUESTRA); return u.toString(); }
-  function hecho(r, pg, nombre) {
+  function hecho(r, pg, nombre, ubicPorWa) {
     var link = enlacePedido(r);
-    var texto = 'Hola, soy ' + nombre + '. Hice el pedido #' + r.numero + ' en ' + (conf.nombre_tienda || 'la tienda') + ' por ' + T.dinero(r.total) + '. Mi pedido: ' + link;
+    var u = enlaceUbic() && ubic.fuente !== 'whatsapp' ? enlaceUbic() : '';
+    var texto = 'Hola, soy ' + nombre + '. Hice el pedido #' + r.numero + ' en ' + (conf.nombre_tienda || 'la tienda') + ' por ' + T.dinero(r.total) + '. Mi pedido: ' + link + (u ? '\nUbicación: ' + u : '');
+    var waUbic = ubicPorWa ? T.wa(conf.whatsapp, 'Hola, soy ' + nombre + '. Te envío mi ubicación para el pedido #' + r.numero + ' 👇') : '';
     var wa = T.wa(conf.whatsapp, texto);
     var cuentasHtml = (r.cuentas || []).map(function (c) {
       return '<div class="cuenta-banco"><b>' + esc(c.banco) + '</b><span>' + esc(c.tipo || 'Cuenta') + ' · <strong>' + esc(c.numero) + '</strong> <button type="button" class="copiar" data-copiar="' + esc(c.numero) + '">Copiar</button></span><small>' + esc(c.titular || '') + (c.cedula ? ' · C.I./RUC ' + esc(c.cedula) : '') + '</small></div>';
@@ -214,6 +323,8 @@
       (pg === 'transferencia' ? '<div class="paso-pago"><h2>1. Transfiere ' + T.dinero(r.total) + ' a:</h2>' + cuentasHtml + '<h2>2. Sube la foto del comprobante</h2>' +
         '<label class="boton boton-oro ancho subir-comp">Subir comprobante<input type="file" accept="image/*" id="compArchivo"></label><small class="nota-pedido" id="compInfo">También puedes subirlo después desde «Mi pedido».</small></div>'
         : '<p>' + (pg === 'contraentrega' ? 'Pagas al recibir tu pedido. Te escribimos para coordinar la entrega.' : 'Pagas cuando retiras en la tienda. Te avisamos cuando esté listo.') + '</p>') +
+      (ubicPorWa ? '<div class="aviso-compra ubic-falta">Falta tu ubicación. Toca el botón y en el chat elige <b>📎 (o +) → Ubicación → Enviar mi ubicación actual</b>.</div>' +
+        (waUbic ? '<a class="boton boton-wa ancho" href="' + esc(waUbic) + '" target="_blank" rel="noopener">' + T.ico('wa') + 'Enviar mi ubicación por WhatsApp</a>' : T.MUESTRA ? '<button type="button" class="boton boton-wa ancho" data-muestra-wa>' + T.ico('wa') + 'Enviar mi ubicación por WhatsApp</button>' : '') : '') +
       '<div class="hecho-botones"><a class="boton boton-oscuro ancho" href="' + esc(link) + '">Ver mi pedido</a>' +
       (wa ? '<a class="boton boton-wa ancho" href="' + esc(wa) + '" target="_blank" rel="noopener">' + T.ico('wa') + 'Avisar por WhatsApp</a>' : T.MUESTRA ? '<button type="button" class="boton boton-wa ancho" data-muestra-wa>' + T.ico('wa') + 'Avisar por WhatsApp</button>' : '') + '</div>' +
       '<small class="nota-pedido">Guarda este enlace para ver cómo va tu pedido. También lo encuentras en esta misma página de la tienda.</small></div>';
