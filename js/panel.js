@@ -19,8 +19,8 @@
   function foto(u, w) { return u ? convertirImagenDrive(u) || u : ''; }
   function dinero(n) { return '$' + (Number(n) || 0).toFixed(2); }
 
-  async function subir(archivo, info) {
-    var f = await achicarFoto(archivo);
+  async function subir(archivo, info, grande) {
+    var f = await achicarFoto(archivo, grande);
     if (info) info.textContent = 'Subiendo · ' + tamano(f.despues) + '…';
     var res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ accion: 'subirImagen', imagen_base64: f.base64, imagen_tipo: f.tipo, imagen_nombre: f.nombre }) });
     var j = await res.json();
@@ -214,7 +214,7 @@
     var info = $((tipo === 'portada' ? 'infoPortada' : 'infoLook') + i);
     try {
       info.textContent = 'Achicando la foto…';
-      var r = await subir(inp.files[0], info);
+      var r = await subir(inp.files[0], info, tipo === 'portada' || tipo === 'look');
       (tipo === 'portada' ? portadas : looks)[i][campo] = r.url;
       if (tipo === 'portada') pintarPortadas(); else pintarLooks();
       info = $((tipo === 'portada' ? 'infoPortada' : 'infoLook') + i); if (info) info.textContent = '✓ Foto lista · ' + tamano(r.f.despues) + '. Recuerde guardar.';

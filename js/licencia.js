@@ -70,7 +70,7 @@
       }
       cuerpo.appendChild(d);
       var b = document.getElementById('iasynLicOtraVez'); if (b) b.onclick = function () { b.textContent = 'Revisando…'; consultar(true); };
-      /* 2.6.3 · Con la licencia pausada, el negocio igual puede entrar a ver y descargar lo suyo (pedidos, clientes, prendas). */
+      /* 2.7.0 · Con la licencia pausada, el negocio igual puede entrar a ver y descargar lo suyo (pedidos, clientes, prendas). */
       var v = document.getElementById('iasynLicVer'); if (v) v.onclick = function () {
         quitar('iasynLicPausa');
         var f = document.createElement('div'); f.id = 'iasynLicAviso'; f.className = 'naranja'; f.setAttribute('role', 'status');
@@ -117,7 +117,7 @@
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') consultar(false); });
   }
 
-  /* 2.6.3 · Para la tarjeta «Licencia» del panel: lo último que se supo (también «sin licencia») y un aviso cuando cambia. */
+  /* 2.7.0 · Para la tarjeta «Licencia» del panel: lo último que se supo (también «sin licencia») y un aviso cuando cambia. */
   function avisar(r) { try { document.dispatchEvent(new CustomEvent('iasyn-licencia', { detail: r })); } catch (e) {} }
   g.IASYNLicencia = { iniciar: iniciar, revisar: function () { return consultar(true); }, version: VERSION_MOD, ultimo: function () { return opc.id ? leer('iasyn_lic_' + opc.id + '_info') : null; }, exec: function () { return opc.exec || ''; } };
 

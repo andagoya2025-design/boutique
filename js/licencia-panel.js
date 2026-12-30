@@ -1,4 +1,4 @@
-/* BOUTIQUE 2.6.3 · Tarjeta «Licencia» en Datos de la tienda (solo administrador), igual que Odontología.
+/* BOUTIQUE 2.7.0 · Tarjeta «Licencia» en Datos de la tienda (solo administrador), igual que Odontología.
    Lee lo que js/licencia.js ya preguntó a la tienda IASYN por el /exec de esta tienda. No cambia nada. */
 (function () {
   'use strict';

@@ -88,7 +88,7 @@
         var existe = prodHoja.filter(function (x) { return String(x.nombre).toLowerCase() === p.nombre.toLowerCase() && x.estado !== 'eliminado'; })[0];
         if (existe) {
           mapa[p.id_producto] = existe.id_producto;
-          /* 2.6.3 · prenda de muestra llenada antes: se le ponen marca, submarca y subcategoría sin tocar precio, stock ni fotos */
+          /* 2.7.0 · prenda de muestra llenada antes: se le ponen marca, submarca y subcategoría sin tocar precio, stock ni fotos */
           var foto = String(existe.imagen_principal_url || '');
           if (cloud22() && /\/muestra\/urbana\//.test(foto) && (!existe.subcategoria || !existe.submarca || !existe.marca) && (p.subcategoria || p.submarca || p.marca)) {
             var ju = await api({ accion: 'actualizarProducto', id_producto: existe.id_producto, nombre: existe.nombre, categoria: existe.categoria, genero: existe.genero || '',
@@ -232,7 +232,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poner); else poner();
   window.BoutiqueLlenar = { llenar: llenar, quitar: quitar };
 
-  /* 2.6.3 · marcas y subcategorías de la muestra: se suman a las de la tienda y al quitar se restan solo las de la muestra */
+  /* 2.7.0 · marcas y subcategorías de la muestra: se suman a las de la tienda y al quitar se restan solo las de la muestra */
   function cloud22() { var P = window.__panel; return !P || P.versionMayorIgual(P.cloud(), '2.2.0'); }
   function low(v) { return String(v == null ? '' : v).trim().toLowerCase(); }
   function sumar(a, b) { var r = (a || []).slice(); (b || []).forEach(function (x) { if (!r.some(function (y) { return low(y) === low(x); })) r.push(x); }); return r; }
