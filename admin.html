@@ -2500,7 +2500,7 @@
       ["descripcion_google", "Descripción para Google", "Ej.: Ropa para dama en Guayaquil. Vestidos, jeans y accesorios.", 1, "area"],
       ["imagen_compartir", "Foto al compartir el enlace", "", 0, "foto"] ] },
     { titulo: "Impuestos (SRI)", nota: "Solo informativo: la tienda no emite facturas. Elija su régimen y la tienda muestra la leyenda y el IVA que corresponde.", campos: [
-      ["regimen_tributario", "Su régimen", "", 0, "lista", [["", "No mostrar nada"], ["rimpe_popular", "RIMPE · Negocio Popular (nota de venta, sin IVA)"], ["rimpe_emprendedor", "RIMPE · Emprendedor (factura con IVA)"], ["general", "Régimen General (factura con IVA)"]]],
+      ["regimen_tributario", "Su régimen", "", 0, "lista", [["", "No mostrar nada"], ["rimpe_popular", "RIMPE · Negocio Popular (precio final, nota de venta)"], ["rimpe_emprendedor", "RIMPE · Emprendedor (factura con IVA)"], ["general", "Régimen General (factura con IVA)"]]],
       ["iva_porcentaje", "IVA %", "15", 0, "numero"],
       ["ruc", "RUC (opcional)", "13 números", 0, "numero"] ] }
   ];
@@ -2517,7 +2517,7 @@
       </details>`).join("");
     caja.querySelectorAll("[data-clave]").forEach(el => el.addEventListener("input", calcularAvance));
     const reg = document.getElementById("config_regimen_tributario");
-    if (reg) { const ayuda = () => { const t = { "": "La tienda no muestra impuestos.", rimpe_popular: "Hasta $20.000 al año. Se muestra «Negocio Popular – Régimen RIMPE» y «Precio final, nota de venta». Sin IVA.", rimpe_emprendedor: "Se muestra «Contribuyente Régimen RIMPE» y cuánto IVA incluye cada compra.", general: "Se muestra cuánto IVA incluye cada compra." }[reg.value] || "";
+    if (reg) { const ayuda = () => { const t = { "": "La tienda no muestra impuestos.", rimpe_popular: "Hasta $20.000 al año. Se muestra «Negocio Popular – Régimen RIMPE» y «Precio final». El IVA no se separa: el precio que usted pone es el que paga el cliente.", rimpe_emprendedor: "Se muestra «Contribuyente Régimen RIMPE» y cuánto IVA incluye cada compra.", general: "Se muestra cuánto IVA incluye cada compra." }[reg.value] || "";
       document.getElementById("config_regimen_tributario_ayuda").textContent = t;
       const iva = document.getElementById("config_iva_porcentaje"); if (iva) { iva.disabled = reg.value === "" || reg.value === "rimpe_popular"; if (!iva.value && !iva.disabled) iva.value = "15"; } };
       reg.addEventListener("change", ayuda); ayuda(); }
