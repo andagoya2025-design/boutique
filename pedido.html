@@ -12,10 +12,10 @@
   <link rel="apple-touch-icon" href="icono-192.png">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://drive.google.com">
-  <link rel="stylesheet" href="css/tienda.css?v=2.8.0">
-  <script src="js/config.js?v=2.8.0"></script>
-  <script src="js/licencia.js?v=2.8.0" data-rol="publico" data-producto="Boutique" data-version="2.8.0"></script>
-  <script src="js/tienda.js?v=2.8.0"></script>
+  <link rel="stylesheet" href="css/tienda.css?v=2.8.1">
+  <script src="js/config.js?v=2.8.1"></script>
+  <script src="js/licencia.js?v=2.8.1" data-rol="publico" data-producto="Boutique" data-version="2.8.1"></script>
+  <script src="js/tienda.js?v=2.8.1"></script>
 </head>
 <body data-titulo="Mi pedido" class="pagina-compra">
   <header class="barra">
@@ -66,7 +66,7 @@
       '<div class="caja-paso"><h2>Tu compra</h2><ul class="resumen-items">' + (p.items || []).map(function (x) { return '<li><div><b>' + esc(x.nombre) + '</b><small>' + esc([x.talla ? 'Talla ' + x.talla : '', x.color].filter(Boolean).join(' · ')) + ' · ×' + esc(x.cantidad) + '</small></div><span>' + T.dinero(x.subtotal) + '</span></li>'; }).join('') + '</ul>' +
         '<div class="totales"><div><span>Subtotal</span><b>' + T.dinero(p.subtotal) + '</b></div>' + (p.descuento ? '<div><span>Descuento' + (p.cupon ? ' (' + esc(p.cupon) + ')' : '') + '</span><b class="verde">−' + T.dinero(p.descuento) + '</b></div>' : '') +
         (p.entrega === 'envio' ? '<div><span>Envío · ' + esc(p.zona) + '</span><b>' + (p.costo_envio ? T.dinero(p.costo_envio) : 'Gratis') + '</b></div>' : '') +
-        '<div class="total-final"><span>Total</span><b>' + T.dinero(p.total) + '</b></div>' + T.filaImpuesto(p.total) + '</div>' +
+        '<div class="total-final"><span>Total</span><b>' + T.dinero(p.total) + '</b></div>' + (T.filaImpuesto ? T.filaImpuesto(p.total) : '') + '</div>' +
         '<p class="nota-pedido">' + (p.entrega === 'retiro' ? 'Retiro en la tienda' + (tienda.direccion ? ': ' + esc([tienda.direccion, tienda.ciudad].filter(Boolean).join(', ')) : '') + (tienda.horario ? ' · ' + esc(tienda.horario) : '') : 'Envío a: ' + esc(p.direccion || p.zona)) + '<br>Pago: ' + esc({ transferencia: 'Transferencia', contraentrega: 'Contra entrega', tienda: 'En la tienda' }[p.pago] || '—') + '</p></div>' +
       (wa ? '<a class="boton boton-wa ancho" href="' + esc(wa) + '" target="_blank" rel="noopener">' + T.ico('wa') + 'Escribir a la tienda</a>' : T.MUESTRA ? '<button type="button" class="boton boton-wa ancho" data-muestra-wa>' + T.ico('wa') + 'Escribir a la tienda</button>' : '') +
       (T.MUESTRA ? '<p class="nota-pedido">Pedido de muestra: en una tienda real, el estado cambia solo cuando el negocio lo actualiza en su panel.</p>' : '<p class="nota-pedido">Esta página se actualiza sola.</p>');
