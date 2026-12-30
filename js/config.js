@@ -6,17 +6,23 @@
   var ORIGINAL = 'AKfycbxA9tk1tcHdZAc060QzsIhpa182s-OEZq_ZeaBBjWh06kg1tQVex_XRJx7RnYng34PXYg';
   // Dominio propio de un cliente → su código. Ejemplo: 'mitienda.com': 'AKfy...'
   var DOMINIOS = {};
+  /* 2.8.0 · Enlaces cortos: ?t=nombre en vez de ?x=AKfy… (el largo sigue sirviendo). Nombre: minúsculas, números y guiones.
+     Esta lista la lee también functions/_middleware.js (vista previa al compartir): mantener el formato entre las marcas. */
+  var TIENDAS = /*TIENDAS*/{"prueba": "AKfycbwyhh_nQbgQ4BsRDI83PvzfQL5XuqXuJQSB3iVEzcaWfbbH7L7-sOzWrSwbq7RLTKdL"}/*FIN*/;
 
   var valido = function (c) { return /^AKfy[A-Za-z0-9_-]{20,}$/.test(c || ''); };
-  var x = '', crudo = '';
-  try { crudo = x = (new URLSearchParams(location.search).get('x') || '').trim(); } catch (e) {}
+  var x = '', crudo = '', t = '';
+  try { var q = new URLSearchParams(location.search); crudo = x = (q.get('x') || '').trim(); t = (q.get('t') || '').trim().toLowerCase(); } catch (e) {}
   if (!valido(x)) x = '';
+  if (!crudo && t) { crudo = t; x = Object.prototype.hasOwnProperty.call(TIENDAS, t) && valido(TIENDAS[t]) ? TIENDAS[t] : ''; if (!x) t = ''; } else t = '';
   /* 2.7.0 · Un ?x roto (enlace cortado o mal copiado) ya no abre la tienda ORIGINAL: muestra «enlace incompleto». */
   var roto = !!crudo && !x;
   var host = (location.hostname || '').replace(/^www\./, '');
   var codigo = x || DOMINIOS[host] || ORIGINAL;
 
   window.BOUTIQUE_X = x;
+  window.BOUTIQUE_T = t;
+  window.BOUTIQUE_PARAM = t ? 't=' + encodeURIComponent(t) : (x ? 'x=' + encodeURIComponent(x) : '');
   window.BOUTIQUE_ENLACE_ROTO = roto;
   window.BOUTIQUE_API = roto ? BASE + 'enlace-incompleto/exec' : BASE + codigo + '/exec';
   window.BOUTIQUE_BASE = BASE;
@@ -43,7 +49,7 @@
       var url = new URL(l.getAttribute('href'), location.href);
       fetch(url.href).then(function (r) { return r.json(); }).then(function (m) {
         var abs = function (u) { return new URL(u, url.href).href; };
-        var inicio = new URL(m.start_url || './index.html', url.href); inicio.searchParams.set('x', x);
+        var inicio = new URL(m.start_url || './index.html', url.href); if (t) inicio.searchParams.set('t', t); else inicio.searchParams.set('x', x);
         m.start_url = inicio.href; m.id = inicio.href; m.scope = abs(m.scope || './');
         (m.icons || []).forEach(function (i) { i.src = abs(i.src); });
         try { var n = JSON.parse(localStorage.getItem('boutique_nombre_' + x) || 'null'); if (n && n.nombre) { m.name = n.nombre + (/admin/.test(m.start_url) ? ' · Panel' : ''); m.short_name = n.nombre.slice(0, 12); } } catch (e) {}
@@ -58,9 +64,9 @@
     document.addEventListener('DOMContentLoaded', function () {
       document.querySelectorAll('a[href]').forEach(function (a) {
         var h = a.getAttribute('href');
-        if (!/^(index|catalogo|admin|producto|checkout|cambios|privacidad|pedido)\.html/.test(h) || /[?&]x=/.test(h)) return;
+        if (!/^(index|catalogo|admin|producto|checkout|cambios|privacidad|pedido)\.html/.test(h) || /[?&](x|t)=/.test(h)) return;
         var partes = h.split('#');
-        a.setAttribute('href', partes[0] + (partes[0].indexOf('?') > -1 ? '&' : '?') + 'x=' + encodeURIComponent(x) + (partes[1] ? '#' + partes[1] : ''));
+        a.setAttribute('href', partes[0] + (partes[0].indexOf('?') > -1 ? '&' : '?') + window.BOUTIQUE_PARAM + (partes[1] ? '#' + partes[1] : ''));
       });
     });
   }

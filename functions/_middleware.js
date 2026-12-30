@@ -25,13 +25,27 @@ async function conTiempo(promesa, ms) {
   try { return await Promise.race([promesa, corte]); } finally { clearTimeout(t); }
 }
 
+// Enlaces cortos ?t=nombre: la lista vive en js/config.js entre las marcas TIENDAS y FIN.
+async function tiendas(ctx, url) {
+  try {
+    const r = await ctx.env.ASSETS.fetch(new URL('/js/config.js', url.origin));
+    const m = /\/\*TIENDAS\*\/(\{[^]*?\})\/\*FIN\*\//.exec(await r.text());
+    const o = m ? JSON.parse(m[1]) : {};
+    const limpio = {}; Object.keys(o).forEach(k => { if (valido(o[k])) limpio[k] = o[k]; });
+    return limpio;
+  } catch (e) { return {}; }
+}
+
 async function datosTienda(ctx, url) {
   const muestra = url.searchParams.get('muestra');
   if (muestra && /^[a-z0-9-]{1,30}$/.test(muestra)) {
     const r = await ctx.env.ASSETS.fetch(new URL('/muestra/' + muestra + '/datos.json', url.origin));
     return r.ok ? await r.json() : null;
   }
-  const x = valido(url.searchParams.get('x')) ? url.searchParams.get('x') : ORIGINAL;
+  let x = valido(url.searchParams.get('x')) ? url.searchParams.get('x') : '';
+  const t = (url.searchParams.get('t') || '').toLowerCase();
+  if (!x && t) { x = (await tiendas(ctx, url))[t] || ''; if (!x) return null; }
+  if (!x) x = ORIGINAL;
   const api = 'https://script.google.com/macros/s/' + x + '/exec?accion=catalogoCompleto';
   const cache = caches.default, llave = new Request('https://cache.boutique/og/' + x);
   const guardado = await cache.match(llave);

@@ -12,10 +12,10 @@
   <link rel="apple-touch-icon" href="icono-192.png">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://drive.google.com">
-  <link rel="stylesheet" href="css/tienda.css?v=2.7.0">
-  <script src="js/config.js?v=2.7.0"></script>
-  <script src="js/licencia.js?v=2.7.0" data-rol="publico" data-producto="Boutique" data-version="2.7.0"></script>
-  <script src="js/tienda.js?v=2.7.0"></script>
+  <link rel="stylesheet" href="css/tienda.css?v=2.8.0">
+  <script src="js/config.js?v=2.8.0"></script>
+  <script src="js/licencia.js?v=2.8.0" data-rol="publico" data-producto="Boutique" data-version="2.8.0"></script>
+  <script src="js/tienda.js?v=2.8.0"></script>
 </head>
 <body data-titulo="Finalizar compra" class="pagina-compra">
   <header class="barra">
@@ -67,6 +67,7 @@
           <div id="filaDescuento" class="oculto"><span>Descuento</span><b id="tDescuento" class="verde">−$0.00</b></div>
           <div id="filaEnvio"><span>Envío</span><b id="tEnvio">—</b></div>
           <div class="total-final"><span>Total</span><b id="tTotal">$0.00</b></div>
+          <div id="filaIva"></div>
         </div>
         <div class="aviso-compra oculto" id="errorCompra" role="alert"></div>
         <button type="button" class="boton boton-oro ancho grande" id="confirmar">Confirmar pedido</button>
@@ -137,6 +138,7 @@
     document.getElementById('tDescuento').textContent = '−' + T.dinero(descuento);
     document.getElementById('tEnvio').textContent = envioCosto == null ? (entrega() === 'envio' ? 'Elige tu zona' : '—') : envioCosto ? T.dinero(envioCosto) : 'Gratis';
     document.getElementById('tTotal').textContent = T.dinero(Math.max(0, st - descuento) + env);
+    document.getElementById('filaIva').innerHTML = T.filaImpuesto(Math.max(0, st - descuento) + env, 'impuesto');
   }
   function error(texto, campo) {
     var e = document.getElementById('errorCompra'); e.textContent = texto; e.classList.toggle('oculto', !texto);

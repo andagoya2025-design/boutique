@@ -6,7 +6,7 @@
  * Freno: localStorage boutique_sin_cache = '1' (siempre pide al servidor). */
 (function (g) {
   'use strict';
-  var VERSION = '2.7.0';
+  var VERSION = '2.8.0';
   var X = g.BOUTIQUE_X || '';
   /* 1.3.1 · Tienda de muestra fija (?muestra=urbana): datos y fotos dentro de la página, sin hoja ni panel. */
   var MUESTRA = '';
@@ -66,7 +66,8 @@
   }
   function conX(h) {
     if (MUESTRA) return h + (h.indexOf('?') > -1 ? '&' : '?') + 'muestra=' + encodeURIComponent(MUESTRA);
-    return X ? h + (h.indexOf('?') > -1 ? '&' : '?') + 'x=' + encodeURIComponent(X) : h;
+    var P = g.BOUTIQUE_PARAM || (X ? 'x=' + encodeURIComponent(X) : '');
+    return P ? h + (h.indexOf('?') > -1 ? '&' : '?') + P : h;
   }
 
   /* ---------- Datos: una consulta + lo último visto ---------- */
@@ -155,6 +156,14 @@
     if (conf.correo && /@/.test(conf.correo)) redes += '<a class="red" href="mailto:' + esc(conf.correo) + '" aria-label="Correo">' + ico('correo') + '</a>';
     $$('[data-redes]').forEach(function (e) { e.innerHTML = redes; e.classList.toggle('oculto', !redes); });
     $$('[data-t="anio"]').forEach(function (e) { e.textContent = new Date().getFullYear(); });
+    var s = sri();
+    $$('.pie-bajo').forEach(function (b) {
+      var e = b.querySelector('.pie-sri');
+      if (!s) { if (e) e.remove(); return; }
+      if (!e) { e = document.createElement('span'); e.className = 'pie-sri'; b.insertBefore(e, b.lastElementChild); }
+      e.textContent = [s.ruc ? 'RUC ' + s.ruc : '', s.leyenda].filter(Boolean).join(' · ');
+      if (!e.textContent) e.remove();
+    });
     $$('[data-t="version"]').forEach(function (e) { e.textContent = (MUESTRA ? 'Tienda de muestra · ' : '') + 'Versión ' + VERSION; });
     $$('a[data-x]').forEach(function (a) { a.href = conX(a.getAttribute('data-x')); });
   }
@@ -203,6 +212,23 @@
   function stockVariante(p, talla, color) { var m = mapaStock(p); if (!m) return stockDe(p); var k = (talla || '') + '|' + (color || ''); return k in m ? numero(m[k]) : 0; }
   function agotado(p) { return String(p.estado || '').toLowerCase() === 'agotado' || stockDe(p) <= 0; }
   function urlProducto(p) { return conX('producto.html?id=' + encodeURIComponent(p.id_producto || p.codigo_producto || p.nombre)); }
+  /* 2.8.0 · Impuestos según el SRI (solo informativo). Se elige en Panel › Datos de la tienda › Impuestos (SRI). */
+  function sri() {
+    var c = CONF || {}, r = String(c.regimen_tributario || '').trim();
+    if (!/^(rimpe_popular|rimpe_emprendedor|general)$/.test(r)) return null;
+    var iva = parseFloat(String(c.iva_porcentaje == null || c.iva_porcentaje === '' ? '15' : c.iva_porcentaje).replace(',', '.'));
+    if (!(iva >= 0 && iva <= 30)) iva = 15;
+    var ruc = String(c.ruc || '').replace(/\D/g, '');
+    return { regimen: r, iva: iva, conIva: r !== 'rimpe_popular' && iva > 0, ruc: /^\d{13}$/.test(ruc) ? ruc : '',
+      leyenda: r === 'rimpe_popular' ? 'Negocio Popular – Régimen RIMPE' : r === 'rimpe_emprendedor' ? 'Contribuyente Régimen RIMPE' : '' };
+  }
+  function ivaIncluido(total) { var s = sri(); if (!s || !s.conIva) return 0; var t = numero(total); return Math.round((t - t / (1 + s.iva / 100)) * 100) / 100; }
+  function filaImpuesto(total, clase) {
+    var s = sri(); if (!s) return '';
+    if (s.conIva) return '<div class="' + (clase || 'impuesto') + '"><span>Incluye IVA ' + String(s.iva).replace('.', ',') + ' %</span><b>' + dinero(ivaIncluido(total)) + '</b></div>';
+    return '<small class="impuesto-nota">Precio final. Te entregamos nota de venta.</small>';
+  }
+  function notaPrecio() { var s = sri(); return s && s.conIva ? '<small class="impuesto-nota">Incluye IVA</small>' : ''; }
   function precioHTML(pr) { return pr.precio ? (pr.descuento ? dinero(pr.final) + '<s>' + dinero(pr.precio) + '</s>' : dinero(pr.precio)) : 'Consultar precio'; }
 
   function tarjeta(p, conf) {
@@ -281,13 +307,13 @@
         '<button type="button" class="quitar" data-quitar="' + i + '">Quitar</button></div></div>';
     }).join('');
     if (ventaCompleta()) {
-      pie.innerHTML = '<div class="total"><span>Subtotal</span><b>' + dinero(totalCarrito(l)) + '</b></div>' +
+      pie.innerHTML = '<div class="total"><span>Subtotal</span><b>' + dinero(totalCarrito(l)) + '</b></div>' + filaImpuesto(totalCarrito(l)) +
         '<small class="nota-pedido">El envío y los descuentos se calculan en el siguiente paso.</small>' +
         '<a class="boton boton-oro ancho" href="' + esc(conX('checkout.html')) + '">Finalizar compra ' + ico('flecha') + '</a>' +
         '<button type="button" class="boton boton-linea-osc ancho" data-cerrar-carrito>Seguir comprando</button>';
       return;
     }
-    pie.innerHTML = '<div class="total"><span>Total</span><b>' + dinero(totalCarrito(l)) + '</b></div>' +
+    pie.innerHTML = '<div class="total"><span>Total</span><b>' + dinero(totalCarrito(l)) + '</b></div>' + filaImpuesto(totalCarrito(l)) +
       '<label class="campo"><span>Tu nombre</span><input id="pedidoNombre" autocomplete="name" maxlength="60" placeholder="Ej.: María López"></label>' +
       '<label class="campo"><span>Ciudad o sector de entrega</span><input id="pedidoCiudad" autocomplete="address-level2" maxlength="80" placeholder="Ej.: Guayaquil, Urdesa"></label>' +
       '<button type="button" class="boton boton-wa ancho" data-enviar-pedido>' + ico('wa') + 'Enviar pedido por WhatsApp</button>' +
@@ -300,6 +326,7 @@
     var t = 'Hola, quiero hacer este pedido' + (numPedido ? ' #' + numPedido : '') + ' en ' + (CONF.nombre_tienda || 'la tienda') + ':\n';
     l.forEach(function (x, i) { t += '\n' + (i + 1) + '. ' + x.nombre + [x.talla ? ' · Talla ' + x.talla : '', x.color ? ' · ' + x.color : ''].join('') + ' · x' + x.cantidad + ' · ' + dinero(numero(x.precio) * numero(x.cantidad)); });
     t += '\n\nTotal: ' + dinero(totalCarrito(l));
+    if (ivaIncluido(totalCarrito(l))) t += ' (incluye IVA ' + dinero(ivaIncluido(totalCarrito(l))) + ')';
     if (nombre.trim()) t += '\nNombre: ' + nombre.trim();
     if (ciudad.trim()) t += '\nEntrega: ' + ciudad.trim();
     return t;
@@ -434,5 +461,5 @@
     document.body.appendChild(v); setTimeout(function () { if (v.parentNode) v.remove(); }, 6000);
   });
 
-  g.Tienda = { VERSION: VERSION, MUESTRA: MUESTRA, mapaStock: mapaStock, stockVariante: stockVariante, carrito: carrito, guardarCarrito: guardarCarrito, totalCarrito: totalCarrito, ventaCompleta: ventaCompleta, CONF: function () { return CONF; }, guardarLS: guardarLS, galeria: galeria, tallas: tallas, precios: precios, precioHTML: precioHTML, agotado: agotado, stockDe: stockDe, urlProducto: urlProducto, mediana: mediana, favoritos: favoritos, esFavorito: esFavorito, agregarAlCarrito: agregarAlCarrito, abrirCarrito: abrirCarrito, guiaTallas: guiaTallas, mostrarGuia: mostrarGuia, modal: modal, aviso: aviso, avisoMuestra: avisoMuestra, leerLS: leerLS, esc: esc, ico: ico, imagen: imagen, dinero: dinero, numero: numero, wa: wa, conX: conX, cargar: cargar, aplicar: aplicar, tarjeta: tarjeta, variante: variante, $: $, $$: $$ };
+  g.Tienda = { VERSION: VERSION, MUESTRA: MUESTRA, mapaStock: mapaStock, stockVariante: stockVariante, carrito: carrito, guardarCarrito: guardarCarrito, totalCarrito: totalCarrito, ventaCompleta: ventaCompleta, CONF: function () { return CONF; }, guardarLS: guardarLS, galeria: galeria, tallas: tallas, precios: precios, precioHTML: precioHTML, sri: sri, ivaIncluido: ivaIncluido, filaImpuesto: filaImpuesto, notaPrecio: notaPrecio, agotado: agotado, stockDe: stockDe, urlProducto: urlProducto, mediana: mediana, favoritos: favoritos, esFavorito: esFavorito, agregarAlCarrito: agregarAlCarrito, abrirCarrito: abrirCarrito, guiaTallas: guiaTallas, mostrarGuia: mostrarGuia, modal: modal, aviso: aviso, avisoMuestra: avisoMuestra, leerLS: leerLS, esc: esc, ico: ico, imagen: imagen, dinero: dinero, numero: numero, wa: wa, conX: conX, cargar: cargar, aplicar: aplicar, tarjeta: tarjeta, variante: variante, $: $, $$: $$ };
 })(window);

@@ -657,9 +657,9 @@
   <link rel="manifest" href="manifest-panel.webmanifest">
   <link rel="apple-touch-icon" href="icono-192.png">
   <meta name="theme-color" content="#111214">
-  <script src="js/config.js?v=2.7.0"></script>
-  <script src="js/licencia.js?v=2.7.0" data-rol="negocio" data-producto="Boutique" data-version="2.7.0"></script>
-  <script src="js/tienda.js?v=2.7.0"></script>
+  <script src="js/config.js?v=2.8.0"></script>
+  <script src="js/licencia.js?v=2.8.0" data-rol="negocio" data-producto="Boutique" data-version="2.8.0"></script>
+  <script src="js/tienda.js?v=2.8.0"></script>
 </head>
 
 <body>
@@ -667,7 +667,7 @@
 <header>
   <h1 data-t="nombre">BOUTIQUE</h1>
   <p>Panel del negocio</p>
-  <p id="versionPanel" class="version-panel">Pantalla 2.7.0</p>
+  <p id="versionPanel" class="version-panel">Pantalla 2.8.0</p>
 </header>
 
 <main>
@@ -2498,7 +2498,11 @@
       ["tiktok", "TikTok", "Ej.: @mitienda", 0], ["correo", "Correo", "Ej.: ventas@mitienda.com", 0, "email"] ] },
     { titulo: "Google y compartir", campos: [
       ["descripcion_google", "Descripción para Google", "Ej.: Ropa para dama en Guayaquil. Vestidos, jeans y accesorios.", 1, "area"],
-      ["imagen_compartir", "Foto al compartir el enlace", "", 0, "foto"] ] }
+      ["imagen_compartir", "Foto al compartir el enlace", "", 0, "foto"] ] },
+    { titulo: "Impuestos (SRI)", nota: "Solo informativo: la tienda no emite facturas. Elija su régimen y la tienda muestra la leyenda y el IVA que corresponde.", campos: [
+      ["regimen_tributario", "Su régimen", "", 0, "lista", [["", "No mostrar nada"], ["rimpe_popular", "RIMPE · Negocio Popular (nota de venta, sin IVA)"], ["rimpe_emprendedor", "RIMPE · Emprendedor (factura con IVA)"], ["general", "Régimen General (factura con IVA)"]]],
+      ["iva_porcentaje", "IVA %", "15", 0, "numero"],
+      ["ruc", "RUC (opcional)", "13 números", 0, "numero"] ] }
   ];
   let configActual = {};
 
@@ -2512,6 +2516,11 @@
         <div class="config-grid">${g.campos.map(c => campoConfig(c, configActual[c[0]])).join("")}</div>
       </details>`).join("");
     caja.querySelectorAll("[data-clave]").forEach(el => el.addEventListener("input", calcularAvance));
+    const reg = document.getElementById("config_regimen_tributario");
+    if (reg) { const ayuda = () => { const t = { "": "La tienda no muestra impuestos.", rimpe_popular: "Hasta $20.000 al año. Se muestra «Negocio Popular – Régimen RIMPE» y «Precio final, nota de venta». Sin IVA.", rimpe_emprendedor: "Se muestra «Contribuyente Régimen RIMPE» y cuánto IVA incluye cada compra.", general: "Se muestra cuánto IVA incluye cada compra." }[reg.value] || "";
+      document.getElementById("config_regimen_tributario_ayuda").textContent = t;
+      const iva = document.getElementById("config_iva_porcentaje"); if (iva) { iva.disabled = reg.value === "" || reg.value === "rimpe_popular"; if (!iva.value && !iva.disabled) iva.value = "15"; } };
+      reg.addEventListener("change", ayuda); ayuda(); }
     calcularAvance();
   }
 
@@ -2526,6 +2535,8 @@
         ${v ? `<button type="button" class="btn-secundario" onclick="quitarFotoConfig('${clave}')">Quitar</button>` : ""}
         <small id="${id}_info"></small></div>`;
     }
+    if (tipo === "lista") return `<div class="campo-ancho"><label for="${id}">${esc(etiqueta)}</label><select id="${id}" data-clave="${clave}">${(c[5] || []).map(o => `<option value="${esc(o[0])}"${o[0] === v ? " selected" : ""}>${esc(o[1])}</option>`).join("")}</select><small class="nota" id="${id}_ayuda"></small></div>`;
+    if (tipo === "numero") return `<div><label for="${id}">${esc(etiqueta)}</label><input type="text" inputmode="numeric" id="${id}" data-clave="${clave}" placeholder="${esc(ayuda)}" value="${esc(v)}"></div>`;
     if (tipo === "color") return `<div><label>${esc(etiqueta)}</label><input type="color" id="${id}" data-clave="${clave}" value="${esc(/^#[0-9a-f]{6}$/i.test(v) ? v : "#c9a227")}"></div>`;
     if (tipo === "area") return `<div class="campo-ancho"><label for="${id}">${esc(etiqueta)}</label><textarea id="${id}" data-clave="${clave}" placeholder="${esc(ayuda)}">${esc(v)}</textarea></div>`;
     return `<div><label for="${id}">${esc(etiqueta)}</label><input type="${tipo === "tel" ? "tel" : tipo === "email" ? "email" : "text"}" id="${id}" data-clave="${clave}" placeholder="${esc(ayuda)}" value="${esc(v)}"></div>`;
@@ -2608,6 +2619,8 @@
       valores.whatsapp = w; const c = document.querySelector('#configGrupos [data-clave="whatsapp"]'); if (c) c.value = w;
     }
     if (valores.whatsapp && valores.whatsapp.replace(/\D/g, "").length < 9) { abrirCampo("whatsapp"); mostrarMensaje("mensajeConfiguracion", "Revise el WhatsApp: escriba el número completo, por ejemplo 0991234567.", "error"); return; }
+    if (valores.ruc) { valores.ruc = valores.ruc.replace(/\D/g, ""); if (!/^\d{13}$/.test(valores.ruc)) { abrirCampo("ruc"); mostrarMensaje("mensajeConfiguracion", "El RUC tiene 13 números. Revíselo o déjelo vacío.", "error"); return; } }
+    if (valores.iva_porcentaje) { const n = parseFloat(valores.iva_porcentaje.replace(",", ".")); if (!(n >= 0 && n <= 30)) { abrirCampo("iva_porcentaje"); mostrarMensaje("mensajeConfiguracion", "El IVA debe ser un número entre 0 y 30. Hoy en Ecuador es 15.", "error"); return; } valores.iva_porcentaje = String(n); }
     if (valores.correo && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(valores.correo)) { abrirCampo("correo"); mostrarMensaje("mensajeConfiguracion", "Revise el correo.", "error"); return; }
     if (valores.mapa_url && !/^https:\/\/(www\.)?google\.[a-z.]+\/maps\/embed/i.test(valores.mapa_url)) { abrirCampo("mapa_url"); mostrarMensaje("mensajeConfiguracion", "El mapa debe ser el enlace de «Insertar un mapa» de Google Maps (empieza con https://www.google.com/maps/embed).", "error"); return; }
     const boton = document.getElementById("btnGuardarConfig"); boton.disabled = true; boton.textContent = "Guardando…";
@@ -3035,12 +3048,12 @@
   var campoClave = document.getElementById('clave');
   if (campoClave) campoClave.addEventListener('keydown', function (e) { if (e.key === 'Enter' && typeof login === 'function') login(); });
 </script>
-<link rel="stylesheet" href="css/panel.css?v=2.7.0">
-<script src="js/ui.js?v=2.7.0"></script>
-<script src="js/panel.js?v=2.7.0"></script>
-<script src="js/panel2.js?v=2.7.0"></script>
-<script src="js/llenar.js?v=2.7.0"></script>
-<script src="js/marcas.js?v=2.7.0"></script>
-<script src="js/licencia-panel.js?v=2.7.0"></script>
+<link rel="stylesheet" href="css/panel.css?v=2.8.0">
+<script src="js/ui.js?v=2.8.0"></script>
+<script src="js/panel.js?v=2.8.0"></script>
+<script src="js/panel2.js?v=2.8.0"></script>
+<script src="js/llenar.js?v=2.8.0"></script>
+<script src="js/marcas.js?v=2.8.0"></script>
+<script src="js/licencia-panel.js?v=2.8.0"></script>
 </body>
 </html>

@@ -121,7 +121,7 @@ with sync_playwright() as p:
     ok(estado['guardado'] is None and 'WhatsApp' in pg.text_content('#mensajeConfiguracion'), 'WhatsApp incompleto no se guarda')
     pg.fill('#config_whatsapp', '0991234567'); pg.click('#btnGuardarConfig'); pg.wait_for_timeout(500)
     g = estado['guardado'] or {}
-    ok(g.get('portada_url') == 'https://drive.google.com/file/d/ABC/view' and g.get('promesa_2') == 'Envíos a todo el país' and len(g) == 29, f'guarda {len(g)} datos de la tienda')
+    ok(g.get('portada_url') == 'https://drive.google.com/file/d/ABC/view' and g.get('promesa_2') == 'Envíos a todo el país' and len(g) == 32 and g.get('regimen_tributario') == '', f'guarda {len(g)} datos de la tienda')
     pg.click('[data-nav="mas"]'); pg.wait_for_timeout(300); pg.click('#hojaMas [data-nav="seccionActividad"]'); pg.wait_for_timeout(600)
     ok(pg.evaluate('window.__xss||0') == 0 and 'login' in pg.text_content('#tablaActividad'), 'Actividad se ve y no ejecuta código')
     pg.screenshot(path=SALIDA + f'{PREF}_admin_actividad_390.png')
