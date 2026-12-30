@@ -525,3 +525,25 @@ a:focus-visible, button:focus-visible { outline: 3px solid rgba(201, 162, 39, .5
 .zona-campo .zona-caja em { color: var(--texto); }
 .zona-campo .zona-caja em.verde { color: var(--ok); }
 .zona-campo .zona-caja small { color: var(--suave); }
+
+/* 2.10.0 · Comprobante (adaptado de MiPedido) */
+.cmp-card { margin-top: 10px; padding: 16px; border: 1px solid var(--linea); border-radius: 16px; background: #fff; display: grid; gap: 12px; text-align: left; }
+.cmp-tit { font-weight: 700; font-size: 16px; } .cmp-tit small { display: block; font-weight: 400; color: var(--suave); font-size: 13.5px; margin-top: 2px; }
+.cmp-drop { position: relative; display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 12px 14px; border: 1.5px dashed #cfc6b6; border-radius: 14px; background: #fcfbf8; cursor: pointer; }
+.cmp-drop.encima, .cmp-drop:hover { border-color: var(--oro); }
+.cmp-drop.listo { border-style: solid; border-color: var(--ok); background: #f4faf6; }
+.cmp-drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.cmp-drop span b { display: block; font-size: 15px; } .cmp-drop small { display: block; color: var(--suave); font-size: 13px; }
+.cmp-ico { width: 44px; height: 44px; border-radius: 12px; background: var(--claro); display: grid; place-items: center; flex: none; }
+.cmp-ico svg { width: 24px; height: 24px; fill: none; stroke: var(--texto); stroke-width: 1.7; stroke-linejoin: round; }
+.cmp-mini { width: 56px; height: 56px; object-fit: cover; border-radius: 10px; border: 1px solid var(--linea); flex: none; }
+.cmp-priv { margin: 0; font-size: 13px; color: var(--suave); line-height: 1.45; }
+.cmp-ref-campo { display: grid; gap: 6px; font-size: 14px; color: var(--suave); }
+.cmp-ref { min-height: 48px; padding: 0 14px; border: 1px solid var(--linea); border-radius: 12px; font: inherit; font-size: 16px; color: var(--texto); background: #fff; }
+.cmp-progreso { height: 8px; border-radius: 99px; background: #eee8dc; overflow: hidden; }
+.cmp-progreso i { display: block; height: 100%; width: 0; background: var(--oro); border-radius: 99px; transition: width .2s linear; }
+.cmp-ok { padding: 12px 14px; border-radius: 12px; background: #eef8f1; color: #14532d; font-size: 14px; line-height: 1.45; }
+.cmp-card.enviado .cmp-drop, .cmp-card.enviado .cmp-ref-campo, .cmp-card.enviado .cmp-priv, .cmp-card.enviado .cmp-enviar { display: none; }
+@media (prefers-reduced-motion: reduce) { .cmp-progreso i { transition: none; } }
+.cmp-drop > [data-cmp-info] { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.cmp-card, .cmp-card * { box-sizing: border-box; } .cmp-card > * { min-width: 0; max-width: 100%; } .cmp-ref { width: 100%; }

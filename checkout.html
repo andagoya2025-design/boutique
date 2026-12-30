@@ -12,11 +12,12 @@
   <link rel="apple-touch-icon" href="icono-192.png">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://drive.google.com">
-  <link rel="stylesheet" href="css/tienda.css?v=2.9.1">
-  <script src="js/config.js?v=2.9.1"></script>
-  <script src="js/licencia.js?v=2.9.1" data-rol="publico" data-producto="Boutique" data-version="2.9.1"></script>
-  <script src="js/tienda.js?v=2.9.1"></script>
-  <script src="js/mapa.js?v=2.9.1" defer></script>
+  <link rel="stylesheet" href="css/tienda.css?v=2.10.0">
+  <script src="js/config.js?v=2.10.0"></script>
+  <script src="js/licencia.js?v=2.10.0" data-rol="publico" data-producto="Boutique" data-version="2.10.0"></script>
+  <script src="js/tienda.js?v=2.10.0"></script>
+  <script src="js/comprobante.js?v=2.10.0" defer></script>
+  <script src="js/mapa.js?v=2.10.0" defer></script>
 </head>
 <body data-titulo="Finalizar compra" class="pagina-compra">
   <header class="barra">
@@ -349,7 +350,8 @@
     caja.innerHTML = '<div class="hecho-caja"><div class="confirmado-ico">✓</div><h1>¡Pedido #' + esc(r.numero) + ' recibido!</h1>' +
       '<p class="nota-pedido grande-txt">Total <b>' + T.dinero(r.total) + '</b>' + (r.costo_envio ? ' (incluye envío ' + T.dinero(r.costo_envio) + ')' : '') + '.</p>' +
       (pg === 'transferencia' ? '<div class="paso-pago"><h2>1. Transfiere ' + T.dinero(r.total) + ' a:</h2>' + cuentasHtml + '<h2>2. Sube la foto del comprobante</h2>' +
-        '<label class="boton boton-oro ancho subir-comp">Subir comprobante<input type="file" accept="image/*" id="compArchivo"></label><small class="nota-pedido" id="compInfo">También puedes subirlo después desde «Mi pedido».</small></div>'
+        (window.BoutiqueComprobante ? BoutiqueComprobante.html('c' + r.numero, { titulo: 'Foto de tu transferencia', sub: 'También puedes subirla después desde «Ver mi pedido».' }) :
+        '<label class="boton boton-oro ancho subir-comp">Subir comprobante<input type="file" accept="image/*" id="compArchivo"></label><small class="nota-pedido" id="compInfo">También puedes subirlo después desde «Mi pedido».</small>') + '</div>'
         : '<p>' + (pg === 'contraentrega' ? 'Pagas al recibir tu pedido. Te escribimos para coordinar la entrega.' : 'Pagas cuando retiras en la tienda. Te avisamos cuando esté listo.') + '</p>') +
       (ubicPorWa ? '<div class="aviso-compra ubic-falta">Falta tu ubicación. Toca el botón y en el chat elige <b>📎 (o +) → Ubicación → Enviar mi ubicación actual</b>.</div>' +
         (waUbic ? '<a class="boton boton-wa ancho" href="' + esc(waUbic) + '" target="_blank" rel="noopener">' + T.ico('wa') + 'Enviar mi ubicación por WhatsApp</a>' : T.MUESTRA ? '<button type="button" class="boton boton-wa ancho" data-muestra-wa>' + T.ico('wa') + 'Enviar mi ubicación por WhatsApp</button>' : '') : '') +
@@ -358,6 +360,8 @@
       '<small class="nota-pedido">Guarda este enlace para ver cómo va tu pedido. También lo encuentras en esta misma página de la tienda.</small></div>';
     document.getElementById('compra').classList.add('oculto'); caja.classList.remove('oculto'); window.scrollTo(0, 0);
     var inp = document.getElementById('compArchivo'); if (inp) inp.onchange = function () { subirComp(inp, r); };
+    var card = caja.querySelector('[data-cmp]');
+    if (card) BoutiqueComprobante.conectar(card, { subir: function (b64, ref) { return enviarComprobante(r, b64, ref); } });
   }
   window.BoutiqueCopiar = function (t) { try { navigator.clipboard.writeText(t); T.aviso('Número copiado'); } catch (e) {} };
   document.addEventListener('click', function (e) { var b = e.target.closest('[data-copiar]'); if (b) window.BoutiqueCopiar(b.getAttribute('data-copiar')); });
@@ -372,6 +376,11 @@
         img.src = e.target.result; };
       lector.readAsDataURL(archivo);
     });
+  }
+  /* 2.10.0 · envío del comprobante (con número de transacción opcional) */
+  async function enviarComprobante(r, b64, ref) {
+    if (T.MUESTRA) { var m = T.leerLS('boutique_pedido_muestra_' + r.numero); if (m) { m.comprobante = true; m.historial.push({ estado: 'comprobante', fecha: new Date().toISOString(), ref: ref }); T.guardarLS('boutique_pedido_muestra_' + r.numero, m); } await new Promise(function (ok) { setTimeout(ok, 700); }); return { ok: true }; }
+    return await (await fetch(window.BOUTIQUE_API, { method: 'POST', body: JSON.stringify({ accion: 'subirComprobante', numero: r.numero, codigo: r.codigo, imagen_base64: b64, imagen_tipo: 'image/jpeg', referencia: ref }) })).json();
   }
   async function subirComp(inp, r) {
     var info = document.getElementById('compInfo'), f = inp.files && inp.files[0]; if (!f) return;

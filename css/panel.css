@@ -417,3 +417,8 @@ body:not(.con-menu) > main { margin: 0 !important; width: 100% !important; }
 .btn-orden { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #ddd6c8; background: #fff; color: #2a2a30; font: inherit; font-size: 14px; cursor: pointer; }
 .btn-orden:disabled { opacity: .35; cursor: default; }
 .aviso-cuentas { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; background: #fff7e6; border: 1px solid #f0d9a6; color: #5c4a10; font-size: 14px; line-height: 1.45; }
+
+/* 2.10.0 · Aviso de pedido nuevo (sonido / voz) */
+.avisos-modo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--p-suave, #6b6b76); }
+.avisos-modo select { width: auto !important; min-height: 40px; padding: 0 10px !important; font-size: 14px; }
+.avisos-probar { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #ddd6c8; background: #fff; font: inherit; font-size: 14px; cursor: pointer; }

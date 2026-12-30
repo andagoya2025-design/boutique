@@ -116,10 +116,25 @@
     var permiso = 'Notification' in window ? Notification.permission : 'denied';
     return '<div class="dash-cabeza"><div><h2>' + saludo + (usuarioActivo ? ', ' + esc(String(usuarioActivo).charAt(0).toUpperCase() + String(usuarioActivo).slice(1)) : '') + '</h2><small>' + esc(f.charAt(0).toUpperCase() + f.slice(1)) + ' · así va tu tienda</small></div>' +
       (permiso === 'default' ? '<button type="button" class="avisos-btn" id="activarAvisos">' + ico('campana') + 'Activar avisos de pedidos</button>' : '') +
+      '<div class="avisos-modo"><label for="modoAvisos">Aviso de pedido nuevo</label><select id="modoAvisos">' + [['ambos', 'Sonido y voz'], ['sonido', 'Solo sonido'], ['voz', 'Solo voz'], ['silencio', 'Silencio']].map(function (o) { return '<option value="' + o[0] + '"' + (modoAvisos() === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select><button type="button" class="avisos-probar" id="probarAvisos">Probar</button></div>' +
       '<button type="button" class="btn-oro" data-nav="seccionCrear">' + ico('nuevo') + 'Nuevo producto</button></div>';
   }
   document.addEventListener('click', function (e) {
-    if (e.target.closest('#activarAvisos')) { try { Notification.requestPermission().then(function () { pintarInicio(); }); } catch (x) {} sonar(); }
+    if (e.target.closest('#activarAvisos')) { try { Notification.requestPermission().then(function () { pintarInicio(); }); } catch (x) {} if (window.MIP_VOZ) MIP_VOZ.activar(); sonar(); }
+    if (e.target.closest('#probarAvisos')) { if (window.MIP_VOZ) MIP_VOZ.activar(); anunciar('Prueba de aviso de ' + (conf().nombre_tienda || 'tu tienda') + '.', true); }
+  });
+  document.addEventListener('change', function (e) { if (e.target && e.target.id === 'modoAvisos') { try { localStorage.setItem('boutique_modo_avisos', e.target.value); } catch (x) {} } });
+  /* 2.10.0 · de MiPedido (js/notificaciones.js): timbre de 3 notas que se repite 3 veces y voz «Nuevo pedido de María». */
+  function modoAvisos() { var v = ''; try { v = localStorage.getItem('boutique_modo_avisos') || ''; } catch (x) {} return ['ambos', 'sonido', 'voz', 'silencio'].indexOf(v) > -1 ? v : 'ambos'; }
+  function anunciar(frase, prueba) {
+    var m = modoAvisos(); if (m === 'silencio' && !prueba) return;
+    var veces = prueba || m === 'ambos' ? [0] : [0, 850, 1700];
+    if (m === 'sonido' || m === 'ambos' || (m === 'silencio' && prueba)) veces.forEach(function (ms) { setTimeout(sonar, ms); });
+    if ((m === 'voz' || m === 'ambos') && window.MIP_VOZ) setTimeout(function () { MIP_VOZ.hablar(frase, { volumen: 1, valido: function () { return true; }, fallo: function () { if (m === 'voz') sonar(); } }); }, m === 'ambos' ? 650 : 0);
+    else if (m === 'voz') sonar();
+  }
+  document.addEventListener('pointerdown', function () { if (window.MIP_VOZ) MIP_VOZ.activar(); }, { once: true, capture: true });
+  document.addEventListener('click', function () {
   });
 
   /* ================= Aviso de pedido nuevo (sonido + notificación) ================= */
@@ -133,7 +148,7 @@
       await traerResumen();
       if (!resumen) return;
       var ultimo = Number(resumen.ultimo || 0);
-      if (antes && ultimo > antes) avisarNuevo(ultimo);
+      if (antes && ultimo > antes) avisarNuevo(ultimo, ultimo - antes);
       if (ultimo) localStorage.setItem(llave, String(ultimo));
       var s = $('seccionPedidos'); if (s && !s.classList.contains('oculto')) pintarPedidos2();
     }
@@ -141,12 +156,16 @@
   }
   function sonar() {
     try {
-      var C = window.AudioContext || window.webkitAudioContext; if (!C) return; var c = new C();
-      [[880, 0], [1175, .18]].forEach(function (n) { var o = c.createOscillator(), g = c.createGain(); o.frequency.value = n[0]; o.connect(g); g.connect(c.destination); g.gain.setValueAtTime(.0001, c.currentTime + n[1]); g.gain.exponentialRampToValueAtTime(.3, c.currentTime + n[1] + .02); g.gain.exponentialRampToValueAtTime(.0001, c.currentTime + n[1] + .25); o.start(c.currentTime + n[1]); o.stop(c.currentTime + n[1] + .3); });
+      var C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+      /* timbre de MiPedido (js/qr.js UI.sonar): tres notas ascendentes */
+      sonar.ctx = sonar.ctx || new C(); var c2 = sonar.ctx; if (c2.state === 'suspended') c2.resume();
+      [0, 0.2, 0.4].forEach(function (t, i) { var o = c2.createOscillator(), g = c2.createGain(); o.type = 'triangle'; o.frequency.value = [880, 1175, 1568][i]; g.gain.setValueAtTime(0.0001, c2.currentTime + t); g.gain.exponentialRampToValueAtTime(0.6, c2.currentTime + t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, c2.currentTime + t + 0.18); o.connect(g); g.connect(c2.destination); o.start(c2.currentTime + t); o.stop(c2.currentTime + t + 0.2); });
     } catch (e) {}
   }
-  function avisarNuevo(n) {
-    sonar();
+  function avisarNuevo(n, cuantos) {
+    var px = (pedidos || []).filter(function (x) { return Number(x.numero) === Number(n); })[0];
+    var nombre = px ? String(px.cliente || '').trim().split(/\s+/)[0].replace(/[^\p{L}'-]/gu, '').slice(0, 20) : '';
+    anunciar(cuantos > 1 ? 'Atención, ' + cuantos + ' pedidos nuevos.' : nombre ? 'Nuevo pedido de ' + nombre + '.' : 'Atención, nuevo pedido recibido.');
     var num = String(n).padStart(4, '0');
     try { if ('Notification' in window && Notification.permission === 'granted') new Notification('¡Pedido nuevo #' + num + '!', { body: 'Toca para verlo en tu panel.', icon: 'icono-192.png' }); } catch (e) {}
     var v = document.querySelector('.aviso-nuevo'); if (v) v.remove();
@@ -305,7 +324,7 @@
             (porWa ? '<small class="ped-ubic-nota">El cliente manda su ubicación por WhatsApp</small>' : '') + '</span>' +
             (mapa ? '<a class="ped-mapa" href="' + esc(mapa) + '" target="_blank" rel="noopener">Ver en el mapa</a>' : '') + '</div>';
         })() : '') +
-        (x.comprobante_url ? '<button type="button" class="ped-comprobante" data-comp="' + esc(x.numero) + '"><span class="comp-ico">' + ico('recibo') + '</span><span><b>Ver comprobante</b><br>Revisa que el monto sea ' + dinero(x.total) + '</span></button>' : '') +
+        (x.comprobante_url ? '<button type="button" class="ped-comprobante" data-comp="' + esc(x.numero) + '"><span class="comp-ico">' + ico('recibo') + '</span><span><b>Ver comprobante</b><br>Revisa que el monto sea ' + dinero(x.total) + (x.comprobante_ref ? '<br>N.º de transacción: <strong>' + esc(x.comprobante_ref) + '</strong>' : '') + '</span></button>' : '') +
         (x.guia ? '<div class="ped-direccion">' + ico('envio') + '<span>Guía: ' + esc(x.guia) + '</span></div>' : '') +
         (x.estado === 'verificado' && !retiro && cloud2() ? '<div class="ped-guia"><input type="text" maxlength="60" placeholder="Número de guía (opcional)" data-guia="' + esc(x.numero) + '"></div>' : '') +
         '<div class="ped-acc">' + acc.map(function (a) { return '<button type="button" class="' + a[2] + '" data-num="' + esc(x.numero) + '" ' + a[0] + '>' + a[1] + '</button>'; }).join('') +
