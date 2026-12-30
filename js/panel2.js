@@ -7,7 +7,7 @@
   var P = window.__panel, $ = function (id) { return document.getElementById(id); };
   var resumen = null, pedidos = [], filtroP = 'todos', clientes = [], ventas = {}, stockMapa = {}, pasoActual = 1, filtroG = 'todos';
   function dinero(n) { return P.dinero(n); }
-  function esAdm() { return !document.querySelector('[data-solo-admin].oculto'); }
+  function esAdm() { return !document.querySelector('[data-nav][data-solo-admin].oculto'); } /* 2.10.0 · solo los botones del menú: la tarjeta Licencia (data-solo-admin, oculta al cargar) hacía creer que el dueño no era admin */
   function pl(n, uno, varios) { n = Number(n) || 0; return n + ' ' + (n === 1 ? uno : varios); }
   function cloud2() { return P.versionMayorIgual(P.cloud(), '2.0.0'); }
   function cloud13() { return P.versionMayorIgual(P.cloud(), '1.3.0'); }
