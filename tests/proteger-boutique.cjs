@@ -70,7 +70,10 @@ const marcas = [
   [p2, 'aviso-cuentas', 'panel: aviso de cuentas faltantes'], [p2, 'Nuevo pedido de', 'panel: voz «Nuevo pedido de …» (MiPedido)'], [p2, 'comprobante_ref', 'panel: n.º de transacción'],
   [adm, 'js/voz.js', 'panel carga el motor de voz'], [leer('js/comprobante.js'), 'data-cmp-ref', 'comprobante con n.º de transacción'],
   [leer('js/comprobante.js'), 'v < 92', 'barra honesta (no llega a 100 % antes de confirmar)'], [leer('js/tienda.js'), 'function sri()', 'impuestos SRI informativos'],
-  [cfg, '/*TIENDAS*/', 'enlaces cortos ?t='], [leer('pedido.html'), 'BoutiqueComprobante.ocupado()', '«Mi pedido» no borra la foto que se está eligiendo']
+  [cfg, '/*TIENDAS*/', 'enlaces cortos ?t='], [leer('pedido.html'), 'BoutiqueComprobante.ocupado()', '«Mi pedido» no borra la foto que se está eligiendo'],
+  [adm, 'const LECTURAS =', 'panel rápido: lecturas compartidas'], [adm, 'if (!esLectura) memoria.clear();', 'panel rápido: guardar borra lo leído (nunca dato viejo)'],
+  [adm, 'g.pendiente || Date.now() - g.t < 3000', 'panel rápido: lo leído vale solo 3 s'], [adm, 'pintarCargando()', 'esqueletos mientras carga'],
+  [leer('js/llenar.js'), "'&fresco=' + Date.now()", 'Llenar/Quitar siempre lee lo último de la hoja']
 ];
 for (const [txt, k, t] of marcas) ok(txt.includes(k), t);
 const lista = JSON.parse((/\/\*TIENDAS\*\/(\{[^]*?\})\/\*FIN\*\//.exec(cfg) || [])[1] || 'null');

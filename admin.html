@@ -657,9 +657,9 @@
   <link rel="manifest" href="manifest-panel.webmanifest">
   <link rel="apple-touch-icon" href="icono-192.png">
   <meta name="theme-color" content="#111214">
-  <script src="js/config.js?v=2.10.0"></script>
-  <script src="js/licencia.js?v=2.10.0" data-rol="negocio" data-producto="Boutique" data-version="2.10.0"></script>
-  <script src="js/tienda.js?v=2.10.0"></script>
+  <script src="js/config.js?v=2.11.0"></script>
+  <script src="js/licencia.js?v=2.11.0" data-rol="negocio" data-producto="Boutique" data-version="2.11.0"></script>
+  <script src="js/tienda.js?v=2.11.0"></script>
 </head>
 
 <body>
@@ -667,7 +667,7 @@
 <header>
   <h1 data-t="nombre">BOUTIQUE</h1>
   <p>Panel del negocio</p>
-  <p id="versionPanel" class="version-panel">Pantalla 2.10.0</p>
+  <p id="versionPanel" class="version-panel">Pantalla 2.11.0</p>
 </header>
 
 <main>
@@ -1354,7 +1354,28 @@
   // BOUTIQUE 1.0.0: cada pedido al script lleva el token de la sesión.
   let tokenSesion = "";
   const fetchOriginal = window.fetch.bind(window);
+  /* 2.11.0 · Panel rápido: las lecturas iguales que salen casi juntas comparten UNA sola respuesta (mientras viaja y 3 s después).
+     Cualquier cambio (POST u otra acción) borra lo guardado, así nunca se muestra un dato viejo después de guardar. */
+  const LECTURAS = /^(configuracion|configuracionAdmin|categorias|categoriasAdmin|productosAdmin|pedidosAdmin|clientesAdmin|usuariosAdmin)$/;
+  const memoria = new Map();
+  function accionDe(url) { const m = /[?&]accion=([A-Za-z]+)/.exec(url); return m ? m[1] : ""; }
+  window.panelOlvidar = function () { memoria.clear(); };
   window.fetch = function(url, opciones) {
+    if (typeof url === "string" && url.indexOf(API_URL) === 0) {
+      const esLectura = !(opciones && opciones.method === "POST") && LECTURAS.test(accionDe(url));
+      if (!esLectura) memoria.clear();
+      else {
+        const g = memoria.get(url);
+        if (g && (g.pendiente || Date.now() - g.t < 3000)) return g.p.then(r => r.clone());
+        const p = pedirConToken(url, opciones);
+        const ent = { t: Date.now(), p: p, pendiente: true }; memoria.set(url, ent);
+        p.then(r => { ent.pendiente = false; ent.t = Date.now(); if (!r.ok) memoria.delete(url); }, () => memoria.delete(url));
+        return p.then(r => r.clone());
+      }
+    }
+    return pedirConToken(url, opciones);
+  };
+  function pedirConToken(url, opciones) {
     if (typeof url === "string" && url.indexOf(API_URL) === 0 && tokenSesion) {
       if (opciones && opciones.method === "POST" && typeof opciones.body === "string") {
         try { const d = JSON.parse(opciones.body); d.token = tokenSesion; opciones = { ...opciones, body: JSON.stringify(d) }; } catch (e) {}
@@ -1409,6 +1430,10 @@
 
       tokenSesion = json.token || "";
       usuarioActivo = json.usuario.usuario;
+      memoria.clear();
+      /* 2.11.0 · todo lo que el panel necesita al entrar sale a la vez (antes eran 4 vueltas seguidas) */
+      ["configuracion", "categorias", "productosAdmin", "categoriasAdmin", "pedidosAdmin"].forEach(a => { fetch(API_URL + "?accion=" + a).catch(() => {}); });
+      pintarCargando();
 
       document.getElementById("loginBox").classList.add("oculto");
       document.getElementById("adminBox").classList.remove("oculto"); document.body.classList.add("con-menu");
@@ -1424,6 +1449,16 @@
       mostrarMensaje("mensajeLogin", "No se pudo conectar con el servidor.", "error");
       console.error(error);
     }
+  }
+
+  /* 2.11.0 · mientras llegan los datos: tarjetas grises que «respiran», no espacios vacíos */
+  function pintarCargando() {
+    const d = document.getElementById("dashNuevo");
+    if (d && !d.children.length) d.innerHTML = '<div class="cargando-panel" aria-label="Cargando su tienda" role="status"><div class="esq esq-titulo"></div><div class="esq-fila"><div class="esq esq-kpi"></div><div class="esq esq-kpi"></div><div class="esq esq-kpi"></div></div><div class="esq esq-grafico"></div><div class="esq esq-linea"></div><div class="esq esq-linea corta"></div></div>';
+    const gal = document.getElementById("galeriaProductos");
+    if (gal && !gal.children.length) gal.innerHTML = '<div class="cargando-panel" role="status" aria-label="Cargando productos">' + '<div class="esq esq-producto"></div>'.repeat(4) + '</div>';
+    const lp = document.getElementById("listaPedidos");
+    if (lp && !lp.children.length) lp.innerHTML = '<div class="cargando-panel" role="status" aria-label="Cargando pedidos"><div class="esq esq-linea"></div><div class="esq esq-linea"></div><div class="esq esq-linea corta"></div></div>';
   }
 
   function mostrarSeccion(id) {
@@ -2115,7 +2150,7 @@
   }
 
   function cerrarSesion() {
-    usuarioActivo = null;
+    usuarioActivo = null; memoria.clear();
     document.getElementById("adminBox").classList.add("oculto");
     document.getElementById("loginBox").classList.remove("oculto"); document.body.classList.remove("con-menu");
     document.getElementById("clave").value = "";
@@ -3048,13 +3083,13 @@
   var campoClave = document.getElementById('clave');
   if (campoClave) campoClave.addEventListener('keydown', function (e) { if (e.key === 'Enter' && typeof login === 'function') login(); });
 </script>
-<link rel="stylesheet" href="css/panel.css?v=2.10.0">
-<script src="js/ui.js?v=2.10.0"></script>
-<script src="js/panel.js?v=2.10.0"></script>
-<script src="js/voz.js?v=2.10.0"></script>
-<script src="js/panel2.js?v=2.10.0"></script>
-<script src="js/llenar.js?v=2.10.0"></script>
-<script src="js/marcas.js?v=2.10.0"></script>
-<script src="js/licencia-panel.js?v=2.10.0"></script>
+<link rel="stylesheet" href="css/panel.css?v=2.11.0">
+<script src="js/ui.js?v=2.11.0"></script>
+<script src="js/panel.js?v=2.11.0"></script>
+<script src="js/voz.js?v=2.11.0"></script>
+<script src="js/panel2.js?v=2.11.0"></script>
+<script src="js/llenar.js?v=2.11.0"></script>
+<script src="js/marcas.js?v=2.11.0"></script>
+<script src="js/licencia-panel.js?v=2.11.0"></script>
 </body>
 </html>

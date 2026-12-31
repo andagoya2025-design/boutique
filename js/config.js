@@ -1,4 +1,4 @@
-/* BOUTIQUE · config.js 2.10.0 · pantalla única para todas las tiendas.
+/* BOUTIQUE · config.js 2.11.0 · pantalla única para todas las tiendas.
  * Cada tienda se abre con su enlace: index.html?x=CODIGO (CODIGO = la parte AKfy… de su /exec).
  * Sin ?x se abre la tienda BOUTIQUE original. Un dominio propio se agrega en DOMINIOS. */
 (function () {

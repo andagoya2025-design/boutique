@@ -42,6 +42,9 @@ def correr(version, rol='admin', ancho=1280, alto=900):
     pg = ctx.new_page(); err = []; pg.on('pageerror', lambda e: err.append(str(e))); pg.on('dialog', lambda d: (err.append('ventana del navegador: ' + d.message), d.accept()))
     pg.route('https://script.google.com/**', r_); pg.route('https://drive.google.com/**', lambda r: r.fulfill(body=JPG, content_type='image/jpeg'))
     pg.goto(B + 'admin.html'); pg.fill('#usuario', 'jose'); pg.fill('#clave', 'x'); pg.click('text=Ingresar'); pg.wait_for_timeout(1800)
+    if globals().get('ESPERAR_DASH', True):
+      try: pg.wait_for_function("(document.getElementById('dashNuevo')||{}).textContent && document.getElementById('dashNuevo').textContent.indexOf('Lo más vendido') > -1", timeout=8000)  # 2.11.0: espera a que se vaya el esqueleto (equipos lentos)
+      except Exception: pass
     return pg, err, E, ctx
 MEDIR = "(()=>({w:document.documentElement.scrollWidth}))()"
 with sync_playwright() as p:

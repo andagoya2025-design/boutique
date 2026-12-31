@@ -30,7 +30,7 @@
     if (j && j.sesion === false) throw new Error(j.mensaje || 'Su sesión terminó. Vuelva a ingresar.');
     return j;
   }
-  async function leer(accion) { var j = await (await fetch(API_URL + '?accion=' + accion)).json(); return j && j.ok ? j.data || [] : []; }
+  async function leer(accion) { var j = await (await fetch(API_URL + '?accion=' + accion + '&fresco=' + Date.now())).json(); /* 2.11.0 · antes de quitar o llenar, siempre lo último de la hoja */ return j && j.ok ? j.data || [] : []; }
   function lista(v) { if (Array.isArray(v)) return v; try { var x = JSON.parse(v || '[]'); return Array.isArray(x) ? x : []; } catch (e) { return []; } }
 
   function tarjetaHTML() {
