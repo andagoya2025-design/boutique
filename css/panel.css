@@ -441,3 +441,10 @@ body:not(.con-menu) > main { margin: 0 !important; width: 100% !important; }
 .foto-etq { font-size: 13px !important; }
 .avisos-modo select, .avisos-probar { min-height: 44px !important; height: 44px; }
 .avisos-probar { background: #fff !important; color: #2a2a30 !important; border: 1px solid #ddd6c8 !important; font-weight: 600; box-shadow: none !important; }
+
+/* 2.12.0 · Paquetería y repartidor en el pedido */
+.ped-guia-paq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px; }
+.ped-guia-paq select, .ped-guia-paq input { min-height: 44px; width: 100% !important; }
+.btn-repartidor { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.btn-repartidor svg { width: 18px; height: 18px; }
+.ped-guia:has(.btn-repartidor) { display: grid; gap: 8px; }

@@ -62,7 +62,7 @@ with sync_playwright() as p:
     pg.click('.aviso-nuevo button'); pg.wait_for_timeout(900)
     # pedidos
     ok(pg.eval_on_selector_all('.ped-tarjeta', 'e=>e.length') == 2 and '<img' in pg.text_content('.ped-tarjeta'), 'pedidos: 2 tarjetas, nombre escapado')
-    ok('Comprobante recibido' in pg.text_content('.ped-tarjeta') and pg.is_visible('.ped-comprobante') and 'Envío · Norte' in pg.text_content('.ped-tarjeta'), 'pedido con comprobante, envío y zona')
+    ok('Comprobante recibido' in pg.text_content('.ped-tarjeta') and pg.is_visible('.ped-comprobante') and 'Motorizado · Norte' in pg.text_content('.ped-tarjeta'), 'pedido con comprobante, envío y zona')
     wa = urllib.parse.unquote(pg.get_attribute('.ped-tarjeta .wa', 'href') or '')
     ok('wa.me/593991112222' in wa and 'pedido.html?n=0002' in wa, 'WhatsApp al cliente con enlace a su pedido')
     pg.screenshot(path=SAL + 'p200_pedidos_1280.png', full_page=True)

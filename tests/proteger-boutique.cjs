@@ -51,7 +51,7 @@ try { new vm.Script(leer('functions/_middleware.js').replace(/export /g, ''), { 
 catch (e) { ok(false, '_middleware.js: ' + e.message); }
 
 /* 3. Las páginas no se caen si llega un tienda.js viejo (funciones nuevas siempre preguntadas antes de usarlas). */
-for (const [p, fns] of [['producto.html', ['notaPrecio']], ['checkout.html', ['filaImpuesto']], ['pedido.html', ['filaImpuesto']]]) {
+for (const [p, fns] of [['producto.html', ['notaPrecio']], ['checkout.html', ['filaImpuesto', 'tipoZona']], ['pedido.html', ['filaImpuesto', 'leerGuia']]]) {
   const h = leer(p);
   for (const fn of fns) {
     const usos = (h.match(new RegExp('T\\.' + fn + '\\(', 'g')) || []).length, guardas = (h.match(new RegExp('T\\.' + fn + ' \\?|if \\(T\\.' + fn + '\\)', 'g')) || []).length;
@@ -73,7 +73,11 @@ const marcas = [
   [cfg, '/*TIENDAS*/', 'enlaces cortos ?t='], [leer('pedido.html'), 'BoutiqueComprobante.ocupado()', '«Mi pedido» no borra la foto que se está eligiendo'],
   [adm, 'const LECTURAS =', 'panel rápido: lecturas compartidas'], [adm, 'if (!esLectura) memoria.clear();', 'panel rápido: guardar borra lo leído (nunca dato viejo)'],
   [adm, 'g.pendiente || Date.now() - g.t < 3000', 'panel rápido: lo leído vale solo 3 s'], [adm, 'pintarCargando()', 'esqueletos mientras carga'],
-  [leer('js/llenar.js'), "'&fresco=' + Date.now()", 'Llenar/Quitar siempre lee lo último de la hoja']
+  [leer('js/llenar.js'), "'&fresco=' + Date.now()", 'Llenar/Quitar siempre lee lo último de la hoja'],
+  [leer('js/tienda.js'), 'function tipoZona(', 'zona local o paquetería'], [chk, 'id="bloquePaq"', 'pago: datos de paquetería (ciudad y cédula)'],
+  [chk, "if (paq && ubic) quitarUbicacion();", 'paquetería nunca manda el mapa'], [p2, 'envio_tipos: JSON.stringify', 'panel guarda el tipo de cada zona'],
+  [p2, 'return { nombre: z.nombre, costo: z.costo, tiempo: z.tiempo }', 'zonas al Cloud sin campos nuevos (script viejo)'], [p2, 'data-repartidor', 'panel: enviar al repartidor'],
+  [p2, 'data-guia-emp', 'panel: paquetería + guía'], [leer('pedido.html'), 'Rastrear en ', '«Mi pedido»: rastrear paquete']
 ];
 for (const [txt, k, t] of marcas) ok(txt.includes(k), t);
 const lista = JSON.parse((/\/\*TIENDAS\*\/(\{[^]*?\})\/\*FIN\*\//.exec(cfg) || [])[1] || 'null');

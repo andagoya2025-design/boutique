@@ -287,7 +287,7 @@
     if (x.estado === 'nuevo') return x.pago === 'transferencia' && !x.comprobante_url ? 'Hola ' + nombre + ', recibimos tu pedido #' + x.numero + ' en ' + t + ' por ' + total + '. Para confirmarlo, transfiere y sube la foto del comprobante aquí: ' + link
       : 'Hola ' + nombre + ', recibimos tu pedido #' + x.numero + ' en ' + t + ' por ' + total + '. ' + (x.comprobante_url ? 'Estamos revisando tu comprobante.' : 'Te confirmamos enseguida.') + (link ? ' Míralo aquí: ' + link : '');
     if (x.estado === 'verificado') return 'Hola ' + nombre + ', ' + (x.pago === 'transferencia' ? 'confirmamos tu pago' : 'confirmamos tu pedido') + ' #' + x.numero + '. Lo estamos preparando. ' + (link ? 'Síguelo aquí: ' + link : '');
-    if (x.estado === 'enviado') return x.entrega === 'retiro' ? 'Hola ' + nombre + ', tu pedido #' + x.numero + ' ya está listo para retirar en ' + t + (conf().direccion ? ' (' + conf().direccion + ')' : '') + '.' : 'Hola ' + nombre + ', tu pedido #' + x.numero + ' va en camino' + (x.guia ? ' (guía ' + x.guia + ')' : '') + '. ' + (link ? 'Síguelo aquí: ' + link : '');
+    if (x.estado === 'enviado') return x.entrega === 'retiro' ? 'Hola ' + nombre + ', tu pedido #' + x.numero + ' ya está listo para retirar en ' + t + (conf().direccion ? ' (' + conf().direccion + ')' : '') + '.' : 'Hola ' + nombre + ', tu pedido #' + x.numero + ' va en camino' + (function () { var gg = window.Tienda && Tienda.leerGuia ? Tienda.leerGuia(x.guia) : null; return gg ? (gg.empresa ? ' por ' + gg.empresa : '') + ' (guía ' + gg.numero + ')' + (gg.rastreo ? '. Puedes rastrearlo en ' + gg.rastreo : '') : ''; })() + '. ' + (link ? 'Síguelo aquí: ' + link : '');
     if (x.estado === 'entregado') return 'Hola ' + nombre + ', ¡gracias por tu compra en ' + t + '! Esperamos que te encante. Te esperamos pronto.';
     return 'Hola ' + nombre + ', te escribimos por tu pedido #' + x.numero + ' en ' + t + '.';
   }
@@ -301,7 +301,8 @@
     var porId = {}; (productosAdminGlobal || []).forEach(function (p) { porId[p.id_producto] = p; });
     caja.innerHTML = l.map(function (x) {
       var p0 = porId[(x.items[0] || {}).id] || {}, f0 = P.foto(p0.imagen_principal_url), retiro = x.entrega === 'retiro';
-      var chips = [x.entrega ? (retiro ? '<span>Retiro en tienda</span>' : '<span class="ch-envio">Envío · ' + esc(x.zona) + '</span>') : '',
+      var paq = !retiro && x.entrega === 'envio' && window.Tienda && Tienda.tipoZona && Tienda.tipoZona(x.zona, conf()) === 'paqueteria'; /* 2.12.0 */
+      var chips = [x.entrega ? (retiro ? '<span>Retiro en tienda</span>' : '<span class="ch-envio">' + (paq ? 'Paquetería' : 'Motorizado') + ' · ' + esc(x.zona) + '</span>') : '',
         x.pago ? '<span>' + esc({ transferencia: 'Transferencia', contraentrega: 'Contra entrega', tienda: 'Paga en tienda' }[x.pago] || x.pago) + '</span>' : '',
         x.pago === 'transferencia' ? (x.comprobante_url ? '<span class="ch-comp">Comprobante recibido</span>' : x.estado === 'nuevo' ? '<span class="ch-falta">Falta comprobante</span>' : '') : '',
         x.cupon ? '<span>Cupón ' + esc(x.cupon) + '</span>' : ''].join('');
@@ -325,8 +326,10 @@
             (mapa ? '<a class="ped-mapa" href="' + esc(mapa) + '" target="_blank" rel="noopener">Ver en el mapa</a>' : '') + '</div>';
         })() : '') +
         (x.comprobante_url ? '<button type="button" class="ped-comprobante" data-comp="' + esc(x.numero) + '"><span class="comp-ico">' + ico('recibo') + '</span><span><b>Ver comprobante</b><br>Revisa que el monto sea ' + dinero(x.total) + (x.comprobante_ref ? '<br>N.º de transacción: <strong>' + esc(x.comprobante_ref) + '</strong>' : '') + '</span></button>' : '') +
+        (paq && (x.ciudad || /^CI \d/.test(x.referencia || '')) ? '<div class="ped-direccion">' + ico('envio') + '<span>Paquetería a <b>' + esc(x.ciudad || '—') + '</b>' + (/^CI (\d{10,13})/.exec(x.referencia || '') ? ' · Recibe CI ' + esc(/^CI (\d{10,13})/.exec(x.referencia)[1]) : '') + '</span></div>' : '') +
         (x.guia ? '<div class="ped-direccion">' + ico('envio') + '<span>Guía: ' + esc(x.guia) + '</span></div>' : '') +
-        (x.estado === 'verificado' && !retiro && cloud2() ? '<div class="ped-guia"><input type="text" maxlength="60" placeholder="Número de guía (opcional)" data-guia="' + esc(x.numero) + '"></div>' : '') +
+        (x.estado === 'verificado' && !retiro && cloud2() ? (paq ? '<div class="ped-guia ped-guia-paq"><select data-guia-emp="' + esc(x.numero) + '" aria-label="Paquetería">' + ((window.Tienda && Tienda.PAQUETERIAS) || []).map(function (p) { return '<option>' + esc(p[0]) + '</option>'; }).join('') + '<option value="">Otra</option></select><input type="text" maxlength="40" placeholder="Número de guía" data-guia="' + esc(x.numero) + '"></div>'
+          : '<div class="ped-guia"><button type="button" class="btn-secundario btn-repartidor" data-repartidor="' + esc(x.numero) + '">' + ico('envio') + 'Enviar al repartidor por WhatsApp</button><input type="text" maxlength="60" placeholder="Número de guía (opcional)" data-guia="' + esc(x.numero) + '"></div>') : '') +
         '<div class="ped-acc">' + acc.map(function (a) { return '<button type="button" class="' + a[2] + '" data-num="' + esc(x.numero) + '" ' + a[0] + '>' + a[1] + '</button>'; }).join('') +
         (wa ? '<a class="wa" href="' + esc(wa) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + '</div></article>';
     }).join('');
@@ -351,7 +354,7 @@
     if (estado === 'cancelado' && !(await UI.confirmar('¿Cancelar el pedido #' + num + '?\n\nSi ya estaba pagado, el stock vuelve a la tienda.', { si: 'Cancelar pedido', no: 'Volver', peligro: true }))) return;
     if ((estado === 'verificado' || estado === 'pagado') && x.pago === 'transferencia' && !x.comprobante_url && !(await UI.confirmar('El cliente aún no sube el comprobante\n\n¿Ya viste el dinero en tu cuenta del banco?', { si: 'Sí, ya lo vi' }))) return;
     var g = document.querySelector('[data-guia="' + num + '"]'), datos = { accion: 'estadoPedido', numero: num, estado: estado };
-    if (g && g.value.trim()) datos.guia = g.value.trim();
+    if (g && g.value.trim()) { var emp = document.querySelector('[data-guia-emp="' + num + '"]'); datos.guia = ((emp && emp.value ? emp.value + ' · ' : '') + g.value.trim().replace(/\s+/g, ' ')).slice(0, 60); } /* 2.12.0 · «Servientrega · 123…» */
     b.disabled = true; b.textContent = 'Guardando…';
     try {
       var j = await (await fetch(API_URL, { method: 'POST', body: JSON.stringify(datos) })).json();
@@ -359,6 +362,21 @@
       if (j.ok) { x.estado = estado === 'pagado' ? 'verificado' : estado; if (datos.guia) x.guia = datos.guia; pintarPedidos2(); if (typeof cargarProductosAdmin === 'function') cargarProductosAdmin(); traerResumen(); }
       else b.disabled = false;
     } catch (err) { mostrarMensaje('mensajePedidos', 'No se pudo conectar.', 'error'); b.disabled = false; }
+  });
+
+  /* 2.12.0 · Envío local: mandar al repartidor el pedido con la dirección y la ubicación del mapa.
+     Se abre WhatsApp y el dueño elige el contacto del repartidor (no se guardan números de repartidores en la tienda pública). */
+  function mensajeRepartidor(x) {
+    var ref = String(x.referencia || ''), m = /https:\/\/\S+/.exec(ref), mapa = m ? m[0] : '', resto = ref.replace(mapa, '').replace('Ubicación por WhatsApp', '').replace(/\s*·\s*$/, '').replace(/^\s*·\s*/, '').trim();
+    var cobrar = x.pago === 'contraentrega' ? '\nCobrar al entregar: ' + dinero(x.total) : '\nYa está pagado.';
+    return 'Entrega · pedido #' + x.numero + ' de ' + (conf().nombre_tienda || 'la tienda') + '\nCliente: ' + (x.cliente || '') + (x.telefono ? ' · WhatsApp ' + x.telefono : '') +
+      '\nZona: ' + (x.zona || '') + '\nDirección: ' + (x.direccion || '') + (resto ? '\nReferencia: ' + resto : '') + (mapa ? '\nUbicación: ' + mapa : /Ubicación por WhatsApp/.test(ref) ? '\nLa ubicación la manda el cliente por WhatsApp.' : '') +
+      '\nProductos: ' + x.items.map(function (i) { return i.nombre + ' ×' + i.cantidad; }).join(', ') + cobrar;
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-repartidor]'); if (!b) return;
+    var x = pedidos.filter(function (p) { return p.numero === b.getAttribute('data-repartidor'); })[0]; if (!x) return;
+    window.open('https://wa.me/?text=' + encodeURIComponent(mensajeRepartidor(x)), '_blank', 'noopener');
   });
 
   /* ================= Clientes ================= */
@@ -417,6 +435,7 @@
       var j = await (await fetch(API_URL + '?accion=' + (cloud2() ? 'configuracionAdmin' : 'configuracion'))).json();
       var c = (j && j.data) || {};
       ventas = { cuentas: P.lista(c.cuentas_bancarias), zonas: P.lista(c.envio_zonas), cupones: P.lista(c.cupones) };
+      ventas.zonas.forEach(function (z) { z.tipo = window.Tienda && Tienda.tipoZona ? Tienda.tipoZona(z.nombre, c) : 'local'; }); /* 2.12.0 */
       $('vRetiro').checked = String(c.retiro_tienda || 'si') === 'si'; $('vTransferencia').checked = String(c.pago_transferencia || 'si') === 'si';
       $('vContraentrega').checked = String(c.pago_contraentrega || 'si') === 'si'; $('vTienda').checked = String(c.pago_tienda || 'si') === 'si';
       $('vGratis').value = c.envio_gratis_desde || '';
@@ -438,7 +457,7 @@
     var sinCuentas = !ventas.cuentas.some(function (c) { return c.banco && c.numero; });
     $('cuentasAdmin').innerHTML = (sinCuentas ? '<div class="aviso-cuentas">Todavía no hay cuentas. Mientras no agregue una, el cliente <b>no ve</b> la opción «Transferencia o depósito» al pagar.</div>' : '') + ventas.cuentas.map(function (c, i) { var L = ventas.cuentas; return '<div class="fila-edit">' + campo(L, i, 'banco', 'Banco', 'text', ' maxlength="40" placeholder="Ej.: Pichincha"') + campo(L, i, 'tipo', 'Tipo', 'select', [['Ahorros', 'Ahorros'], ['Corriente', 'Corriente']]) + campo(L, i, 'numero', 'Número de cuenta', 'text', ' maxlength="30" inputmode="numeric"') + campo(L, i, 'titular', 'Titular', 'text', ' maxlength="60"') + campo(L, i, 'cedula', 'Cédula o RUC', 'text', ' maxlength="13" inputmode="numeric"') + '<button type="button" class="quitar-fila" data-quitar-v="cuentas" data-i="' + i + '">Quitar</button></div>'; }).join('') +
       (ventas.cuentas.length < 5 ? '<button type="button" class="btn-secundario" data-agregar-v="cuentas">+ Agregar cuenta</button>' : '');
-    $('zonasAdmin').innerHTML = ventas.zonas.map(function (z, i) { var L = ventas.zonas; return '<div class="fila-edit">' + campo(L, i, 'nombre', 'Zona', 'text', ' maxlength="40" placeholder="Ej.: Guayaquil Norte"') + campo(L, i, 'costo', 'Costo ($)', 'number', ' min="0" step="0.01"') + campo(L, i, 'tiempo', 'Tiempo', 'text', ' maxlength="40" placeholder="Ej.: 24 h"') + '<div class="orden-fila"><button type="button" class="btn-orden" data-mover-v="zonas" data-i="' + i + '" data-d="-1" aria-label="Subir zona"' + (i ? '' : ' disabled') + '>↑ Subir</button><button type="button" class="btn-orden" data-mover-v="zonas" data-i="' + i + '" data-d="1" aria-label="Bajar zona"' + (i < L.length - 1 ? '' : ' disabled') + '>↓ Bajar</button></div><button type="button" class="quitar-fila" data-quitar-v="zonas" data-i="' + i + '">Quitar</button></div>'; }).join('') +
+    $('zonasAdmin').innerHTML = ventas.zonas.map(function (z, i) { var L = ventas.zonas; return '<div class="fila-edit">' + campo(L, i, 'nombre', 'Zona', 'text', ' maxlength="40" placeholder="Ej.: Guayaquil Norte"') + campo(L, i, 'costo', 'Costo ($)', 'number', ' min="0" step="0.01"') + campo(L, i, 'tiempo', 'Tiempo', 'text', ' maxlength="40" placeholder="Ej.: 24 h"') + campo(L, i, 'tipo', 'Cómo se entrega', 'select', [['local', 'Local · motorizado'], ['paqueteria', 'Otra ciudad · paquetería']]) + '<div class="orden-fila"><button type="button" class="btn-orden" data-mover-v="zonas" data-i="' + i + '" data-d="-1" aria-label="Subir zona"' + (i ? '' : ' disabled') + '>↑ Subir</button><button type="button" class="btn-orden" data-mover-v="zonas" data-i="' + i + '" data-d="1" aria-label="Bajar zona"' + (i < L.length - 1 ? '' : ' disabled') + '>↓ Bajar</button></div><button type="button" class="quitar-fila" data-quitar-v="zonas" data-i="' + i + '">Quitar</button></div>'; }).join('') +
       (ventas.zonas.length > 1 ? '<p class="nota">El cliente ve las zonas en este orden. Use ↑ ↓ para ordenarlas.</p>' : '') +
       (ventas.zonas.length < 20 ? '<button type="button" class="btn-secundario" data-agregar-v="zonas">+ Agregar zona</button>' : '');
     $('cuponesAdmin').innerHTML = ventas.cupones.map(function (c, i) { var L = ventas.cupones; return '<div class="fila-edit">' + campo(L, i, 'codigo', 'Código', 'text', ' maxlength="20" style="text-transform:uppercase" placeholder="Ej.: NAVIDAD10"') + campo(L, i, 'tipo', 'Tipo', 'select', [['%', '% de descuento'], ['$', '$ de descuento']]) + campo(L, i, 'valor', 'Valor', 'number', ' min="0" step="0.01"') + campo(L, i, 'minimo', 'Compra mínima ($)', 'number', ' min="0" step="0.01"') + campo(L, i, 'vence', 'Vence', 'date') + campo(L, i, 'activo', 'Activo', 'checkbox') + '<button type="button" class="quitar-fila" data-quitar-v="cupones" data-i="' + i + '">Quitar</button></div>'; }).join('') +
@@ -447,7 +466,7 @@
   document.addEventListener('input', function (e) { var el = e.target.closest('[data-v]'); if (!el) return; var L = ventas[el.getAttribute('data-v')]; if (!L) return; L[+el.getAttribute('data-i')][el.getAttribute('data-k')] = el.type === 'checkbox' ? el.checked : el.value; });
   document.addEventListener('change', function (e) { var el = e.target.closest('[data-v]'); if (!el) return; var L = ventas[el.getAttribute('data-v')]; if (!L) return; L[+el.getAttribute('data-i')][el.getAttribute('data-k')] = el.type === 'checkbox' ? el.checked : el.value; });
   document.addEventListener('click', function (e) {
-    var a = e.target.closest('[data-agregar-v]'); if (a) { var n = a.getAttribute('data-agregar-v'); ventas[n].push(n === 'cuentas' ? { banco: '', tipo: 'Ahorros', numero: '', titular: '', cedula: '' } : n === 'zonas' ? { nombre: '', costo: '', tiempo: '' } : { codigo: '', tipo: '%', valor: 10, minimo: '', vence: '', activo: true }); pintarVentas(); return; }
+    var a = e.target.closest('[data-agregar-v]'); if (a) { var n = a.getAttribute('data-agregar-v'); ventas[n].push(n === 'cuentas' ? { banco: '', tipo: 'Ahorros', numero: '', titular: '', cedula: '' } : n === 'zonas' ? { nombre: '', costo: '', tiempo: '', tipo: 'local' } : { codigo: '', tipo: '%', valor: 10, minimo: '', vence: '', activo: true }); pintarVentas(); return; }
     var mv = e.target.closest('[data-mover-v]'); if (mv) { var L2 = ventas[mv.getAttribute('data-mover-v')], i2 = +mv.getAttribute('data-i'), j2 = i2 + (+mv.getAttribute('data-d')); if (j2 >= 0 && j2 < L2.length) { var t2 = L2[i2]; L2[i2] = L2[j2]; L2[j2] = t2; pintarVentas(); } return; }
     var q = e.target.closest('[data-quitar-v]'); if (q) { ventas[q.getAttribute('data-quitar-v')].splice(+q.getAttribute('data-i'), 1); pintarVentas(); }
   });
@@ -466,7 +485,9 @@
     try {
       var j = await (await fetch(API_URL, { method: 'POST', body: JSON.stringify({ accion: 'actualizarConfiguracion', valores: {
         retiro_tienda: $('vRetiro').checked ? 'si' : 'no', pago_transferencia: $('vTransferencia').checked ? 'si' : 'no', pago_contraentrega: $('vContraentrega').checked ? 'si' : 'no', pago_tienda: $('vTienda').checked ? 'si' : 'no',
-        envio_gratis_desde: $('vGratis').value, cambios_dias: String(Math.min(90, dias)), cambios_envio: $('vCambiosEnvio').value, cambios_forma: $('vCambiosForma').value, cambios_revision: String(Math.min(10, Math.max(1, parseInt($('vCambiosRevision').value, 10) || 3))), cambios_empaque: $('vCambiosEmpaque').checked ? 'si' : 'no', cambios_excepciones: $('vCambiosEx').value.trim(), cambios_nota: $('vCambiosNota').value.trim(), cuentas_bancarias: ventas.cuentas.slice(), envio_zonas: ventas.zonas.slice(), cupones: ventas.cupones.map(function (c) { return Object.assign({}, c, { codigo: String(c.codigo || '').toUpperCase() }); }) } }) })).json();
+        envio_gratis_desde: $('vGratis').value, cambios_dias: String(Math.min(90, dias)), cambios_envio: $('vCambiosEnvio').value, cambios_forma: $('vCambiosForma').value, cambios_revision: String(Math.min(10, Math.max(1, parseInt($('vCambiosRevision').value, 10) || 3))), cambios_empaque: $('vCambiosEmpaque').checked ? 'si' : 'no', cambios_excepciones: $('vCambiosEx').value.trim(), cambios_nota: $('vCambiosNota').value.trim(), cuentas_bancarias: ventas.cuentas.slice(), envio_zonas: ventas.zonas.map(function (z) { return { nombre: z.nombre, costo: z.costo, tiempo: z.tiempo }; }),
+        envio_tipos: JSON.stringify(ventas.zonas.reduce(function (o, z) { if (z.nombre) o[z.nombre] = z.tipo === 'paqueteria' ? 'paqueteria' : 'local'; return o; }, {})), cupones: ventas.cupones.map(function (c) { return Object.assign({}, c, { codigo: String(c.codigo || '').toUpperCase() }); }) } }) })).json();
+      if (j.ok && typeof configActual === 'object' && configActual) configActual.envio_tipos = JSON.stringify(ventas.zonas.reduce(function (o, z) { if (z.nombre) o[z.nombre] = z.tipo === 'paqueteria' ? 'paqueteria' : 'local'; return o; }, {}));
       mostrarMensaje(msg, j.ok ? 'Guardado ✓ Tus clientes ya ven estas opciones al finalizar la compra.' : (j.mensaje || 'No se pudo guardar.'), j.ok ? 'ok' : 'error');
       if (j.ok) cargarVentas();
     } catch (e) { mostrarMensaje(msg, 'No se pudo conectar. Revise su internet.', 'error'); }

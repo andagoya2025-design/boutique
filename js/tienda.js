@@ -6,7 +6,7 @@
  * Freno: localStorage boutique_sin_cache = '1' (siempre pide al servidor). */
 (function (g) {
   'use strict';
-  var VERSION = '2.11.0';
+  var VERSION = '2.12.0';
   var X = g.BOUTIQUE_X || '';
   /* 1.3.1 · Tienda de muestra fija (?muestra=urbana): datos y fotos dentro de la página, sin hoja ni panel. */
   var MUESTRA = '';
@@ -229,6 +229,19 @@
     return '<small class="impuesto-nota">Precio final. Te entregamos nota de venta.</small>';
   }
   function notaPrecio() { var s = sri(); return s && s.conIva ? '<small class="impuesto-nota">Incluye IVA</small>' : ''; }
+  /* 2.12.0 · Tipo de zona de envío: «local» (motorizado, con mapa) o «paqueteria» (otra ciudad: Servientrega, Laar…).
+     El dueño lo elige en Pagos y envíos (clave envio_tipos). Sin elegir, se adivina por el nombre de la zona. */
+  var PAQ_NOMBRE = /provincia|servientrega|laar|tramaco|urbano|courier|paqueter|nacional|cant[oó]n|otras ciudades|todo el pa[ií]s/i;
+  function tiposZonas(c) { var t = (c || CONF || {}).envio_tipos; if (t && typeof t === 'object') return t; try { var o = JSON.parse(t || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
+  function tipoZona(nombre, c) { var t = tiposZonas(c)[nombre]; if (t === 'local' || t === 'paqueteria') return t; return PAQ_NOMBRE.test(String(nombre || '')) ? 'paqueteria' : 'local'; }
+  /* Paqueterías de Ecuador: nombre y página oficial de rastreo (el cliente copia la guía allí). */
+  var PAQUETERIAS = [['Servientrega', 'https://www.servientrega.com.ec/'], ['Laar Courier', 'https://www.laarcourier.com/'], ['Tramaco', 'https://www.tramaco.com.ec/'], ['Urbano', 'https://www.urbano.com.ec/']];
+  function leerGuia(g) {
+    g = String(g || '').trim(); if (!g) return null;
+    var m = /^(.{2,30}?)\s+·\s+(.+)$/.exec(g), emp = m ? m[1] : '', num = m ? m[2] : g;
+    var p = PAQUETERIAS.filter(function (x) { return x[0].toLowerCase() === emp.toLowerCase(); })[0];
+    return { empresa: emp, numero: num, rastreo: p ? p[1] : '' };
+  }
   function precioHTML(pr) { return pr.precio ? (pr.descuento ? dinero(pr.final) + '<s>' + dinero(pr.precio) + '</s>' : dinero(pr.precio)) : 'Consultar precio'; }
 
   function tarjeta(p, conf) {
@@ -461,5 +474,5 @@
     document.body.appendChild(v); setTimeout(function () { if (v.parentNode) v.remove(); }, 6000);
   });
 
-  g.Tienda = { VERSION: VERSION, MUESTRA: MUESTRA, mapaStock: mapaStock, stockVariante: stockVariante, carrito: carrito, guardarCarrito: guardarCarrito, totalCarrito: totalCarrito, ventaCompleta: ventaCompleta, CONF: function () { return CONF; }, guardarLS: guardarLS, galeria: galeria, tallas: tallas, precios: precios, precioHTML: precioHTML, sri: sri, ivaIncluido: ivaIncluido, filaImpuesto: filaImpuesto, notaPrecio: notaPrecio, agotado: agotado, stockDe: stockDe, urlProducto: urlProducto, mediana: mediana, favoritos: favoritos, esFavorito: esFavorito, agregarAlCarrito: agregarAlCarrito, abrirCarrito: abrirCarrito, guiaTallas: guiaTallas, mostrarGuia: mostrarGuia, modal: modal, aviso: aviso, avisoMuestra: avisoMuestra, leerLS: leerLS, esc: esc, ico: ico, imagen: imagen, dinero: dinero, numero: numero, wa: wa, conX: conX, cargar: cargar, aplicar: aplicar, tarjeta: tarjeta, variante: variante, $: $, $$: $$ };
+  g.Tienda = { VERSION: VERSION, MUESTRA: MUESTRA, mapaStock: mapaStock, stockVariante: stockVariante, carrito: carrito, guardarCarrito: guardarCarrito, totalCarrito: totalCarrito, ventaCompleta: ventaCompleta, CONF: function () { return CONF; }, guardarLS: guardarLS, galeria: galeria, tallas: tallas, precios: precios, precioHTML: precioHTML, tipoZona: tipoZona, tiposZonas: tiposZonas, PAQUETERIAS: PAQUETERIAS, leerGuia: leerGuia, sri: sri, ivaIncluido: ivaIncluido, filaImpuesto: filaImpuesto, notaPrecio: notaPrecio, agotado: agotado, stockDe: stockDe, urlProducto: urlProducto, mediana: mediana, favoritos: favoritos, esFavorito: esFavorito, agregarAlCarrito: agregarAlCarrito, abrirCarrito: abrirCarrito, guiaTallas: guiaTallas, mostrarGuia: mostrarGuia, modal: modal, aviso: aviso, avisoMuestra: avisoMuestra, leerLS: leerLS, esc: esc, ico: ico, imagen: imagen, dinero: dinero, numero: numero, wa: wa, conX: conX, cargar: cargar, aplicar: aplicar, tarjeta: tarjeta, variante: variante, $: $, $$: $$ };
 })(window);

@@ -547,3 +547,10 @@ a:focus-visible, button:focus-visible { outline: 3px solid rgba(201, 162, 39, .5
 @media (prefers-reduced-motion: reduce) { .cmp-progreso i { transition: none; } }
 .cmp-drop > [data-cmp-info] { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .cmp-card, .cmp-card * { box-sizing: border-box; } .cmp-card > * { min-width: 0; max-width: 100%; } .cmp-ref { width: 100%; }
+
+/* 2.12.0 · Paquetería: datos de la guía en el pago y rastreo en «Mi pedido» */
+.paq-bloque { margin: 4px 0 6px; }
+.paq-nota { margin: 0 0 10px; padding: 10px 14px; border-radius: 12px; background: var(--claro); font-size: 14px; line-height: 1.45; color: var(--texto); }
+.guia-caja { display: grid; gap: 10px; }
+.guia-fila { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.guia-num { font-size: 18px; font-weight: 600; letter-spacing: .04em; word-break: break-all; }

@@ -12,11 +12,11 @@
   <link rel="apple-touch-icon" href="icono-192.png">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://drive.google.com">
-  <link rel="stylesheet" href="css/tienda.css?v=2.11.0">
-  <script src="js/config.js?v=2.11.0"></script>
-  <script src="js/licencia.js?v=2.11.0" data-rol="publico" data-producto="Boutique" data-version="2.11.0"></script>
-  <script src="js/tienda.js?v=2.11.0"></script>
-  <script src="js/comprobante.js?v=2.11.0" defer></script>
+  <link rel="stylesheet" href="css/tienda.css?v=2.12.0">
+  <script src="js/config.js?v=2.12.0"></script>
+  <script src="js/licencia.js?v=2.12.0" data-rol="publico" data-producto="Boutique" data-version="2.12.0"></script>
+  <script src="js/tienda.js?v=2.12.0"></script>
+  <script src="js/comprobante.js?v=2.12.0" defer></script>
 </head>
 <body data-titulo="Mi pedido" class="pagina-compra">
   <header class="barra">
@@ -59,7 +59,12 @@
       '<div class="pedido-cabeza"><div><small>Pedido</small><h1>#' + esc(p.numero) + '</h1><span class="nota-pedido">' + esc(fecha(p.fecha)) + '</span></div><b class="pedido-total">' + T.dinero(p.total) + '</b></div>' +
       (p.estado === 'cancelado' ? '<div class="aviso-compra">Este pedido fue cancelado. Si tienes dudas, escríbenos por WhatsApp.</div>' :
       '<ol class="linea-tiempo">' + pasos.map(function (s, i) { var estado = i < paso ? 'hecho' : i === paso ? 'actual' : ''; return '<li class="' + estado + '"><span class="punto">' + (i < paso || (i === paso && i === 3) ? '✓' : i + 1) + '</span><div><b>' + esc(s[0]) + '</b><small>' + esc(fechas[claves[i]] ? fecha(fechas[claves[i]]) : s[1]) + '</small></div></li>'; }).join('') + '</ol>') +
-      (p.guia ? '<div class="caja-paso"><b>Número de guía:</b> ' + esc(p.guia) + '</div>' : '') +
+      (p.guia ? (function () { /* 2.12.0 · paquetería: empresa, guía para copiar y página oficial de rastreo */
+        var g = T.leerGuia ? T.leerGuia(p.guia) : { empresa: '', numero: p.guia, rastreo: '' };
+        return '<div class="caja-paso guia-caja"><b>' + (g.empresa ? 'Tu paquete va con ' + esc(g.empresa) : 'Número de guía') + '</b>' +
+          '<div class="guia-fila"><span class="guia-num">' + esc(g.numero) + '</span><button type="button" class="boton boton-linea-osc chico" data-copiar-guia="' + esc(g.numero) + '">Copiar guía</button></div>' +
+          (g.rastreo ? '<a class="boton boton-oscuro ancho" href="' + esc(g.rastreo) + '" target="_blank" rel="noopener">Rastrear en ' + esc(g.empresa) + '</a><small class="nota-pedido">Pega la guía en «Rastreo» de su página.</small>' : '') + '</div>';
+      })() : '') +
       (faltaComp ? '<div class="caja-paso paso-pago"><h2>Falta tu comprobante</h2><p class="nota-pedido">Transfiere <b>' + T.dinero(p.total) + '</b> y sube la foto para que la tienda verifique tu pago.</p>' +
         (p.cuentas || []).map(function (c) { return '<div class="cuenta-banco"><b>' + esc(c.banco) + '</b><span>' + esc(c.tipo || 'Cuenta') + ' · <strong>' + esc(c.numero) + '</strong> <button type="button" class="copiar" data-copiar="' + esc(c.numero) + '">Copiar</button></span><small>' + esc(c.titular || '') + (c.cedula ? ' · C.I./RUC ' + esc(c.cedula) : '') + '</small></div>'; }).join('') +
         (window.BoutiqueComprobante ? BoutiqueComprobante.html('p' + p.numero, { titulo: 'Foto de tu transferencia' }) : '<label class="boton boton-oro ancho subir-comp">Subir comprobante<input type="file" accept="image/*" id="compArchivo"></label><small class="nota-pedido" id="compInfo"></small>') + '</div>' :
@@ -118,6 +123,11 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden && !T.MUESTRA && num) cargar(); });
   document.addEventListener('DOMContentLoaded', function () { T.cargar(function (d) { if (d) { conf = d.configuracion || {}; T.aplicar(conf); } }); if (num) cargar(); else noEncontrado(); });
 })();
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-copiar-guia]'); if (!b) return;
+    var t = b.getAttribute('data-copiar-guia');
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = 'Copiada ✓'; setTimeout(function () { b.textContent = 'Copiar guía'; }, 2000); }, function () { b.textContent = t; });
+  });
 </script>
 </body>
 </html>

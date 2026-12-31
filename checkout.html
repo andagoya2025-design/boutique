@@ -12,12 +12,12 @@
   <link rel="apple-touch-icon" href="icono-192.png">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://drive.google.com">
-  <link rel="stylesheet" href="css/tienda.css?v=2.11.0">
-  <script src="js/config.js?v=2.11.0"></script>
-  <script src="js/licencia.js?v=2.11.0" data-rol="publico" data-producto="Boutique" data-version="2.11.0"></script>
-  <script src="js/tienda.js?v=2.11.0"></script>
-  <script src="js/comprobante.js?v=2.11.0" defer></script>
-  <script src="js/mapa.js?v=2.11.0" defer></script>
+  <link rel="stylesheet" href="css/tienda.css?v=2.12.0">
+  <script src="js/config.js?v=2.12.0"></script>
+  <script src="js/licencia.js?v=2.12.0" data-rol="publico" data-producto="Boutique" data-version="2.12.0"></script>
+  <script src="js/tienda.js?v=2.12.0"></script>
+  <script src="js/comprobante.js?v=2.12.0" defer></script>
+  <script src="js/mapa.js?v=2.12.0" defer></script>
 </head>
 <body data-titulo="Finalizar compra" class="pagina-compra">
   <header class="barra">
@@ -50,7 +50,8 @@
           <div class="opciones" id="opcionesEntrega"></div>
           <div id="camposRetiro" class="oculto"></div>
           <div id="camposEnvio" class="oculto">
-            <div class="ubic-bloque">
+            <div class="campo zona-campo"><span>Zona de envío</span><select id="cZona" class="oculto" aria-hidden="true" tabindex="-1"></select><div class="zonas-lista" id="zonasLista" role="radiogroup" aria-label="Zona de envío"></div></div>
+            <div class="ubic-bloque oculto" id="bloqueUbic">
               <b class="ubic-titulo">¿Dónde te lo llevamos?</b>
               <div class="ubic-opciones">
                 <button class="ubic-op" type="button" id="btnGps"><span class="ubic-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg></span><b>Usar mi ubicación</b><small>La más exacta</small></button>
@@ -59,8 +60,14 @@
               </div>
               <div id="ubicZona" aria-live="polite"></div>
             </div>
-            <div class="campo zona-campo"><span>Zona de envío</span><select id="cZona" class="oculto" aria-hidden="true" tabindex="-1"></select><div class="zonas-lista" id="zonasLista" role="radiogroup" aria-label="Zona de envío"></div></div>
-            <label class="campo"><span>Dirección</span><input id="cDireccion" autocomplete="street-address" maxlength="160" placeholder="Calle, número, manzana, villa…"></label>
+            <div class="paq-bloque oculto" id="bloquePaq">
+              <p class="paq-nota">Este envío va por paquetería (Servientrega u otra). Te pedimos los datos que pide la guía; aquí no hace falta el mapa.</p>
+              <div class="campos2">
+                <label class="campo"><span>Ciudad o cantón</span><input id="cCiudad" autocomplete="address-level2" maxlength="60" placeholder="Ej.: Cuenca"></label>
+                <label class="campo"><span>Cédula o RUC de quien recibe</span><input id="cCedula" inputmode="numeric" maxlength="13" placeholder="10 o 13 números"></label>
+              </div>
+            </div>
+            <label class="campo"><span id="etqDireccion">Dirección</span><input id="cDireccion" autocomplete="street-address" maxlength="160" placeholder="Calle, número, manzana, villa…"></label>
             <label class="campo"><span>Referencia (opcional)</span><input id="cReferencia" maxlength="120" placeholder="Ej.: frente al parque, portón negro"></label>
           </div>
         </section>
@@ -192,13 +199,26 @@
     document.getElementById('zonasLista').innerHTML = zonas().filter(function (z) { return z && z.nombre; }).map(function (z) {
       var costo = gratisYa || !Number(z.costo) ? 'Gratis' : T.dinero(z.costo);
       return '<label class="zona-op"><input type="radio" name="zonaElegida" value="' + esc(z.nombre) + '"' + (sel.value === z.nombre ? ' checked' : '') + '>' +
-        '<span class="zona-caja"><b>' + esc(z.nombre) + '</b>' + (z.tiempo ? '<small>Llega en ' + esc(z.tiempo) + '</small>' : '') + '<em' + (costo === 'Gratis' ? ' class="verde"' : '') + '>' + costo + '</em></span></label>';
+        '<span class="zona-caja"><b>' + esc(z.nombre) + '</b>' + '<small>' + [z.tiempo ? 'Llega en ' + esc(z.tiempo) : '', tz(z.nombre) === 'paqueteria' ? 'por paquetería' : 'con motorizado'].filter(Boolean).join(' · ') + '</small>' + '<em' + (costo === 'Gratis' ? ' class="verde"' : '') + '>' + costo + '</em></span></label>';
     }).join('');
+    aplicarTipoZona();
   }
   document.addEventListener('change', function (e) {
     if (e.target.name !== 'zonaElegida') return;
     var sel = document.getElementById('cZona'); sel.value = e.target.value; sel.dispatchEvent(new Event('change', { bubbles: true }));
+    aplicarTipoZona();
   });
+  /* 2.12.0 · Zona local → motorizado (mapa y ubicación). Zona de otra ciudad → paquetería (ciudad y cédula, sin mapa). */
+  function tipoZonaActual() { var z = document.getElementById('cZona').value; return z ? tz(z) : ''; }
+  function aplicarTipoZona() {
+    var t = tipoZonaActual(), paq = t === 'paqueteria';
+    document.getElementById('bloqueUbic').classList.toggle('oculto', t !== 'local');
+    document.getElementById('bloquePaq').classList.toggle('oculto', !paq);
+    if (paq && ubic) quitarUbicacion();
+    document.getElementById('etqDireccion').textContent = paq ? 'Dirección completa (calle, número y sector)' : 'Dirección';
+  }
+  function tz(n) { return T.tipoZona ? T.tipoZona(n, conf) : 'local'; } /* si llega un tienda.js viejo, todo se trata como local */
+  function cedulaValida(c) { return /^(\d{10}|\d{13})$/.test(c); }
 
   function subtotal() { return T.totalCarrito(); }
   function entrega() { var r = document.querySelector('[name="entrega"]:checked'); return r ? r.value : ''; }
@@ -215,7 +235,7 @@
     var l = T.carrito();
     if (!l.length) { document.getElementById('compra').innerHTML = '<div class="mensaje">Tu pedido está vacío. <a class="boton boton-oscuro" href="' + esc(T.conX('catalogo.html')) + '">Ver catálogo</a></div>'; return; }
     var d = T.leerLS('boutique_cliente') || {};
-    [['cNombre', d.nombre], ['cTelefono', d.telefono], ['cDireccion', d.direccion], ['cReferencia', d.referencia]].forEach(function (x) { var el = document.getElementById(x[0]); if (!el.value) el.value = x[1] || ''; });
+    [['cNombre', d.nombre], ['cTelefono', d.telefono], ['cDireccion', d.direccion], ['cReferencia', d.referencia], ['cCiudad', d.ciudad]].forEach(function (x) { var el = document.getElementById(x[0]); if (!el.value) el.value = x[1] || ''; });
     if (document.getElementById('opcionesEntrega').children.length && document.querySelector('[name="entrega"]')) { var prev = entrega(); d.entrega = prev || d.entrega; d.zona = document.getElementById('cZona').value || d.zona; }
     var lugar = [conf.direccion, conf.ciudad].filter(Boolean).join(', ');
     var ops = [];
@@ -262,7 +282,7 @@
   }
   function error(texto, campo) {
     var e = document.getElementById('errorCompra'); e.textContent = texto; e.classList.toggle('oculto', !texto);
-    var mapa = { cliente: 'cNombre', telefono: 'cTelefono', zona: 'zonasLista', direccion: 'cDireccion', cupon: 'cCupon', entrega: 'opcionesEntrega', pago: 'opcionesPago' };
+    var mapa = { cliente: 'cNombre', telefono: 'cTelefono', zona: 'zonasLista', ciudad: 'cCiudad', cedula: 'cCedula', direccion: 'cDireccion', cupon: 'cCupon', entrega: 'opcionesEntrega', pago: 'opcionesPago' };
     if (campo && mapa[campo]) { var el = document.getElementById(mapa[campo]); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); if (el.focus) try { el.focus({ preventScroll: true }); } catch (x) {} }
   }
 
@@ -291,16 +311,20 @@
     if (telefono.length < 9) return error('Escribe tu número de WhatsApp completo.', 'telefono');
     if (!e) return error('Elige si retiras en la tienda o te lo enviamos.', 'entrega');
     if (e === 'envio' && !z) return error('Elige tu zona de envío.', 'zona');
+    var esPaq = e === 'envio' && tz(z) === 'paqueteria', ciudad = document.getElementById('cCiudad').value.trim(), cedula = document.getElementById('cCedula').value.replace(/\D/g, '');
+    if (esPaq && ciudad.length < 3) return error('Escribe la ciudad o cantón a donde va el paquete.', 'ciudad');
+    if (esPaq && !cedulaValida(cedula)) return error('Escribe la cédula (10 números) o RUC (13) de quien recibe: la paquetería la pide.', 'cedula');
+    if (esPaq && dir.length < 8) return error('Escribe la dirección completa: calle, número y sector.', 'direccion');
     var conPunto = e === 'envio' && ubic && ubic.fuente !== 'whatsapp' && !!enlaceUbic();
     if (e === 'envio' && dir.length < 5 && !conPunto) return error(ubic ? 'Escribe tu dirección (la ubicación la mandas luego por WhatsApp).' : 'Escribe tu dirección o marca tu ubicación.', 'direccion');
     if (e === 'envio' && dir.length < 5) dir = 'Ubicación marcada en el mapa';
-    var refEnvio = e === 'envio' ? referenciaConUbicacion(ref) : ref;
+    var refEnvio = esPaq ? ('CI ' + cedula + (ref ? ' · ' + ref : '')).slice(0, 120) : e === 'envio' ? referenciaConUbicacion(ref) : ref;
     if (!pg) return error('Elige cómo vas a pagar.', 'pago');
     error('');
-    T.guardarLS('boutique_cliente', { nombre: nombre, telefono: telefono, entrega: e, zona: z, direccion: dir, referencia: ref });
+    T.guardarLS('boutique_cliente', { nombre: nombre, telefono: telefono, entrega: e, zona: z, direccion: dir, referencia: ref, ciudad: esPaq ? ciudad : '' });
     var l = T.carrito(), btn = document.getElementById('confirmar');
     enviando = true; btn.disabled = true; btn.textContent = 'Enviando tu pedido…';
-    var datos = { accion: 'crearPedido', checkout: true, cliente: nombre, telefono: telefono, entrega: e, zona: z, direccion: dir, referencia: refEnvio, pago: pg, cupon: cuponOk,
+    var datos = { accion: 'crearPedido', checkout: true, cliente: nombre, telefono: telefono, entrega: e, zona: z, direccion: dir, referencia: refEnvio, ciudad: esPaq ? ciudad : '', pago: pg, cupon: cuponOk,
       items: l.map(function (x) { return { id: x.id, talla: x.talla, color: x.color, cantidad: x.cantidad }; }) };
     try {
       var r;
@@ -309,7 +333,7 @@
         var st = subtotal(), env = envioCosto || 0;
         r = { ok: true, numero: String(n).padStart(4, '0'), codigo: 'muestra', subtotal: st, descuento: descuento, costo_envio: env, total: Math.max(0, st - descuento) + env, cuentas: pg === 'transferencia' ? cuentas() : [],
           items: l.map(function (x) { return { id: x.id, nombre: x.nombre, talla: x.talla, color: x.color, cantidad: x.cantidad, subtotal: x.precio * x.cantidad }; }) };
-        T.guardarLS('boutique_pedido_muestra_' + r.numero, { numero: r.numero, fecha: new Date().toISOString(), estado: 'nuevo', cliente: nombre, items: r.items, subtotal: r.subtotal, descuento: r.descuento, cupon: cuponOk, costo_envio: env, total: r.total, entrega: e, zona: z, direccion: dir, referencia: refEnvio, pago: pg, comprobante: false, guia: '', historial: [{ estado: 'nuevo', fecha: new Date().toISOString() }], cuentas: r.cuentas, tienda: { nombre: conf.nombre_tienda, direccion: conf.direccion, ciudad: conf.ciudad, horario: conf.horario } });
+        T.guardarLS('boutique_pedido_muestra_' + r.numero, { numero: r.numero, fecha: new Date().toISOString(), estado: 'nuevo', cliente: nombre, items: r.items, subtotal: r.subtotal, descuento: r.descuento, cupon: cuponOk, costo_envio: env, total: r.total, entrega: e, zona: z, direccion: dir, referencia: refEnvio, ciudad: esPaq ? ciudad : '', pago: pg, comprobante: false, guia: '', historial: [{ estado: 'nuevo', fecha: new Date().toISOString() }], cuentas: r.cuentas, tienda: { nombre: conf.nombre_tienda, direccion: conf.direccion, ciudad: conf.ciudad, horario: conf.horario } });
       } else {
         /* 2.9.1 · 45 s (Google a veces tarda en despertar) y la causa real del fallo, sin culpar al internet cuando no es eso. */
         var ctrl = typeof AbortController === 'function' ? new AbortController() : null, reloj = setTimeout(function () { if (ctrl) ctrl.abort(); }, 45000), resp, crudo;
