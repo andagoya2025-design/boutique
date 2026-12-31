@@ -36,29 +36,32 @@ async function tiendas(ctx, url) {
   } catch (e) { return {}; }
 }
 
-// Dominios propios: la misma lista de js/config.js.
-async function dominios(ctx, url) {
+// Direcciones propias: la misma lista y las mismas reglas de js/config.js (alias, una hoja una dirección, nunca la original).
+async function hojaDelSitio(ctx, url, host) {
   try {
     const r = await ctx.env.ASSETS.fetch(new URL('/js/config.js', url.origin));
-    const m = /var DOMINIOS = (\{[^}]*\});/.exec(await r.text());
-    const o = {};
-    if (m) for (const p of m[1].matchAll(/['"]([a-z0-9.-]+)['"]\s*:\s*['"](AKfy[A-Za-z0-9_-]{20,})['"]/g)) o[p[1]] = p[2];
-    return o;
-  } catch (e) { return {}; }
+    const m = /\/\*DOMINIOS\*\/(\{[^]*?\})\/\*FIN DOMINIOS\*\//.exec(await r.text());
+    const o = m ? JSON.parse(m[1]) : {}, tiene = h => Object.prototype.hasOwnProperty.call(o, h);
+    let h = host, n = 0;
+    while (tiene(h) && !valido(String(o[h]).trim()) && n++ < 3) h = String(o[h]).trim().toLowerCase().replace(/^www\./, '');
+    const x = tiene(h) ? String(o[h]).trim() : '';
+    if (!valido(x) || x === ORIGINAL) return '';
+    return Object.keys(o).find(k => String(o[k]).trim() === x) === h ? x : '';
+  } catch (e) { return ''; }
 }
 
 async function datosTienda(ctx, url) {
-  const muestra = url.searchParams.get('muestra');
+  const host = url.hostname.toLowerCase().replace(/\.$/, '').replace(/^www\./, '');
+  const propia = /^(boutique\.iasyndigital\.fyi|([a-z0-9-]+\.)?boutique-dsk\.pages\.dev|localhost|127\.0\.0\.1)$/.test(host);
+  const muestra = propia ? url.searchParams.get('muestra') : '';
   if (muestra && /^[a-z0-9-]{1,30}$/.test(muestra)) {
     const r = await ctx.env.ASSETS.fetch(new URL('/muestra/' + muestra + '/datos.json', url.origin));
     return r.ok ? await r.json() : null;
   }
-  let x = valido(url.searchParams.get('x')) ? url.searchParams.get('x') : '';
-  const t = (url.searchParams.get('t') || '').toLowerCase();
+  let x = propia ? (valido(url.searchParams.get('x')) ? url.searchParams.get('x') : '') : await hojaDelSitio(ctx, url, host);
+  const t = propia ? (url.searchParams.get('t') || '').toLowerCase() : '';
   if (!x && t) { x = (await tiendas(ctx, url))[t] || ''; if (!x) return null; }
-  const host = url.hostname.toLowerCase().replace(/^www\./, '');
-  if (!x) x = (await dominios(ctx, url))[host] || '';
-  if (!x && /^(boutique\.iasyndigital\.fyi|([a-z0-9-]+\.)?boutique-dsk\.pages\.dev|localhost|127\.0\.0\.1)$/.test(host)) x = ORIGINAL;
+  if (!x && propia) x = ORIGINAL;
   if (!x) return null;
   const api = 'https://script.google.com/macros/s/' + x + '/exec?accion=catalogoCompleto';
   const cache = caches.default, llave = new Request('https://cache.boutique/og/' + x);

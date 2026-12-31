@@ -25,7 +25,7 @@
   input { width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--linea); background: #0f0f12; color: var(--texto); font-size: 16px; outline: none; }
   input:focus { border-color: var(--oro); box-shadow: 0 0 0 3px rgba(201,162,39,.18); }
   input.mal { border-color: var(--mal); }
-  .aviso { font-size: 12.5px; margin-top: 6px; min-height: 16px; color: var(--suave); }
+  .aviso { font-size: 13px; margin-top: 6px; min-height: 16px; color: var(--suave); }
   .aviso.mal { color: var(--mal); } .aviso.ok { color: var(--ok); }
   .caja-clave { position: relative; }
   .caja-clave input { padding-right: 52px; }
@@ -59,8 +59,9 @@
   .listo-titulo { text-align: center; font-size: 22px; color: var(--oro2); margin: 4px 0 2px; }
   .enlace { background: #0f0f12; border: 1px solid var(--linea); border-radius: 14px; padding: 12px; margin-top: 12px; display: flex; gap: 12px; align-items: center; }
   .enlace img { width: 92px; height: 92px; border-radius: 8px; background: #fff; padding: 4px; flex: none; }
-  .enlace .t { font-weight: 800; font-size: 14px; } .enlace .u { font-size: 11.5px; color: var(--suave); word-break: break-all; margin: 4px 0 8px; }
-  .mini { display: inline-block; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--oro); color: var(--oro2); background: none; font-size: 12.5px; cursor: pointer; text-decoration: none; margin-right: 6px; }
+  .enlace .t { font-weight: 800; font-size: 14px; } .enlace .u { font-size: 13px; color: var(--suave); word-break: break-all; margin: 4px 0 8px; }
+  .mini { display: inline-block; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--oro); color: var(--oro2); background: none; font-size: 13px; cursor: pointer; text-decoration: none; margin-right: 6px; }
+  .activar { border: 1px solid var(--oro); border-radius: 14px; padding: 14px; margin: 14px 0; } .activar h3 { margin: 0 0 6px; font-size: 16px; color: var(--oro2); }
   footer { text-align: center; color: #8a8a95; font-size: 13px; margin-top: 26px; }
 </style>
 </head>
@@ -103,6 +104,9 @@
     <label for="ciudad">Ciudad</label>
     <input id="ciudad" placeholder="Ej. Guayaquil" maxlength="60">
     <div class="aviso" id="aviso_ciudad"></div>
+    <label for="direccion">Dirección propia (opcional)</label>
+    <input id="direccion" placeholder="Ej. modaana  o  modaana.com" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80">
+    <div class="aviso" id="aviso_direccion">Un nombre solo es gratis (modaana.iasyndigital.fyi). Con punto es un dominio que ya compraste.</div>
     <label for="usuario">Usuario del dueño (para entrar al panel)</label>
     <input id="usuario" placeholder="Ej. ana" autocomplete="off" autocapitalize="none" maxlength="30">
     <div class="aviso" id="aviso_usuario"></div>
@@ -125,6 +129,11 @@
   <section class="paso oculto" id="listo">
     <div class="listo-titulo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.5 3.5L17 9"/></svg>¡Tu tienda está lista!</div>
     <p class="ayuda" style="text-align:center">Guarda estos enlaces. También puedes enviártelos por WhatsApp.</p>
+    <div class="activar oculto" id="activar">
+      <h3>Falta activar tu dirección propia</h3>
+      <p class="ayuda" id="activarTexto"></p>
+      <button class="mini" type="button" id="btnActivar">Copiar datos para activar</button>
+    </div>
     <div id="enlaces"></div>
     <a class="boton" id="btnWhatsapp" target="_blank" rel="noopener">Enviarme los enlaces por WhatsApp</a>
     <a class="boton secundario" id="btnPanel">Entrar a mi panel</a>
@@ -150,9 +159,11 @@
   const VERSION_MINIMA = "2.2.0";
   // 1.2.0 · licencia IAS OBLIGATORIA: la revisa y la amarra la TIENDA IASYN (solo licencias de tiendas «tienda»).
   const TIENDA = "https://script.google.com/macros/s/AKfycbyUnx0LfnjCrKE5ZJH-EY4_0lsUz__mHtYXLu8nA_-n249VPKFT8SEH6HFQ3inPbtSfHg/exec";
-  const VERSION_PANTALLA = "2.13.0";
+  const VERSION_PANTALLA = "2.14.0";
   let licValida = "", licRevisando = null, amarrada = false;
-  const SITIO = new URL(".", location.href).href; /* 2.13.0 · en vivo la dirección es /instalar?lic=… (sin .html) */
+  /* 2.14.0 · Los enlaces ?x solo sirven en la pantalla de todos, no en la dirección de un cliente. */
+  const COMUN = /^(boutique\.iasyndigital\.fyi|([a-z0-9-]+\.)?boutique-dsk\.pages\.dev|localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const SITIO = COMUN ? new URL(".", location.href).href : "https://boutique.iasyndigital.fyi/"; /* 2.13.0 · en vivo la dirección es /instalar?lic=… (sin .html) */
   const $ = id => document.getElementById(id);
   let codigoX = "", execRevisado = false, instalando = false;
 
@@ -267,8 +278,30 @@
     if (/^0/.test(w)) return "";
     return w.length >= 10 && w.length <= 15 ? w : "";
   }
+  /* 2.14.0 · Dirección propia: única, sin nombres reservados; si está ocupada propone una libre. */
+  const RESERVADAS = ["www", "boutique", "pedidos", "mipedido", "medico", "iasyn", "iasyndigital", "odontologia", "tarjetas", "tienda", "maxsalud", "max", "asistente", "erp", "borrador-erp", "borrador", "prueba", "panel", "admin", "api", "app", "correo", "mail"];
+  const DIRS = window.BOUTIQUE_DIRECCIONES, GRATIS = ".iasyndigital.fyi";
+  function revisarDireccion() {
+    const crudo = $("direccion").value.trim();
+    if (!crudo) { aviso("direccion", "Un nombre solo es gratis (modaana.iasyndigital.fyi). Con punto es un dominio que ya compraste.", ""); return { ok: true, sitio: "" }; }
+    let d = DIRS.normal(crudo).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "");
+    if (d.indexOf(".") < 0) d += GRATIS;
+    const mal = m => { aviso("direccion", m, "mal"); return { ok: false, sitio: "" }; };
+    if (!/^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/.test(d)) return mal("Usa solo letras, números y guiones. Ej. modaana o modaana.com.");
+    const nombre = d.endsWith(GRATIS) ? d.slice(0, -GRATIS.length) : "";
+    if (d === "iasyndigital.fyi" || /pages\.dev$/.test(d) || nombre.indexOf(".") > -1) return mal("Esa dirección no se puede usar. Prueba con otra.");
+    const ocupada = x => DIRS.ocupada(x) || (x.endsWith(GRATIS) && RESERVADAS.includes(x.slice(0, -GRATIS.length)));
+    if (ocupada(d)) {
+      if (!nombre) return mal("Esa dirección ya la usa otra tienda.");
+      let n = 2; while (n < 99 && ocupada(nombre + n + GRATIS)) n++;
+      return mal("Esa dirección ya está ocupada. Prueba con «" + nombre + n + "».");
+    }
+    aviso("direccion", "✓ Tu dirección será " + d, "ok"); return { ok: true, sitio: d };
+  }
+  $("direccion").addEventListener("change", revisarDireccion);
+
   function revisarDatos() {
-    let ok = true;
+    let ok = revisarDireccion().ok;
     const n = $("nombre_tienda").value.trim(), w = $("whatsapp").value.replace(/\D/g, ""), u = $("usuario").value.trim().toLowerCase();
     const c = $("clave").value, c2 = $("clave2").value;
     if (!n) { aviso("nombre_tienda", "Escribe el nombre de la tienda.", "mal"); ok = false; } else aviso("nombre_tienda", "", "");
@@ -286,7 +319,7 @@
     const ex = execRevisado || await revisarExec();
     if (!lic || !ex || !dat) { const primero = document.querySelector("input.mal"); if (primero) primero.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     $("resumen").innerHTML = "<b>Tienda:</b> " + esc($("nombre_tienda").value) + "<br><b>WhatsApp:</b> " + esc($("whatsapp").value) +
-      "<br><b>Ciudad:</b> " + esc($("ciudad").value || "—") + "<br><b>Usuario dueño:</b> " + esc($("usuario").value) + "<br><b>Licencia:</b> " + esc($("licencia").value);
+      "<br><b>Ciudad:</b> " + esc($("ciudad").value || "—") + (revisarDireccion().sitio ? "<br><b>Dirección propia:</b> " + esc(revisarDireccion().sitio) : "") + "<br><b>Usuario dueño:</b> " + esc($("usuario").value) + "<br><b>Licencia:</b> " + esc($("licencia").value);
     $("modal").classList.remove("oculto");
   });
   $("btnCancelar").addEventListener("click", () => $("modal").classList.add("oculto"));
@@ -341,7 +374,18 @@
     ["paso1", "paso2", "paso3", "avance"].forEach(id => $(id).classList.add("oculto"));
     $("listo").classList.remove("oculto");
     const x = "?x=" + encodeURIComponent(codigoX);
-    const lista = [["Tu tienda", SITIO + "index.html" + x, "Para tus clientes"], ["Catálogo", SITIO + "catalogo.html" + x, "Todos tus productos"], ["Tu panel", SITIO + "admin.html" + x, "Solo para ti"]];
+    /* Si esta hoja ya tiene dirección propia activa, se dan esos enlaces; si pidió una nueva, funcionan los de siempre y se copia lo que falta. */
+    const activa = DIRS.deHoja(codigoX), pedida = activa ? "" : revisarDireccion().sitio;
+    const base = activa ? "https://" + activa + "/" : SITIO, cola = activa ? "" : x;
+    $("activar").classList.toggle("oculto", !pedida);
+    if (pedida) {
+      $("activarTexto").textContent = "Pediste " + pedida + ". Copia estos datos y envíalos a IASYN. Mientras se activa, usa los enlaces de abajo: ya funcionan.";
+      $("btnActivar").onclick = async () => {
+        const datos = "Activar dirección de Boutique\nTienda: " + (nombre || "") + "\nDirección: " + pedida + "\nHoja: " + apiDe(codigoX);
+        try { await navigator.clipboard.writeText(datos); $("btnActivar").textContent = "✓ Copiado"; } catch (e) { prompt("Copia estos datos:", datos); }
+      };
+    }
+    const lista = [["Tu tienda", base + "index.html" + cola, "Para tus clientes"], ["Catálogo", base + "catalogo.html" + cola, "Todos tus productos"], ["Tu panel", base + "admin.html" + cola, "Solo para ti"]];
     $("enlaces").innerHTML = lista.map(([t, u, d]) =>
       '<div class="enlace"><img alt="Código QR" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=0&data=' + encodeURIComponent(u) + '">' +
       '<div><div class="t">' + t + '</div><div class="u">' + esc(u) + '</div><button class="mini" type="button" data-copiar="' + esc(u) + '">Copiar</button><a class="mini" href="' + esc(u) + '" target="_blank" rel="noopener">Abrir</a><div class="aviso">' + d + '</div></div></div>').join("");

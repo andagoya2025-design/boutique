@@ -83,8 +83,14 @@ const marcas = [
   [leer('version.json'), JSON.parse(leer('version.json')).version === (leer('js/tienda.js').match(/VERSION = '([\d.]+)'/) || [])[1] ? '"version"' : 'VERSION_JSON_DESFASADO', 'version.json igual a la versión de la tienda (actualización automática)']
 ];
 for (const [txt, k, t] of marcas) ok(txt.includes(k), t);
-for (const [txt, k, t] of [[p2, 'avisar_stock: true', 'verificar: avisa si ya no hay unidades'], [p2, 'function sinEnlaces(', 'repartidor: sin enlaces del cliente'], [cfg, 'roto || ajena ?', 'dominio sin anotar nunca abre la tienda original'],
-  [leer('instalar.html'), 'new URL(".", location.href)', 'instalador: enlaces correctos sin .html'], [leer('functions/_middleware.js'), 'async function dominios(', 'vista previa conoce los dominios propios']]) ok(txt.includes(k), t);
+for (const [txt, k, t] of [[p2, 'avisar_stock: true', 'verificar: avisa si ya no hay unidades'], [p2, 'function sinEnlaces(', 'repartidor: sin enlaces del cliente'], [cfg, 'roto || !codigo ?', 'dominio sin anotar nunca abre la tienda original'], [cfg, 'window.BOUTIQUE_SITIO', 'la dirección del cliente decide la tienda'], [leer('instalar.html'), 'id="direccion"', 'instalador: dirección propia'],
+  [leer('instalar.html'), 'new URL(".", location.href)', 'instalador: enlaces correctos sin .html'], [leer('functions/_middleware.js'), 'async function hojaDelSitio(', 'vista previa conoce los dominios propios']]) ok(txt.includes(k), t);
+const { revisar } = require('../herramientas/revisar-tiendas.cjs');
+ok(revisar(cfg).length === 0, 'direcciones de tiendas sin repetidos ' + revisar(cfg).join(' '));
+{ const A = 'AKfycb' + 'a'.repeat(30), B = 'AKfycb' + 'b'.repeat(30), con = l => revisar(cfg.replace(/\/\*DOMINIOS\*\/[^]*?\/\*FIN DOMINIOS\*\//, () => '/*DOMINIOS*/{' + l + '}/*FIN DOMINIOS*/')).length;
+  const O = /ORIGINAL = '([^']+)'/.exec(cfg)[1];
+  ok(con(`"ana.iasyndigital.fyi": "${A}", "eva.com": "${B}", "ana.com": "ana.iasyndigital.fyi"`) === 0, 'revisor: lista buena');
+  for (const [l, n] of [[`"ana.com": "${A}", "ana.com": "${B}"`, 'dirección repetida'], [`"ana.com": "${A}", "eva.com": "${A}"`, 'hoja repetida'], [`"ana.com": "${O}"`, 'tienda original'], [`"ana.com": "eva.com", "eva.com": "ana.com"`, 'alias en vuelta'], [`"www.ana.com": "${A}"`, 'www'], [`"ana.com": "x"`, 'sin hoja'], [`'ana.com': '${A}'`, 'mal escrita']]) ok(con(l) > 0, 'revisor atrapa: ' + n); }
 ok(!/'Pantalla 2\./.test(p2), 'panel2.js no lleva la versión escrita a mano');
 const lista = JSON.parse((/\/\*TIENDAS\*\/(\{[^]*?\})\/\*FIN\*\//.exec(cfg) || [])[1] || 'null');
 ok(lista && Object.values(lista).every(v => /^AKfy[\w-]{20,}$/.test(v)), 'lista de enlaces cortos válida: ' + JSON.stringify(Object.keys(lista || {})));

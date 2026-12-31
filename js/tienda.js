@@ -6,12 +6,12 @@
  * Freno: localStorage boutique_sin_cache = '1' (siempre pide al servidor). */
 (function (g) {
   'use strict';
-  var VERSION = '2.13.0';
+  var VERSION = '2.14.0';
   var X = g.BOUTIQUE_X || '';
   /* 1.3.1 · Tienda de muestra fija (?muestra=urbana): datos y fotos dentro de la página, sin hoja ni panel. */
   var MUESTRA = '';
   try { MUESTRA = (new URLSearchParams(location.search).get('muestra') || '').toLowerCase(); } catch (e) {}
-  if (!/^[a-z0-9-]{2,30}$/.test(MUESTRA)) MUESTRA = '';
+  if (g.BOUTIQUE_SITIO || !/^[a-z0-9-]{2,30}$/.test(MUESTRA)) MUESTRA = ''; /* 2.14.0 · en la dirección de un cliente, solo su tienda */
   var TIENDA_ID = MUESTRA ? 'muestra_' + MUESTRA : (X || 'original');
   var LLAVE = 'boutique_cat_' + TIENDA_ID;
 

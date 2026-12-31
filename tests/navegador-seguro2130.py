@@ -68,15 +68,15 @@ with sync_playwright() as p:
     t, ll = ver('https://mitienda-sin-anotar.com/index.html')
     ok('aún no está conectada' in t and not any('AKfycbxA9tk' in x for x in ll), 'dominio sin anotar y sin código: bloqueado, no abre la tienda original')
     pg.screenshot(path=SAL + 'seguro_dominio_390.png')
-    for q in ('index.html?muestra=a', 'index.html?a=1&muestra=-', 'checkout.html?muestra=a', 'admin.html?muestra=urbana', 'admin?muestra=urbana'.replace('admin?', 'admin.html?x=&')):
+    for q in ('index.html?muestra=a', 'index.html?a=1&muestra=-', 'checkout.html?muestra=a', 'admin.html?muestra=urbana', 'index.html?t=prueba', 'index.html?muestra=urbana', 'admin?muestra=urbana'.replace('admin?', 'admin.html?x=&')):
         t, ll = ver('https://mitienda-sin-anotar.com/' + q)
         ok('aún no está conectada' in t and not any('AKfycbxA9tk' in x for x in ll), f'dominio sin anotar no se salta con {q}')
     ctx.route('**/instalar?*', lambda r: r.fulfill(body=open(RAIZ + '/instalar.html', encoding='utf-8').read(), content_type='text/html'))
     ver('https://boutique.iasyndigital.fyi/instalar?lic=IAS-1'); s_ = pg.evaluate('SITIO')
     ok(s_ == 'https://boutique.iasyndigital.fyi/', f'instalador en vivo (sin .html): enlaces limpios y sin licencia {s_}')
     for url, n in (('https://boutique.iasyndigital.fyi/index.html', 'dirección propia'), ('https://abc123.boutique-dsk.pages.dev/index.html', 'vista previa'),
-                   ('https://mitienda-sin-anotar.com/index.html?t=prueba', 'dominio nuevo con código'), ('https://mitienda-sin-anotar.com/instalar.html', 'instalador'),
-                   ('https://mitienda-sin-anotar.com/index.html?muestra=Urbana', 'muestra (también con mayúscula)')):
+                   ('https://boutique.iasyndigital.fyi/index.html?t=prueba', 'enlace corto en la pantalla de todos'), ('https://mitienda-sin-anotar.com/instalar.html', 'instalador'),
+                   ('https://boutique.iasyndigital.fyi/index.html?muestra=Urbana', 'muestra (también con mayúscula)')):
         t, ll = ver(url)
         ok('aún no está conectada' not in t and 'enlace está incompleto' not in t, f'{n}: abre')
     ctx.unroute_all(behavior='ignoreErrors'); nav.close()

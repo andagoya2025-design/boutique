@@ -1,11 +1,14 @@
-/* BOUTIQUE · config.js 2.13.0 · pantalla única para todas las tiendas.
+/* BOUTIQUE · config.js 2.14.0 · pantalla única para todas las tiendas.
  * Cada tienda se abre con su enlace: index.html?x=CODIGO (CODIGO = la parte AKfy… de su /exec).
- * Sin ?x se abre la tienda BOUTIQUE original. Un dominio propio se agrega en DOMINIOS. */
+ * Sin ?x se abre la tienda BOUTIQUE original.
+ * 2.14.0 · En la dirección propia de un cliente (DOMINIOS) manda la DIRECCIÓN: ?x, ?t y ?muestra se ignoran. */
 (function () {
   var BASE = 'https://script.google.com/macros/s/';
   var ORIGINAL = 'AKfycbxA9tk1tcHdZAc060QzsIhpa182s-OEZq_ZeaBBjWh06kg1tQVex_XRJx7RnYng34PXYg';
-  // Dominio propio de un cliente → su código. Ejemplo: 'mitienda.com': 'AKfy...'
-  var DOMINIOS = {};
+  /* Dirección propia de cada cliente (sin www) → el código de su hoja, o OTRA dirección ya anotada del mismo cliente.
+     Ejemplo: {"ana.iasyndigital.fyi": "AKfy…", "modaana.com": "ana.iasyndigital.fyi"}. Una hoja, una sola dirección con código.
+     Antes de publicar: node herramientas/revisar-tiendas.cjs. La lee también functions/_middleware.js: mantener las marcas. */
+  var DOMINIOS = /*DOMINIOS*/{}/*FIN DOMINIOS*/;
   /* 2.8.0 · Enlaces cortos: ?t=nombre en vez de ?x=AKfy… (el largo sigue sirviendo). Nombre: minúsculas, números y guiones.
      Esta lista la lee también functions/_middleware.js (vista previa al compartir): mantener el formato entre las marcas. */
   var TIENDAS = /*TIENDAS*/{"prueba": "AKfycbwyhh_nQbgQ4BsRDI83PvzfQL5XuqXuJQSB3iVEzcaWfbbH7L7-sOzWrSwbq7RLTKdL"}/*FIN*/;
@@ -18,21 +21,34 @@
   /* 2.7.0 · Un ?x roto (enlace cortado o mal copiado) ya no abre la tienda ORIGINAL: muestra «enlace incompleto». */
   var roto = !!crudo && !x;
   var host = (location.hostname || '').toLowerCase().replace(/\.$/, '').replace(/^www\./, '');
-  /* 2.13.0 · Sin código, la tienda ORIGINAL solo abre en sus propias direcciones. Un dominio sin anotar queda bloqueado.
-     El instalador y la tienda de muestra no usan la tienda original: siguen abriendo. */
+  /* Solo estas direcciones son la pantalla de todos (enlaces ?x / ?t y tienda ORIGINAL). Cualquier otra dirección
+     abre SOLO la tienda anotada en DOMINIOS; sin anotar queda bloqueada, aunque el enlace traiga un código. */
   var propia = /^(boutique\.iasyndigital\.fyi|([a-z0-9-]+\.)?boutique-dsk\.pages\.dev|localhost|127\.0\.0\.1)?$/.test(host);
-  var muestra = ''; try { muestra = (new URLSearchParams(location.search).get('muestra') || '').toLowerCase(); } catch (e) {}
-  var libre = /\/instalar(\.html)?$/.test(location.pathname) || (/^[a-z0-9-]{2,30}$/.test(muestra) && !/\/admin(\.html)?$/.test(location.pathname));
-  var ajena = !crudo && !DOMINIOS[host] && !propia; /* dominio sin anotar: nunca apunta a la tienda original */
-  var sinAnotar = ajena && !libre;
-  if (sinAnotar) roto = true;
-  var codigo = x || DOMINIOS[host] || ORIGINAL;
+  var tiene = function (h) { return Object.prototype.hasOwnProperty.call(DOMINIOS, h); };
+  var normal = function (h) { return String(h || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '').replace(/\.$/, '').replace(/^www\./, ''); };
+  var hojaDe = function (h, n) { /* sigue el alias hasta el código; '' si no lleva a una hoja */
+    if (!tiene(h)) return ''; var v = String(DOMINIOS[h] || '').trim();
+    if (valido(v)) return v; return n < 3 && normal(v) !== h ? hojaDe(normal(v), n + 1) : '';
+  };
+  var sitioDeHoja = function (c) { /* la primera dirección anotada con ese código es la dueña */
+    return Object.keys(DOMINIOS).filter(function (k) { return String(DOMINIOS[k]).trim() === c; })[0] || '';
+  };
+  var instalador = /\/instalar(\.html)?$/.test(location.pathname), suya = '', sinAnotar = false;
+  if (!propia) {
+    suya = hojaDe(host, 0);
+    if (suya === ORIGINAL || (suya && valido(String(DOMINIOS[host]).trim()) && sitioDeHoja(suya) !== host)) suya = '';
+    x = ''; t = ''; crudo = ''; roto = false; /* aquí el enlace no decide */
+    sinAnotar = !suya && !instalador; if (sinAnotar) roto = true;
+  }
+  var codigo = x || suya || (propia ? ORIGINAL : '');
 
+  window.BOUTIQUE_SITIO = suya ? host : '';
+  window.BOUTIQUE_DIRECCIONES = { ocupada: function (h) { return tiene(normal(h)); }, deHoja: sitioDeHoja, normal: normal };
   window.BOUTIQUE_X = x;
   window.BOUTIQUE_T = t;
   window.BOUTIQUE_PARAM = t ? 't=' + encodeURIComponent(t) : (x ? 'x=' + encodeURIComponent(x) : '');
   window.BOUTIQUE_ENLACE_ROTO = roto;
-  window.BOUTIQUE_API = roto || ajena ? BASE + 'enlace-incompleto/exec' : BASE + codigo + '/exec';
+  window.BOUTIQUE_API = roto || !codigo ? BASE + 'enlace-incompleto/exec' : BASE + codigo + '/exec';
   window.BOUTIQUE_BASE = BASE;
   window.BOUTIQUE_VALIDO = valido;
 
@@ -51,16 +67,16 @@
   }
 
   /* 2.7.0 · App instalada: el ícono abre ESTA tienda (no la original). El manifiesto se arma con el ?x de la tienda. */
-  if (x) {
+  if (x || suya) {
     var manifiesto = function () {
       var l = document.querySelector('link[rel="manifest"]'); if (!l || !window.fetch) return;
       var url = new URL(l.getAttribute('href'), location.href);
       fetch(url.href).then(function (r) { return r.json(); }).then(function (m) {
         var abs = function (u) { return new URL(u, url.href).href; };
-        var inicio = new URL(m.start_url || './index.html', url.href); if (t) inicio.searchParams.set('t', t); else inicio.searchParams.set('x', x);
+        var inicio = new URL(m.start_url || './index.html', url.href); if (t) inicio.searchParams.set('t', t); else if (x) inicio.searchParams.set('x', x);
         m.start_url = inicio.href; m.id = inicio.href; m.scope = abs(m.scope || './');
         (m.icons || []).forEach(function (i) { i.src = abs(i.src); });
-        try { var n = JSON.parse(localStorage.getItem('boutique_nombre_' + x) || 'null'); if (n && n.nombre) { m.name = n.nombre + (/admin/.test(m.start_url) ? ' · Panel' : ''); m.short_name = n.nombre.slice(0, 12); } } catch (e) {}
+        try { var n = JSON.parse(localStorage.getItem('boutique_nombre_' + (x || 'original')) || 'null'); if (n && n.nombre) { m.name = n.nombre + (/admin/.test(m.start_url) ? ' · Panel' : ''); m.short_name = n.nombre.slice(0, 12); } } catch (e) {}
         l.setAttribute('href', 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(m)));
       }).catch(function () {});
     };
