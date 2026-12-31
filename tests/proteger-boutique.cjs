@@ -83,6 +83,9 @@ const marcas = [
   [leer('version.json'), JSON.parse(leer('version.json')).version === (leer('js/tienda.js').match(/VERSION = '([\d.]+)'/) || [])[1] ? '"version"' : 'VERSION_JSON_DESFASADO', 'version.json igual a la versión de la tienda (actualización automática)']
 ];
 for (const [txt, k, t] of marcas) ok(txt.includes(k), t);
+for (const [txt, k, t] of [[p2, 'avisar_stock: true', 'verificar: avisa si ya no hay unidades'], [p2, 'function sinEnlaces(', 'repartidor: sin enlaces del cliente'], [cfg, 'roto || ajena ?', 'dominio sin anotar nunca abre la tienda original'],
+  [leer('instalar.html'), 'new URL(".", location.href)', 'instalador: enlaces correctos sin .html'], [leer('functions/_middleware.js'), 'async function dominios(', 'vista previa conoce los dominios propios']]) ok(txt.includes(k), t);
+ok(!/'Pantalla 2\./.test(p2), 'panel2.js no lleva la versión escrita a mano');
 const lista = JSON.parse((/\/\*TIENDAS\*\/(\{[^]*?\})\/\*FIN\*\//.exec(cfg) || [])[1] || 'null');
 ok(lista && Object.values(lista).every(v => /^AKfy[\w-]{20,}$/.test(v)), 'lista de enlaces cortos válida: ' + JSON.stringify(Object.keys(lista || {})));
 

@@ -1,4 +1,4 @@
-/* BOUTIQUE · config.js 2.12.0 · pantalla única para todas las tiendas.
+/* BOUTIQUE · config.js 2.13.0 · pantalla única para todas las tiendas.
  * Cada tienda se abre con su enlace: index.html?x=CODIGO (CODIGO = la parte AKfy… de su /exec).
  * Sin ?x se abre la tienda BOUTIQUE original. Un dominio propio se agrega en DOMINIOS. */
 (function () {
@@ -17,14 +17,22 @@
   if (!crudo && t) { crudo = t; x = Object.prototype.hasOwnProperty.call(TIENDAS, t) && valido(TIENDAS[t]) ? TIENDAS[t] : ''; if (!x) t = ''; } else t = '';
   /* 2.7.0 · Un ?x roto (enlace cortado o mal copiado) ya no abre la tienda ORIGINAL: muestra «enlace incompleto». */
   var roto = !!crudo && !x;
-  var host = (location.hostname || '').replace(/^www\./, '');
+  var host = (location.hostname || '').toLowerCase().replace(/\.$/, '').replace(/^www\./, '');
+  /* 2.13.0 · Sin código, la tienda ORIGINAL solo abre en sus propias direcciones. Un dominio sin anotar queda bloqueado.
+     El instalador y la tienda de muestra no usan la tienda original: siguen abriendo. */
+  var propia = /^(boutique\.iasyndigital\.fyi|([a-z0-9-]+\.)?boutique-dsk\.pages\.dev|localhost|127\.0\.0\.1)?$/.test(host);
+  var muestra = ''; try { muestra = (new URLSearchParams(location.search).get('muestra') || '').toLowerCase(); } catch (e) {}
+  var libre = /\/instalar(\.html)?$/.test(location.pathname) || (/^[a-z0-9-]{2,30}$/.test(muestra) && !/\/admin(\.html)?$/.test(location.pathname));
+  var ajena = !crudo && !DOMINIOS[host] && !propia; /* dominio sin anotar: nunca apunta a la tienda original */
+  var sinAnotar = ajena && !libre;
+  if (sinAnotar) roto = true;
   var codigo = x || DOMINIOS[host] || ORIGINAL;
 
   window.BOUTIQUE_X = x;
   window.BOUTIQUE_T = t;
   window.BOUTIQUE_PARAM = t ? 't=' + encodeURIComponent(t) : (x ? 'x=' + encodeURIComponent(x) : '');
   window.BOUTIQUE_ENLACE_ROTO = roto;
-  window.BOUTIQUE_API = roto ? BASE + 'enlace-incompleto/exec' : BASE + codigo + '/exec';
+  window.BOUTIQUE_API = roto || ajena ? BASE + 'enlace-incompleto/exec' : BASE + codigo + '/exec';
   window.BOUTIQUE_BASE = BASE;
   window.BOUTIQUE_VALIDO = valido;
 
@@ -35,8 +43,8 @@
       document.body.innerHTML = '<main style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#f6f3ee;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#17161a">' +
         '<div style="max-width:420px;text-align:center;background:#fff;border:1px solid #e6dfd2;border-radius:20px;padding:28px 22px">' +
         '<div style="width:56px;height:56px;margin:0 auto 14px;border-radius:50%;background:#f3e7c4;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6b5512" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></div>' +
-        '<h1 style="font-size:21px;margin:0 0 8px">Este enlace está incompleto</h1>' +
-        '<p style="font-size:15px;line-height:1.55;color:#55525c;margin:0">Parece que se cortó al copiarlo. Pida a la tienda su enlace otra vez, o ábralo desde el mensaje original.</p></div></main>';
+        '<h1 style="font-size:21px;margin:0 0 8px">' + (sinAnotar ? 'Esta dirección aún no está conectada' : 'Este enlace está incompleto') + '</h1>' +
+        '<p style="font-size:15px;line-height:1.55;color:#55525c;margin:0">' + (sinAnotar ? 'Todavía no tiene una tienda asignada. Pida a la tienda su enlace.' : 'Parece que se cortó al copiarlo. Pida a la tienda su enlace otra vez, o ábralo desde el mensaje original.') + '</p></div></main>';
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pintarRoto); else pintarRoto();
     return;

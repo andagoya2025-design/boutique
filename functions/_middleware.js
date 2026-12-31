@@ -36,6 +36,17 @@ async function tiendas(ctx, url) {
   } catch (e) { return {}; }
 }
 
+// Dominios propios: la misma lista de js/config.js.
+async function dominios(ctx, url) {
+  try {
+    const r = await ctx.env.ASSETS.fetch(new URL('/js/config.js', url.origin));
+    const m = /var DOMINIOS = (\{[^}]*\});/.exec(await r.text());
+    const o = {};
+    if (m) for (const p of m[1].matchAll(/['"]([a-z0-9.-]+)['"]\s*:\s*['"](AKfy[A-Za-z0-9_-]{20,})['"]/g)) o[p[1]] = p[2];
+    return o;
+  } catch (e) { return {}; }
+}
+
 async function datosTienda(ctx, url) {
   const muestra = url.searchParams.get('muestra');
   if (muestra && /^[a-z0-9-]{1,30}$/.test(muestra)) {
@@ -45,7 +56,10 @@ async function datosTienda(ctx, url) {
   let x = valido(url.searchParams.get('x')) ? url.searchParams.get('x') : '';
   const t = (url.searchParams.get('t') || '').toLowerCase();
   if (!x && t) { x = (await tiendas(ctx, url))[t] || ''; if (!x) return null; }
-  if (!x) x = ORIGINAL;
+  const host = url.hostname.toLowerCase().replace(/^www\./, '');
+  if (!x) x = (await dominios(ctx, url))[host] || '';
+  if (!x && /^(boutique\.iasyndigital\.fyi|([a-z0-9-]+\.)?boutique-dsk\.pages\.dev|localhost|127\.0\.0\.1)$/.test(host)) x = ORIGINAL;
+  if (!x) return null;
   const api = 'https://script.google.com/macros/s/' + x + '/exec?accion=catalogoCompleto';
   const cache = caches.default, llave = new Request('https://cache.boutique/og/' + x);
   const guardado = await cache.match(llave);

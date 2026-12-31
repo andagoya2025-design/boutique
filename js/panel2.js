@@ -42,8 +42,8 @@
   var origVersion = window.mostrarVersionCloud;
   if (typeof origVersion === 'function') window.mostrarVersionCloud = function (v) {
     origVersion(v);
-    var el = $('versionPanel'), lado = $('versionLado'), viejo = !P.versionMayorIgual(v || '0', '2.2.0');
-    var t = 'Pantalla 2.7.0 · Cloud ' + (v || '?') + (viejo ? ' · actualice el Cloud a 2.2.0' : ' ✓');
+    var el = $('versionPanel'), lado = $('versionLado'), viejo = !P.versionMayorIgual(v || '0', '2.3.0');
+    var t = 'Pantalla ' + ((window.Tienda && Tienda.VERSION) || '2.13.0') + ' · Cloud ' + (v || '?') + (viejo ? ' · actualice el Cloud a 2.3.0' : ' ✓');
     if (el) { el.textContent = t; el.classList.toggle('version-vieja', viejo); }
     document.body.classList.toggle('con-aviso-version', viejo);
     if (lado) lado.textContent = t;
@@ -319,11 +319,12 @@
           (x.descuento ? '<li><span>Descuento</span><b>−' + dinero(x.descuento) + '</b></li>' : '') + (x.entrega === 'envio' ? '<li><span>Envío</span><b>' + (x.costo_envio ? dinero(x.costo_envio) : 'Gratis') + '</b></li>' : '') + '</ul>' +
         '<div class="pedido-total"><span>Total</span><b>' + dinero(x.total) + '</b></div>' +
         (x.direccion ? (function () { /* 2.9.0 · la ubicación del cliente viaja en la referencia */
-          var ref = String(x.referencia || ''), m = /https:\/\/\S+/.exec(ref), mapa = m ? m[0] : '', porWa = /Ubicación por WhatsApp/.test(ref);
+          var ref = String(x.referencia || ''), mapa = enlaceDe(ref), porWa = /Ubicación por WhatsApp/.test(ref);
           var resto = ref.replace(mapa, '').replace('Ubicación por WhatsApp', '').replace(/\s*·\s*$/, '').replace(/^\s*·\s*/, '').trim();
           return '<div class="ped-direccion">' + ico('lugar') + '<span>' + esc(x.direccion) + (resto ? ' · ' + esc(resto) : '') +
             (porWa ? '<small class="ped-ubic-nota">El cliente manda su ubicación por WhatsApp</small>' : '') + '</span>' +
-            (mapa ? '<a class="ped-mapa" href="' + esc(mapa) + '" target="_blank" rel="noopener">Ver en el mapa</a>' : '') + '</div>';
+            (mapa ? (esMapa(mapa) ? '<a class="ped-mapa" href="' + esc(mapa) + '" target="_blank" rel="noopener">Ver en el mapa</a>'
+              : '<small class="ped-ubic-nota">El cliente dejó un enlace que no es de un mapa conocido. Revíselo antes de abrirlo: <a href="' + esc(mapa) + '" target="_blank" rel="noopener noreferrer">' + esc(mapa) + '</a></small>') : '') + '</div>';
         })() : '') +
         (x.comprobante_url ? '<button type="button" class="ped-comprobante" data-comp="' + esc(x.numero) + '"><span class="comp-ico">' + ico('recibo') + '</span><span><b>Ver comprobante</b><br>Revisa que el monto sea ' + dinero(x.total) + (x.comprobante_ref ? '<br>N.º de transacción: <strong>' + esc(x.comprobante_ref) + '</strong>' : '') + '</span></button>' : '') +
         (paq && (x.ciudad || /^CI \d/.test(x.referencia || '')) ? '<div class="ped-direccion">' + ico('envio') + '<span>Paquetería a <b>' + esc(x.ciudad || '—') + '</b>' + (/^CI (\d{10,13})/.exec(x.referencia || '') ? ' · Recibe CI ' + esc(/^CI (\d{10,13})/.exec(x.referencia)[1]) : '') + '</span></div>' : '') +
@@ -354,24 +355,47 @@
     if (estado === 'cancelado' && !(await UI.confirmar('¿Cancelar el pedido #' + num + '?\n\nSi ya estaba pagado, el stock vuelve a la tienda.', { si: 'Cancelar pedido', no: 'Volver', peligro: true }))) return;
     if ((estado === 'verificado' || estado === 'pagado') && x.pago === 'transferencia' && !x.comprobante_url && !(await UI.confirmar('El cliente aún no sube el comprobante\n\n¿Ya viste el dinero en tu cuenta del banco?', { si: 'Sí, ya lo vi' }))) return;
     if ((estado === 'verificado' || estado === 'pagado') && x.pago === 'transferencia' && x.comprobante_url && !(await UI.confirmar('Revise en su banco que llegaron ' + dinero(x.total) + '\n\nLa foto del comprobante no es el dinero: puede ser falsa o repetida.', { si: 'Sí, ya llegó' }))) return; /* 2.12.0 */
-    var g = document.querySelector('[data-guia="' + num + '"]'), datos = { accion: 'estadoPedido', numero: num, estado: estado };
+    var g = document.querySelector('[data-guia="' + num + '"]'), datos = { accion: 'estadoPedido', numero: num, estado: estado, avisar_stock: true };
     if (g && g.value.trim()) { var emp = document.querySelector('[data-guia-emp="' + num + '"]'); datos.guia = ((emp && emp.value ? emp.value + ' · ' : '') + g.value.trim().replace(/\s+/g, ' ')).slice(0, 60); } /* 2.12.0 · «Servientrega · 123…» */
     b.disabled = true; b.textContent = 'Guardando…';
     try {
       var j = await (await fetch(API_URL, { method: 'POST', body: JSON.stringify(datos) })).json();
+      if (!j.ok && j.falta_stock) { /* 2.13.0 · otro pedido se llevó las unidades: el dueño decide */
+        if (!(await UI.confirmar(j.mensaje + '\n\n¿Continuar de todos modos? Revise antes si puede cumplir o devolver el dinero.', { si: 'Sí, continuar', no: 'Volver', peligro: true }))) { pintarPedidos2(); return; }
+        datos.forzar = true;
+        j = await (await fetch(API_URL, { method: 'POST', body: JSON.stringify(datos) })).json();
+      }
       mostrarMensaje('mensajePedidos', j.mensaje || (j.ok ? 'Listo.' : 'No se pudo cambiar.'), j.ok ? 'ok' : 'error');
       if (j.ok) { x.estado = estado === 'pagado' ? 'verificado' : estado; if (datos.guia) x.guia = datos.guia; pintarPedidos2(); if (typeof cargarProductosAdmin === 'function') cargarProductosAdmin(); traerResumen(); }
       else b.disabled = false;
     } catch (err) { mostrarMensaje('mensajePedidos', 'No se pudo conectar.', 'error'); b.disabled = false; }
   });
 
+  /* 2.13.0 · La referencia la escribe el cliente: solo un mapa conocido se presenta como «Ver en el mapa». */
+  function esMapa(u) {
+    try {
+      var x = new URL(u), h = x.hostname.toLowerCase().replace(/^www\./, '');
+      if (x.protocol !== 'https:') return false;
+      if (/^(maps\.app\.goo\.gl|maps\.apple\.com|maps\.apple|waze\.com|ul\.waze\.com|openstreetmap\.org|osm\.org)$/.test(h) || /^maps\.google\.(com|com\.ec)$/.test(h)) return true;
+      return /^(google\.(com|com\.ec)|goo\.gl)$/.test(h) && x.pathname.indexOf('/maps') === 0;
+    } catch (e) { return false; }
+  }
+
+  /* El primer mapa conocido de la referencia; si no hay, el primer enlace (para mostrarlo con advertencia). */
+  function enlaceDe(ref) { var l = String(ref || '').match(/https?:\/\/\S+/gi) || []; return l.filter(esMapa)[0] || l[0] || ''; }
+  /* Al repartidor no le llegan enlaces escritos por el cliente, ni completos ni como «pagina.com/algo». */
+  function sinEnlaces(t) {
+    return String(t || '').replace(/[a-z][a-z0-9+.-]*:\/\/\S+/gi, '[enlace quitado]')
+      .replace(/(^|[^\w@.-])(?:[a-z0-9-]+\.)+(?:com|net|org|info|xyz|top|site|online|shop|store|app|link|click|live|page|web|io|co|me|ly|gl|gg|to|cc|ec|pe|ru|cn|tk|dev|example)(?![a-z0-9-])(?:[\/?#:]\S*)?/gi, '$1[enlace quitado]');
+  }
+
   /* 2.12.0 · Envío local: mandar al repartidor el pedido con la dirección y la ubicación del mapa.
      Se abre WhatsApp y el dueño elige el contacto del repartidor (no se guardan números de repartidores en la tienda pública). */
   function mensajeRepartidor(x) {
-    var ref = String(x.referencia || ''), m = /https:\/\/\S+/.exec(ref), mapa = m ? m[0] : '', resto = ref.replace(mapa, '').replace('Ubicación por WhatsApp', '').replace(/\s*·\s*$/, '').replace(/^\s*·\s*/, '').trim();
+    var ref = String(x.referencia || ''), mapa = enlaceDe(ref), resto = ref.replace(mapa, '').replace('Ubicación por WhatsApp', '').replace(/\s*·\s*$/, '').replace(/^\s*·\s*/, '').trim();
     var cobrar = x.pago === 'contraentrega' ? '\nCobrar al entregar: ' + dinero(x.total) : '\nYa está pagado.';
-    return 'Entrega · pedido #' + x.numero + ' de ' + (conf().nombre_tienda || 'la tienda') + '\nCliente: ' + (x.cliente || '') + (x.telefono ? ' · WhatsApp ' + x.telefono : '') +
-      '\nZona: ' + (x.zona || '') + '\nDirección: ' + (x.direccion || '') + (resto ? '\nReferencia: ' + resto : '') + (mapa ? '\nUbicación: ' + mapa : /Ubicación por WhatsApp/.test(ref) ? '\nLa ubicación la manda el cliente por WhatsApp.' : '') +
+    return 'Entrega · pedido #' + x.numero + ' de ' + (conf().nombre_tienda || 'la tienda') + '\nCliente: ' + sinEnlaces(x.cliente) + (x.telefono ? ' · WhatsApp ' + x.telefono : '') +
+      '\nZona: ' + (x.zona || '') + '\nDirección: ' + sinEnlaces(x.direccion) + (resto ? '\nReferencia: ' + sinEnlaces(resto) : '') + (mapa ? (esMapa(mapa) ? '\nUbicación: ' + mapa : '\nConfirme la ubicación con el cliente (su enlace no es de un mapa conocido).') : /Ubicación por WhatsApp/.test(ref) ? '\nLa ubicación la manda el cliente por WhatsApp.' : '') +
       '\nProductos: ' + x.items.map(function (i) { return i.nombre + ' ×' + i.cantidad; }).join(', ') + cobrar;
   }
   document.addEventListener('click', function (e) {
@@ -487,8 +511,8 @@
       var j = await (await fetch(API_URL, { method: 'POST', body: JSON.stringify({ accion: 'actualizarConfiguracion', valores: {
         retiro_tienda: $('vRetiro').checked ? 'si' : 'no', pago_transferencia: $('vTransferencia').checked ? 'si' : 'no', pago_contraentrega: $('vContraentrega').checked ? 'si' : 'no', pago_tienda: $('vTienda').checked ? 'si' : 'no',
         envio_gratis_desde: $('vGratis').value, contraentrega_tope: Number($('vTopeCE').value) > 0 ? String(Math.round(Number($('vTopeCE').value) * 100) / 100) : '', cambios_dias: String(Math.min(90, dias)), cambios_envio: $('vCambiosEnvio').value, cambios_forma: $('vCambiosForma').value, cambios_revision: String(Math.min(10, Math.max(1, parseInt($('vCambiosRevision').value, 10) || 3))), cambios_empaque: $('vCambiosEmpaque').checked ? 'si' : 'no', cambios_excepciones: $('vCambiosEx').value.trim(), cambios_nota: $('vCambiosNota').value.trim(), cuentas_bancarias: ventas.cuentas.slice(), envio_zonas: ventas.zonas.map(function (z) { return { nombre: z.nombre, costo: z.costo, tiempo: z.tiempo }; }),
-        envio_tipos: JSON.stringify(ventas.zonas.reduce(function (o, z) { if (z.nombre) o[z.nombre] = z.tipo === 'paqueteria' ? 'paqueteria' : 'local'; return o; }, {})), cupones: ventas.cupones.map(function (c) { return Object.assign({}, c, { codigo: String(c.codigo || '').toUpperCase() }); }) } }) })).json();
-      if (j.ok && typeof configActual === 'object' && configActual) configActual.envio_tipos = JSON.stringify(ventas.zonas.reduce(function (o, z) { if (z.nombre) o[z.nombre] = z.tipo === 'paqueteria' ? 'paqueteria' : 'local'; return o; }, {}));
+        envio_tipos: JSON.stringify(ventas.zonas.reduce(function (o, z) { if (String(z.nombre || '').trim()) o[String(z.nombre).trim().slice(0, 40)] = z.tipo === 'paqueteria' ? 'paqueteria' : 'local'; return o; }, {})), cupones: ventas.cupones.map(function (c) { return Object.assign({}, c, { codigo: String(c.codigo || '').toUpperCase() }); }) } }) })).json();
+      if (j.ok && typeof configActual === 'object' && configActual) configActual.envio_tipos = JSON.stringify(ventas.zonas.reduce(function (o, z) { if (String(z.nombre || '').trim()) o[String(z.nombre).trim().slice(0, 40)] = z.tipo === 'paqueteria' ? 'paqueteria' : 'local'; return o; }, {}));
       mostrarMensaje(msg, j.ok ? 'Guardado ✓ Tus clientes ya ven estas opciones al finalizar la compra.' : (j.mensaje || 'No se pudo guardar.'), j.ok ? 'ok' : 'error');
       if (j.ok) cargarVentas();
     } catch (e) { mostrarMensaje(msg, 'No se pudo conectar. Revise su internet.', 'error'); }

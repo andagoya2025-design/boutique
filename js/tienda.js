@@ -6,7 +6,7 @@
  * Freno: localStorage boutique_sin_cache = '1' (siempre pide al servidor). */
 (function (g) {
   'use strict';
-  var VERSION = '2.12.0';
+  var VERSION = '2.13.0';
   var X = g.BOUTIQUE_X || '';
   /* 1.3.1 · Tienda de muestra fija (?muestra=urbana): datos y fotos dentro de la página, sin hoja ni panel. */
   var MUESTRA = '';
@@ -233,7 +233,7 @@
      El dueño lo elige en Pagos y envíos (clave envio_tipos). Sin elegir, se adivina por el nombre de la zona. */
   var PAQ_NOMBRE = /provincia|servientrega|laar|tramaco|urbano|courier|paqueter|nacional|cant[oó]n|otras ciudades|todo el pa[ií]s/i;
   function tiposZonas(c) { var t = (c || CONF || {}).envio_tipos; if (t && typeof t === 'object') return t; try { var o = JSON.parse(t || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
-  function tipoZona(nombre, c) { var t = tiposZonas(c)[nombre]; if (t === 'local' || t === 'paqueteria') return t; return PAQ_NOMBRE.test(String(nombre || '')) ? 'paqueteria' : 'local'; }
+  function tipoZona(nombre, c) { var o = tiposZonas(c), n = String(nombre || '').trim(), t; Object.keys(o).forEach(function (k) { if (k.trim().slice(0, 40) === n) t = o[k]; }); /* 2.13.0 · «Daule » = «Daule» */ if (t === 'local' || t === 'paqueteria') return t; return PAQ_NOMBRE.test(String(nombre || '')) ? 'paqueteria' : 'local'; }
   /* Paqueterías de Ecuador: nombre y página oficial de rastreo (el cliente copia la guía allí). */
   var PAQUETERIAS = [['Servientrega', 'https://www.servientrega.com.ec/'], ['Laar Courier', 'https://www.laarcourier.com/'], ['Tramaco', 'https://www.tramaco.com.ec/'], ['Urbano', 'https://www.urbano.com.ec/']];
   function leerGuia(g) {
