@@ -554,3 +554,4 @@ a:focus-visible, button:focus-visible { outline: 3px solid rgba(201, 162, 39, .5
 .guia-caja { display: grid; gap: 10px; }
 .guia-fila { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .guia-num { font-size: 18px; font-weight: 600; letter-spacing: .04em; word-break: break-all; }
+.paq-sale { display: block; margin-top: 6px; font-weight: 600; }

@@ -74,7 +74,8 @@ with sync_playwright() as p:
     ok(pg.is_visible('.ui-caja') and 'Cancelar el pedido #0001' in pg.text_content('.ui-caja'), 'ventana premium para cancelar (sin confirm del navegador)')
     pg.screenshot(path=SAL + 'p220_confirmar_1280.png'); pg.click('.ui-caja [data-no]'); pg.wait_for_timeout(300)
     ok(len(E['estados']) == n, 'Volver no cancela')
-    pg.click('[data-num="0002"][data-p2="verificado"]'); pg.wait_for_timeout(500)
+    pg.click('[data-num="0002"][data-p2="verificado"]'); pg.wait_for_timeout(400)
+    if pg.locator('.ui-caja [data-si]').count(): pg.click('.ui-caja [data-si]'); pg.wait_for_timeout(500)  # 2.12.0 · recuerda revisar el banco
     ok(('0002', 'verificado', None) in E['estados'], 'verificar pago')
     pg.fill('[data-guia="0002"]', 'SRV-9'); pg.click('[data-num="0002"][data-p2="enviado"]'); pg.wait_for_timeout(500)
     ok(('0002', 'enviado', 'SRV-9') in E['estados'], 'marcar enviado con guía')
@@ -146,7 +147,9 @@ with sync_playwright() as p:
     ok('actualice el Cloud a 2.2.0' in pg.text_content('#versionLado'), 'script viejo: aviso')
     pg.click('.lado-panel [data-nav="seccionVentas"]'); pg.wait_for_timeout(400); ok('Cloud a la versión 2.1.0' in pg.text_content('#avisoVentas'), 'script viejo: pagos y envíos pide actualizar')
     pg.click('.lado-panel [data-nav="seccionPedidos"]'); pg.wait_for_timeout(600)
-    pg.click('[data-num="0002"][data-p2="pagado"]'); pg.wait_for_timeout(400); ok(('0002', 'pagado', None) in E['estados'], 'script 1.3.0: «pagado» como antes')
+    pg.click('[data-num="0002"][data-p2="pagado"]'); pg.wait_for_timeout(400)
+    if pg.locator('.ui-caja [data-si]').count(): pg.click('.ui-caja [data-si]'); pg.wait_for_timeout(500)  # 2.12.0 · recuerda revisar el banco
+    ok(('0002', 'pagado', None) in E['estados'], 'script 1.3.0: «pagado» como antes')
     ok(not err, 'sin errores ' + str(err[:2])); ctx.close()
     pg, err, E, ctx = correr('2.0.0', rol='operador')
     ok(not pg.is_visible('.lado-panel [data-nav="seccionVentas"]') and not pg.is_visible('.lado-panel [data-nav="seccionMiTienda"]') and pg.is_visible('.lado-panel [data-nav="seccionPedidos"]'), 'operador: sin Pagos y envíos ni Mi tienda')

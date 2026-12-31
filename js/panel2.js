@@ -353,6 +353,7 @@
     var estado = b.getAttribute('data-p2'), num = b.getAttribute('data-num'), x = pedidos.filter(function (p) { return p.numero === num; })[0] || {};
     if (estado === 'cancelado' && !(await UI.confirmar('¿Cancelar el pedido #' + num + '?\n\nSi ya estaba pagado, el stock vuelve a la tienda.', { si: 'Cancelar pedido', no: 'Volver', peligro: true }))) return;
     if ((estado === 'verificado' || estado === 'pagado') && x.pago === 'transferencia' && !x.comprobante_url && !(await UI.confirmar('El cliente aún no sube el comprobante\n\n¿Ya viste el dinero en tu cuenta del banco?', { si: 'Sí, ya lo vi' }))) return;
+    if ((estado === 'verificado' || estado === 'pagado') && x.pago === 'transferencia' && x.comprobante_url && !(await UI.confirmar('Revise en su banco que llegaron ' + dinero(x.total) + '\n\nLa foto del comprobante no es el dinero: puede ser falsa o repetida.', { si: 'Sí, ya llegó' }))) return; /* 2.12.0 */
     var g = document.querySelector('[data-guia="' + num + '"]'), datos = { accion: 'estadoPedido', numero: num, estado: estado };
     if (g && g.value.trim()) { var emp = document.querySelector('[data-guia-emp="' + num + '"]'); datos.guia = ((emp && emp.value ? emp.value + ' · ' : '') + g.value.trim().replace(/\s+/g, ' ')).slice(0, 60); } /* 2.12.0 · «Servientrega · 123…» */
     b.disabled = true; b.textContent = 'Guardando…';
@@ -438,7 +439,7 @@
       ventas.zonas.forEach(function (z) { z.tipo = window.Tienda && Tienda.tipoZona ? Tienda.tipoZona(z.nombre, c) : 'local'; }); /* 2.12.0 */
       $('vRetiro').checked = String(c.retiro_tienda || 'si') === 'si'; $('vTransferencia').checked = String(c.pago_transferencia || 'si') === 'si';
       $('vContraentrega').checked = String(c.pago_contraentrega || 'si') === 'si'; $('vTienda').checked = String(c.pago_tienda || 'si') === 'si';
-      $('vGratis').value = c.envio_gratis_desde || '';
+      $('vGratis').value = c.envio_gratis_desde || ''; $('vTopeCE').value = Number(c.contraentrega_tope) > 0 ? c.contraentrega_tope : '';
       $('vCambiosDias').value = c.cambios_dias || 15; $('vCambiosEnvio').value = c.cambios_envio === 'tienda' ? 'tienda' : 'cliente';
       $('vCambiosEx').value = c.cambios_excepciones === undefined ? 'Ropa interior, trajes de baño y medias, por higiene; y prendas hechas a medida o personalizadas.' : c.cambios_excepciones;
       $('vCambiosForma').value = ['libre', 'solo_si_no_hay'].indexOf(c.cambios_forma) > -1 ? c.cambios_forma : 'cambio_primero'; avisoForma();
@@ -485,7 +486,7 @@
     try {
       var j = await (await fetch(API_URL, { method: 'POST', body: JSON.stringify({ accion: 'actualizarConfiguracion', valores: {
         retiro_tienda: $('vRetiro').checked ? 'si' : 'no', pago_transferencia: $('vTransferencia').checked ? 'si' : 'no', pago_contraentrega: $('vContraentrega').checked ? 'si' : 'no', pago_tienda: $('vTienda').checked ? 'si' : 'no',
-        envio_gratis_desde: $('vGratis').value, cambios_dias: String(Math.min(90, dias)), cambios_envio: $('vCambiosEnvio').value, cambios_forma: $('vCambiosForma').value, cambios_revision: String(Math.min(10, Math.max(1, parseInt($('vCambiosRevision').value, 10) || 3))), cambios_empaque: $('vCambiosEmpaque').checked ? 'si' : 'no', cambios_excepciones: $('vCambiosEx').value.trim(), cambios_nota: $('vCambiosNota').value.trim(), cuentas_bancarias: ventas.cuentas.slice(), envio_zonas: ventas.zonas.map(function (z) { return { nombre: z.nombre, costo: z.costo, tiempo: z.tiempo }; }),
+        envio_gratis_desde: $('vGratis').value, contraentrega_tope: Number($('vTopeCE').value) > 0 ? String(Math.round(Number($('vTopeCE').value) * 100) / 100) : '', cambios_dias: String(Math.min(90, dias)), cambios_envio: $('vCambiosEnvio').value, cambios_forma: $('vCambiosForma').value, cambios_revision: String(Math.min(10, Math.max(1, parseInt($('vCambiosRevision').value, 10) || 3))), cambios_empaque: $('vCambiosEmpaque').checked ? 'si' : 'no', cambios_excepciones: $('vCambiosEx').value.trim(), cambios_nota: $('vCambiosNota').value.trim(), cuentas_bancarias: ventas.cuentas.slice(), envio_zonas: ventas.zonas.map(function (z) { return { nombre: z.nombre, costo: z.costo, tiempo: z.tiempo }; }),
         envio_tipos: JSON.stringify(ventas.zonas.reduce(function (o, z) { if (z.nombre) o[z.nombre] = z.tipo === 'paqueteria' ? 'paqueteria' : 'local'; return o; }, {})), cupones: ventas.cupones.map(function (c) { return Object.assign({}, c, { codigo: String(c.codigo || '').toUpperCase() }); }) } }) })).json();
       if (j.ok && typeof configActual === 'object' && configActual) configActual.envio_tipos = JSON.stringify(ventas.zonas.reduce(function (o, z) { if (z.nombre) o[z.nombre] = z.tipo === 'paqueteria' ? 'paqueteria' : 'local'; return o; }, {}));
       mostrarMensaje(msg, j.ok ? 'Guardado ✓ Tus clientes ya ven estas opciones al finalizar la compra.' : (j.mensaje || 'No se pudo guardar.'), j.ok ? 'ok' : 'error');

@@ -77,7 +77,9 @@ const marcas = [
   [leer('js/tienda.js'), 'function tipoZona(', 'zona local o paquetería'], [chk, 'id="bloquePaq"', 'pago: datos de paquetería (ciudad y cédula)'],
   [chk, "if (paq && ubic) quitarUbicacion();", 'paquetería nunca manda el mapa'], [p2, 'envio_tipos: JSON.stringify', 'panel guarda el tipo de cada zona'],
   [p2, 'return { nombre: z.nombre, costo: z.costo, tiempo: z.tiempo }', 'zonas al Cloud sin campos nuevos (script viejo)'], [p2, 'data-repartidor', 'panel: enviar al repartidor'],
-  [p2, 'data-guia-emp', 'panel: paquetería + guía'], [leer('pedido.html'), 'Rastrear en ', '«Mi pedido»: rastrear paquete']
+  [p2, 'data-guia-emp', 'panel: paquetería + guía'], [leer('pedido.html'), 'Rastrear en ', '«Mi pedido»: rastrear paquete'],
+  [chk, "si(conf.pago_contraentrega) && !paq", 'paquetería nunca contra entrega'], [chk, 'contraentrega_tope', 'tope de contra entrega'], [chk, 'WhatsApp para coordinar el pago', 'paquetería sin cuenta: WhatsApp'],
+  [chk, 'id="paqSale"', 'aviso: sale cuando confirmemos tu pago'], [p2, 'La foto del comprobante no es el dinero', 'verificar: revisar el banco'], [leer('admin.html'), 'id="vTopeCE"', 'panel: tope de contra entrega']
 ];
 for (const [txt, k, t] of marcas) ok(txt.includes(k), t);
 const lista = JSON.parse((/\/\*TIENDAS\*\/(\{[^]*?\})\/\*FIN\*\//.exec(cfg) || [])[1] || 'null');

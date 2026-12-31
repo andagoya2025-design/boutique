@@ -61,7 +61,7 @@
               <div id="ubicZona" aria-live="polite"></div>
             </div>
             <div class="paq-bloque oculto" id="bloquePaq">
-              <p class="paq-nota">Este envío va por paquetería (Servientrega u otra). Te pedimos los datos que pide la guía; aquí no hace falta el mapa.</p>
+              <p class="paq-nota">Este envío va por paquetería (Servientrega u otra). Te pedimos los datos que pide la guía; aquí no hace falta el mapa.<b class="paq-sale" id="paqSale">Tu paquete sale cuando confirmemos tu pago.</b></p>
               <div class="campos2">
                 <label class="campo"><span>Ciudad o cantón</span><input id="cCiudad" autocomplete="address-level2" maxlength="60" placeholder="Ej.: Cuenca"></label>
                 <label class="campo"><span>Cédula o RUC de quien recibe</span><input id="cCedula" inputmode="numeric" maxlength="13" placeholder="10 o 13 números"></label>
@@ -215,6 +215,8 @@
     document.getElementById('bloqueUbic').classList.toggle('oculto', t !== 'local');
     document.getElementById('bloquePaq').classList.toggle('oculto', !paq);
     if (paq && ubic) quitarUbicacion();
+    if (paq) { var zz = zonas().filter(function (x) { return x.nombre === document.getElementById('cZona').value; })[0] || {}; document.getElementById('paqSale').textContent = 'Tu paquete sale cuando confirmemos tu pago' + (zz.tiempo ? ' y llega en ' + zz.tiempo : '') + '.'; }
+    pintarPago();
     document.getElementById('etqDireccion').textContent = paq ? 'Dirección completa (calle, número y sector)' : 'Dirección';
   }
   function tz(n) { return T.tipoZona ? T.tipoZona(n, conf) : 'local'; } /* si llega un tienda.js viejo, todo se trata como local */
@@ -250,12 +252,21 @@
   function opcion(nombre, valor, titulo, detalle, extra, marcada) {
     return '<label class="opcion"><input type="radio" name="' + nombre + '" value="' + valor + '"' + (marcada ? ' checked' : '') + '><span class="opcion-caja"><b>' + esc(titulo) + '</b><small>' + esc(detalle) + '</small>' + (extra ? '<em>' + esc(extra) + '</em>' : '') + '</span></label>';
   }
+  /* 2.12.0 · Paquetería: solo transferencia (nunca contra entrega). Contra entrega con monto máximo opcional (contraentrega_tope). */
+  var firmaPago = '';
+  function totalActual() { return Math.max(0, subtotal() - descuento) + (envioCosto == null ? 0 : envioCosto); }
+  function topeCE() { return Number(conf.contraentrega_tope) || 0; }
   function pintarPago() {
-    var e = entrega(), ops = [], previo = pago();
+    var e = entrega(), ops = [], previo = pago(), paq = e === 'envio' && tipoZonaActual() === 'paqueteria', nota = '';
+    var tope = topeCE(), pasaTope = tope > 0 && totalActual() > tope;
     if (si(conf.pago_transferencia) && cuentas().length) ops.push(['transferencia', 'Transferencia o depósito', 'Te mostramos la cuenta y subes la foto del comprobante']);
-    if (e === 'envio' && si(conf.pago_contraentrega)) ops.push(['contraentrega', 'Pago contra entrega', 'Pagas al recibir tu pedido']);
+    if (e === 'envio' && si(conf.pago_contraentrega) && !paq) { if (pasaTope) nota = 'Pago contra entrega solo para pedidos de hasta ' + T.dinero(tope) + '.'; else ops.push(['contraentrega', 'Pago contra entrega', 'Pagas al recibir tu pedido']); }
     if (e === 'retiro' && si(conf.pago_tienda)) ops.push(['tienda', 'Pago en la tienda', 'Pagas cuando retiras']);
-    document.getElementById('opcionesPago').innerHTML = ops.length ? ops.map(function (o) { return opcion('pago', o[0], o[1], o[2], '', o[0] === previo || ops.length === 1); }).join('') : '<p class="nota-pedido">' + (e ? 'No hay formas de pago para esta entrega. Escríbenos por WhatsApp.' : 'Primero elige la entrega.') + '</p>';
+    var vacio = !e ? 'Primero elige la entrega.' : paq ? 'Los envíos a otra ciudad se pagan por transferencia antes de salir. Escríbenos por WhatsApp para coordinar el pago.' : 'No hay formas de pago para esta entrega. Escríbenos por WhatsApp.';
+    var firma = ops.map(function (o) { return o[0]; }).join() + '|' + nota + '|' + (ops.length ? '' : vacio);
+    if (firma === firmaPago && document.getElementById('opcionesPago').innerHTML) return; /* no repintar si nada cambió (no pierde la elección) */
+    firmaPago = firma;
+    document.getElementById('opcionesPago').innerHTML = (ops.length ? ops.map(function (o) { return opcion('pago', o[0], o[1], o[2], '', o[0] === previo || ops.length === 1); }).join('') : '<p class="nota-pedido">' + vacio + '</p>') + (nota ? '<p class="nota-pedido" id="notaTopeCE">' + esc(nota) + '</p>' : '');
   }
   function cambioEntrega() {
     var e = entrega();
@@ -279,6 +290,7 @@
     document.getElementById('tEnvio').textContent = envioCosto == null ? (entrega() === 'envio' ? 'Elige tu zona' : '—') : envioCosto ? T.dinero(envioCosto) : 'Gratis';
     document.getElementById('tTotal').textContent = T.dinero(Math.max(0, st - descuento) + env);
     if (T.filaImpuesto) document.getElementById('filaIva').innerHTML = T.filaImpuesto(Math.max(0, st - descuento) + env, 'impuesto');
+    if (topeCE()) pintarPago(); /* 2.12.0 · el tope depende del total */
   }
   function error(texto, campo) {
     var e = document.getElementById('errorCompra'); e.textContent = texto; e.classList.toggle('oculto', !texto);
@@ -320,6 +332,7 @@
     if (e === 'envio' && dir.length < 5) dir = 'Ubicación marcada en el mapa';
     var refEnvio = esPaq ? ('CI ' + cedula + (ref ? ' · ' + ref : '')).slice(0, 120) : e === 'envio' ? referenciaConUbicacion(ref) : ref;
     if (!pg) return error('Elige cómo vas a pagar.', 'pago');
+    if (pg === 'contraentrega' && (esPaq || (topeCE() && totalActual() > topeCE()))) { firmaPago = ''; pintarPago(); return error(esPaq ? 'Los envíos a otra ciudad se pagan por transferencia.' : 'Pago contra entrega solo para pedidos de hasta ' + T.dinero(topeCE()) + '.', 'pago'); }
     error('');
     T.guardarLS('boutique_cliente', { nombre: nombre, telefono: telefono, entrega: e, zona: z, direccion: dir, referencia: ref, ciudad: esPaq ? ciudad : '' });
     var l = T.carrito(), btn = document.getElementById('confirmar');
