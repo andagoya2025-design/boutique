@@ -12,7 +12,7 @@
   var MUESTRA = '';
   try { MUESTRA = (new URLSearchParams(location.search).get('muestra') || '').toLowerCase(); } catch (e) {}
   if (g.BOUTIQUE_SITIO || !/^[a-z0-9-]{2,30}$/.test(MUESTRA)) MUESTRA = ''; /* 2.14.0 · en la dirección de un cliente, solo su tienda */
-  var TIENDA_ID = MUESTRA ? 'muestra_' + MUESTRA : (X || 'original');
+  var TIENDA_ID = MUESTRA ? 'muestra_' + MUESTRA : (g.BOUTIQUE_HOJA || X || 'original');
   var LLAVE = 'boutique_cat_' + TIENDA_ID;
 
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }

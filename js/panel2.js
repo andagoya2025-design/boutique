@@ -141,7 +141,7 @@
   var vigilando = false;
   function vigilar() {
     if (vigilando || !cloud13()) return; vigilando = true;
-    var llave = 'boutique_ultimo_pedido_' + (window.BOUTIQUE_X || 'original');
+    var llave = 'boutique_ultimo_pedido_' + (window.BOUTIQUE_HOJA || window.BOUTIQUE_X || 'original');
     async function revisar() {
       if (document.hidden && !('Notification' in window && Notification.permission === 'granted')) return;
       var antes = Number(localStorage.getItem(llave) || 0);

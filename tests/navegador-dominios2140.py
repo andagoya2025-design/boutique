@@ -76,5 +76,20 @@ with sync_playwright() as p:
         pg.screenshot(path=SAL + f'dom_listo_{ancho}.png'); c.close()
     c = nuevo(); pg = c.new_page(); pg.goto('https://boutique.iasyndigital.fyi/instalar.html?lic=IAS-261231-ABC12'); pg.fill('#exec', f"https://script.google.com/macros/s/{H['ana']}/exec"); pg.dispatch_event('#exec', 'change'); pg.wait_for_selector('#btnPanel', state='visible', timeout=20000); pg.wait_for_timeout(300)
     t = pg.text_content('#enlaces'); ok('https://ana.iasyndigital.fyi/index.html' in t and 'AKfy' not in t, 'hoja ya activa: da sus enlaces propios'); c.close()
+    # tienda ya instalada que pide dirección después
+    inst['instalado'] = True; c = nuevo(320); pg = c.new_page(); er = []; pg.on('pageerror', lambda e: er.append(str(e)))
+    pg.goto('https://boutique.iasyndigital.fyi/instalar.html?lic=IAS-261231-ABC12'); pg.fill('#exec', f"https://script.google.com/macros/s/{H['luz']}/exec"); pg.dispatch_event('#exec', 'change'); pg.wait_for_selector('#btnPanel', state='visible', timeout=20000); pg.wait_for_timeout(300)
+    ok('¿Quieres una dirección propia?' in pg.text_content('#activar') and pg.is_visible('#direccion') and not pg.is_visible('#btnActivar'), 'ya instalada: puede pedir dirección')
+    pg.fill('#direccion', 'modañana.com'); ok('modañana.com (xn--' in pg.text_content('#aviso_direccion') and pg.is_visible('#btnActivar'), 'dominio con ñ no se cambia por otro')
+    pg.fill('#direccion', 'ana'); ok('«ana2»' in pg.text_content('#aviso_direccion') and not pg.is_visible('#btnActivar'), 'ocupada: no deja copiar')
+    pg.fill('#direccion', 'luzañil'); ok('luzanil.iasyndigital.fyi' in pg.text_content('#aviso_direccion') and pg.input_value('#direccion') == 'luzañil', 'nombre gratis sin tildes')
+    ok(pg.evaluate('document.documentElement.scrollWidth') <= 320 and not er, f'sin desborde ni errores {er[:1]}'); pg.screenshot(path=SAL + 'dom_despues_320.png'); c.close()
+    # el mismo dominio cambia de hoja y Google no responde: no se ve la tienda anterior
+    c = nuevo(); pg = c.new_page(); ver('eva.com/index.html'); viejo = cfg2; cfg2 = cfg2.replace('"eva.com": "' + H['eva'], '"eva.com": "' + H['luz'])
+    c.route('https://script.google.com/**', lambda r: r.abort()); t, ll = ver('eva.com/index.html'); ok('Eva Store' not in t, 'dominio con hoja nueva: no muestra la anterior'); cfg2 = viejo; c.close()
+    # dirección vieja de GitHub
+    c = nuevo(); pg = c.new_page(); c.route('https://andagoya2025-design.github.io/**', lambda r: r.fulfill(response=r.fetch(url=local + urllib.parse.urlsplit(r.request.url).path.replace('/boutique', '', 1))))
+    pg.goto('https://andagoya2025-design.github.io/boutique/index.html?x=' + H['ana']); pg.wait_for_timeout(1500)
+    ok(pg.url == 'https://boutique.iasyndigital.fyi/index.html?x=' + H['ana'] and 'Moda Ana' in pg.text_content('body'), 'enlace viejo de GitHub llega a su tienda ' + pg.url); c.close()
     nav.close()
 print('FALLAS', len(F))

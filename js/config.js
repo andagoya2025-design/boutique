@@ -3,6 +3,10 @@
  * Sin ?x se abre la tienda BOUTIQUE original.
  * 2.14.0 · En la dirección propia de un cliente (DOMINIOS) manda la DIRECCIÓN: ?x, ?t y ?muestra se ignoran. */
 (function () {
+  /* 2.14.0 · La dirección vieja de GitHub lleva a la de siempre, con el mismo enlace. */
+  if (/^andagoya2025-design\.github\.io$/i.test(location.hostname)) {
+    location.replace('https://boutique.iasyndigital.fyi' + (location.pathname.replace(/^\/boutique(?=\/|$)/, '') || '/') + location.search + location.hash);
+  }
   var BASE = 'https://script.google.com/macros/s/';
   var ORIGINAL = 'AKfycbxA9tk1tcHdZAc060QzsIhpa182s-OEZq_ZeaBBjWh06kg1tQVex_XRJx7RnYng34PXYg';
   /* Dirección propia de cada cliente (sin www) → el código de su hoja, o OTRA dirección ya anotada del mismo cliente.
@@ -43,6 +47,7 @@
   var codigo = x || suya || (propia ? ORIGINAL : '');
 
   window.BOUTIQUE_SITIO = suya ? host : '';
+  window.BOUTIQUE_HOJA = x || suya; /* lo guardado en el teléfono va por hoja, no por dirección */
   window.BOUTIQUE_DIRECCIONES = { ocupada: function (h) { return tiene(normal(h)); }, deHoja: sitioDeHoja, normal: normal };
   window.BOUTIQUE_X = x;
   window.BOUTIQUE_T = t;
@@ -76,7 +81,7 @@
         var inicio = new URL(m.start_url || './index.html', url.href); if (t) inicio.searchParams.set('t', t); else if (x) inicio.searchParams.set('x', x);
         m.start_url = inicio.href; m.id = inicio.href; m.scope = abs(m.scope || './');
         (m.icons || []).forEach(function (i) { i.src = abs(i.src); });
-        try { var n = JSON.parse(localStorage.getItem('boutique_nombre_' + (x || 'original')) || 'null'); if (n && n.nombre) { m.name = n.nombre + (/admin/.test(m.start_url) ? ' · Panel' : ''); m.short_name = n.nombre.slice(0, 12); } } catch (e) {}
+        try { var n = JSON.parse(localStorage.getItem('boutique_nombre_' + (x || suya)) || 'null'); if (n && n.nombre) { m.name = n.nombre + (/admin/.test(m.start_url) ? ' · Panel' : ''); m.short_name = n.nombre.slice(0, 12); } } catch (e) {}
         l.setAttribute('href', 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(m)));
       }).catch(function () {});
     };

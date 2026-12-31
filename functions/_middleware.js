@@ -40,13 +40,14 @@ async function tiendas(ctx, url) {
 async function hojaDelSitio(ctx, url, host) {
   try {
     const r = await ctx.env.ASSETS.fetch(new URL('/js/config.js', url.origin));
+    const normal = v => String(v || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '').replace(/\.$/, '').replace(/^www\./, '');
     const m = /\/\*DOMINIOS\*\/(\{[^]*?\})\/\*FIN DOMINIOS\*\//.exec(await r.text());
     const o = m ? JSON.parse(m[1]) : {}, tiene = h => Object.prototype.hasOwnProperty.call(o, h);
     let h = host, n = 0;
-    while (tiene(h) && !valido(String(o[h]).trim()) && n++ < 3) h = String(o[h]).trim().toLowerCase().replace(/^www\./, '');
+    while (tiene(h) && !valido(String(o[h]).trim()) && n++ < 3) h = normal(o[h]);
     const x = tiene(h) ? String(o[h]).trim() : '';
     if (!valido(x) || x === ORIGINAL) return '';
-    return Object.keys(o).find(k => String(o[k]).trim() === x) === h ? x : '';
+    return h !== host || Object.keys(o).find(k => String(o[k]).trim() === x) === h ? x : '';
   } catch (e) { return ''; }
 }
 

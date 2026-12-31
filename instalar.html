@@ -6,7 +6,7 @@
 <title>Instalar tu tienda · BOUTIQUE · IASYN</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="favicon.png">
-<script src="js/config.js"></script>
+<script src="js/config.js?v=2.14.0"></script>
 <style>
   :root { --oro: #c9a227; --oro2: #e6c766; --fondo: #0d0d0f; --caja: #17171b; --linea: #2a2a31; --texto: #f2f2f4; --suave: #a7a7b0; --ok: #3ccf7a; --mal: #ff6b6b; }
   * { box-sizing: border-box; }
@@ -130,8 +130,9 @@
     <div class="listo-titulo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.5 3.5L17 9"/></svg>¡Tu tienda está lista!</div>
     <p class="ayuda" style="text-align:center">Guarda estos enlaces. También puedes enviártelos por WhatsApp.</p>
     <div class="activar oculto" id="activar">
-      <h3>Falta activar tu dirección propia</h3>
+      <h3 id="activarTitulo">Falta activar tu dirección propia</h3>
       <p class="ayuda" id="activarTexto"></p>
+      <div id="activarCampo" style="margin-bottom:10px"></div>
       <button class="mini" type="button" id="btnActivar">Copiar datos para activar</button>
     </div>
     <div id="enlaces"></div>
@@ -280,12 +281,14 @@
   }
   /* 2.14.0 · Dirección propia: única, sin nombres reservados; si está ocupada propone una libre. */
   const RESERVADAS = ["www", "boutique", "pedidos", "mipedido", "medico", "iasyn", "iasyndigital", "odontologia", "tarjetas", "tienda", "maxsalud", "max", "asistente", "erp", "borrador-erp", "borrador", "prueba", "panel", "admin", "api", "app", "correo", "mail"];
-  const DIRS = window.BOUTIQUE_DIRECCIONES, GRATIS = ".iasyndigital.fyi";
+  const DIRS = window.BOUTIQUE_DIRECCIONES || { ocupada: () => false, deHoja: () => "", normal: h => String(h || "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "").replace(/^www\./, "") }, GRATIS = ".iasyndigital.fyi";
   function revisarDireccion() {
     const crudo = $("direccion").value.trim();
     if (!crudo) { aviso("direccion", "Un nombre solo es gratis (modaana.iasyndigital.fyi). Con punto es un dominio que ya compraste.", ""); return { ok: true, sitio: "" }; }
-    let d = DIRS.normal(crudo).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "");
+    let d = DIRS.normal(crudo).replace(/\s+/g, ""), escrita = "";
     if (d.indexOf(".") < 0) d += GRATIS;
+    if (d.endsWith(GRATIS)) d = d.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    else if (/[^\x00-\x7f]/.test(d)) { escrita = d; try { d = new URL("https://" + d).hostname; } catch (e) {} } /* modañana.com es otro dominio que modanana.com */
     const mal = m => { aviso("direccion", m, "mal"); return { ok: false, sitio: "" }; };
     if (!/^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/.test(d)) return mal("Usa solo letras, números y guiones. Ej. modaana o modaana.com.");
     const nombre = d.endsWith(GRATIS) ? d.slice(0, -GRATIS.length) : "";
@@ -296,7 +299,7 @@
       let n = 2; while (n < 99 && ocupada(nombre + n + GRATIS)) n++;
       return mal("Esa dirección ya está ocupada. Prueba con «" + nombre + n + "».");
     }
-    aviso("direccion", "✓ Tu dirección será " + d, "ok"); return { ok: true, sitio: d };
+    aviso("direccion", "✓ Tu dirección será " + (escrita ? escrita + " (" + d + ")" : d), "ok"); return { ok: true, sitio: d };
   }
   $("direccion").addEventListener("change", revisarDireccion);
 
@@ -370,21 +373,30 @@
   const esperar = ms => new Promise(r => setTimeout(r, ms));
   async function animar() { for (let i = 2; i <= PASOS.length; i++) { pintarRevision(i, i === PASOS.length); await esperar(250); } }
 
+  /* Dirección propia en la pantalla final: también para tiendas que ya estaban instaladas. */
+  function pintarActivar(nombre, activa) {
+    const caja = $("activar"), campo = $("direccion"), nota = $("aviso_direccion"), pide = !!campo.value.trim();
+    caja.classList.toggle("oculto", !!activa && !pide);
+    if (activa) { $("activarTitulo").textContent = "Tu tienda ya tiene dirección propia"; $("activarTexto").textContent = "Usa " + activa + ". Si quieres cambiarla, escribe a IASYN."; $("btnActivar").classList.add("oculto"); return; }
+    if (campo.parentNode !== $("activarCampo")) { $("activarCampo").append(campo, nota); campo.addEventListener("input", () => pintarActivar(nombre, "")); }
+    const r = revisarDireccion(), pedida = r.sitio;
+    $("activarTitulo").textContent = pedida ? "Falta activar tu dirección propia" : "¿Quieres una dirección propia? (opcional)";
+    $("activarTexto").textContent = pedida ? "Copia estos datos y envíalos a IASYN. Mientras se activa, usa los enlaces de abajo: ya funcionan." : "Escríbela aquí. Si no, tus enlaces de abajo ya funcionan.";
+    $("btnActivar").classList.toggle("oculto", !pedida); $("btnActivar").textContent = "Copiar datos para activar";
+    $("btnActivar").onclick = async () => {
+      const datos = "Activar dirección de Boutique\nTienda: " + (nombre || "") + "\nDirección: " + pedida + "\nHoja: " + apiDe(codigoX);
+      try { await navigator.clipboard.writeText(datos); $("btnActivar").textContent = "✓ Copiado"; } catch (e) { prompt("Copia estos datos:", datos); }
+    };
+  }
+
   function mostrarListo(nombre) {
     ["paso1", "paso2", "paso3", "avance"].forEach(id => $(id).classList.add("oculto"));
     $("listo").classList.remove("oculto");
     const x = "?x=" + encodeURIComponent(codigoX);
     /* Si esta hoja ya tiene dirección propia activa, se dan esos enlaces; si pidió una nueva, funcionan los de siempre y se copia lo que falta. */
-    const activa = DIRS.deHoja(codigoX), pedida = activa ? "" : revisarDireccion().sitio;
+    const activa = DIRS.deHoja(codigoX);
     const base = activa ? "https://" + activa + "/" : SITIO, cola = activa ? "" : x;
-    $("activar").classList.toggle("oculto", !pedida);
-    if (pedida) {
-      $("activarTexto").textContent = "Pediste " + pedida + ". Copia estos datos y envíalos a IASYN. Mientras se activa, usa los enlaces de abajo: ya funcionan.";
-      $("btnActivar").onclick = async () => {
-        const datos = "Activar dirección de Boutique\nTienda: " + (nombre || "") + "\nDirección: " + pedida + "\nHoja: " + apiDe(codigoX);
-        try { await navigator.clipboard.writeText(datos); $("btnActivar").textContent = "✓ Copiado"; } catch (e) { prompt("Copia estos datos:", datos); }
-      };
-    }
+    pintarActivar(nombre, activa);
     const lista = [["Tu tienda", base + "index.html" + cola, "Para tus clientes"], ["Catálogo", base + "catalogo.html" + cola, "Todos tus productos"], ["Tu panel", base + "admin.html" + cola, "Solo para ti"]];
     $("enlaces").innerHTML = lista.map(([t, u, d]) =>
       '<div class="enlace"><img alt="Código QR" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=0&data=' + encodeURIComponent(u) + '">' +

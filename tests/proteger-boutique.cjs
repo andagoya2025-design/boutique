@@ -90,7 +90,8 @@ ok(revisar(cfg).length === 0, 'direcciones de tiendas sin repetidos ' + revisar(
 { const A = 'AKfycb' + 'a'.repeat(30), B = 'AKfycb' + 'b'.repeat(30), con = l => revisar(cfg.replace(/\/\*DOMINIOS\*\/[^]*?\/\*FIN DOMINIOS\*\//, () => '/*DOMINIOS*/{' + l + '}/*FIN DOMINIOS*/')).length;
   const O = /ORIGINAL = '([^']+)'/.exec(cfg)[1];
   ok(con(`"ana.iasyndigital.fyi": "${A}", "eva.com": "${B}", "ana.com": "ana.iasyndigital.fyi"`) === 0, 'revisor: lista buena');
-  for (const [l, n] of [[`"ana.com": "${A}", "ana.com": "${B}"`, 'dirección repetida'], [`"ana.com": "${A}", "eva.com": "${A}"`, 'hoja repetida'], [`"ana.com": "${O}"`, 'tienda original'], [`"ana.com": "eva.com", "eva.com": "ana.com"`, 'alias en vuelta'], [`"www.ana.com": "${A}"`, 'www'], [`"ana.com": "x"`, 'sin hoja'], [`'ana.com': '${A}'`, 'mal escrita']]) ok(con(l) > 0, 'revisor atrapa: ' + n); }
+  for (const [l, n] of [[`"ana.com": "${A}", "ana.com": "${B}"`, 'dirección repetida'], [`"ana.com": "${A}", "eva.com": "${A}"`, 'hoja repetida'], [`"ana.com": "${O}"`, 'tienda original'], [`"ana.com": "eva.com", "eva.com": "ana.com"`, 'alias en vuelta'], [`"www.ana.com": "${A}"`, 'www'], [`"ana.com": "x"`, 'sin hoja'], [`'ana.com': '${A}'`, 'mal escrita'], ['"ana.com": 5', 'número'], ['"ana.com": null', 'vacío'], [`"medico.iasyndigital.fyi": "${A}"`, 'dirección de otro sistema']]) ok(con(l) > 0, 'revisor atrapa: ' + n); }
+ok(/js\/config\.js\?v=/.test(leer('instalar.html')), 'instalador: config.js con versión');
 ok(!/'Pantalla 2\./.test(p2), 'panel2.js no lleva la versión escrita a mano');
 const lista = JSON.parse((/\/\*TIENDAS\*\/(\{[^]*?\})\/\*FIN\*\//.exec(cfg) || [])[1] || 'null');
 ok(lista && Object.values(lista).every(v => /^AKfy[\w-]{20,}$/.test(v)), 'lista de enlaces cortos válida: ' + JSON.stringify(Object.keys(lista || {})));

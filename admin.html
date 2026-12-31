@@ -708,12 +708,12 @@
         if (f) { var img = new Image(); img.onload = function () { document.getElementById('loginFoto').style.backgroundImage = 'url("' + f.replace(/"/g, '%22') + '")'; document.getElementById('loginFoto').classList.add('con-foto'); }; img.src = f; }
       } catch (e) {}
     };
-    try { var g = JSON.parse(localStorage.getItem('boutique_login_' + (window.BOUTIQUE_X || 'original')) || 'null'); if (g) poner(g); } catch (e) {}
+    try { var g = JSON.parse(localStorage.getItem('boutique_login_' + (window.BOUTIQUE_HOJA || window.BOUTIQUE_X || 'original')) || 'null'); if (g) poner(g); } catch (e) {}
     if (window.BOUTIQUE_ENLACE_ROTO) return;
     fetch(API_URL_LOGIN() + '?accion=configuracion').then(function (r) { return r.json(); }).then(function (j) {
       if (!j || !j.ok || !j.data) return; var c = j.data;
       var corto = { nombre_tienda: c.nombre_tienda, slogan: c.slogan, logo_url: c.logo_url, color_principal: c.color_principal, color_fondo: c.color_fondo, color_acento: c.color_acento, portada_url: c.portada_url, portadas: c.portadas };
-      try { localStorage.setItem('boutique_login_' + (window.BOUTIQUE_X || 'original'), JSON.stringify(corto)); } catch (e) {}
+      try { localStorage.setItem('boutique_login_' + (window.BOUTIQUE_HOJA || window.BOUTIQUE_X || 'original'), JSON.stringify(corto)); } catch (e) {}
       if (!document.getElementById('loginBox').classList.contains('oculto')) poner(c);
     }).catch(function () {});
     function API_URL_LOGIN() { return window.BOUTIQUE_API; }
