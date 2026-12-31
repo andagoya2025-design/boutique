@@ -79,7 +79,8 @@ const marcas = [
   [p2, 'return { nombre: z.nombre, costo: z.costo, tiempo: z.tiempo }', 'zonas al Cloud sin campos nuevos (script viejo)'], [p2, 'data-repartidor', 'panel: enviar al repartidor'],
   [p2, 'data-guia-emp', 'panel: paquetería + guía'], [leer('pedido.html'), 'Rastrear en ', '«Mi pedido»: rastrear paquete'],
   [chk, "si(conf.pago_contraentrega) && !paq", 'paquetería nunca contra entrega'], [chk, 'contraentrega_tope', 'tope de contra entrega'], [chk, 'WhatsApp para coordinar el pago', 'paquetería sin cuenta: WhatsApp'],
-  [chk, 'id="paqSale"', 'aviso: sale cuando confirmemos tu pago'], [p2, 'La foto del comprobante no es el dinero', 'verificar: revisar el banco'], [leer('admin.html'), 'id="vTopeCE"', 'panel: tope de contra entrega']
+  [chk, 'id="paqSale"', 'aviso: sale cuando confirmemos tu pago'], [p2, 'La foto del comprobante no es el dinero', 'verificar: revisar el banco'], [leer('admin.html'), 'id="vTopeCE"', 'panel: tope de contra entrega'],
+  [leer('version.json'), JSON.parse(leer('version.json')).version === (leer('js/tienda.js').match(/VERSION = '([\d.]+)'/) || [])[1] ? '"version"' : 'VERSION_JSON_DESFASADO', 'version.json igual a la versión de la tienda (actualización automática)']
 ];
 for (const [txt, k, t] of marcas) ok(txt.includes(k), t);
 const lista = JSON.parse((/\/\*TIENDAS\*\/(\{[^]*?\})\/\*FIN\*\//.exec(cfg) || [])[1] || 'null');
