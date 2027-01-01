@@ -54,9 +54,12 @@
   };
 
   /* ================= Inicio ================= */
+  /* 2.15.0 · una lectura que salió antes de guardar un cambio no pisa ese cambio al llegar tarde */
+  var lecturaN = 0, lecturaVale = 0, guardandoPedido = 0, guiasP = {};
   async function traerResumen() {
     if (!cloud13()) return null;
-    try { var j = await (await fetch(API_URL + '?accion=pedidosAdmin')).json(); if (j.ok) { pedidos = (j.data || []).map(normal); resumen = j.resumen || {}; contadores(); } } catch (e) {}
+    var mia = ++lecturaN;
+    try { var j = await (await fetch(API_URL + '?accion=pedidosAdmin')).json(); if (j.ok && mia >= lecturaVale) { lecturaVale = mia; pedidos = (j.data || []).map(normal); resumen = j.resumen || {}; contadores(); } } catch (e) {}
     return resumen;
   }
   function normal(x) { if (x.estado === 'pagado') x.estado = 'verificado'; return x; }
@@ -150,7 +153,7 @@
       var ultimo = Number(resumen.ultimo || 0);
       if (antes && ultimo > antes) avisarNuevo(ultimo, ultimo - antes);
       if (ultimo) localStorage.setItem(llave, String(ultimo));
-      var s = $('seccionPedidos'); if (s && !s.classList.contains('oculto')) pintarPedidos2();
+      var s = $('seccionPedidos'); if (s && !s.classList.contains('oculto')) { kpisPedidos(); if (!guardandoPedido && !escribiendoGuia()) pintarPedidos2(); } /* 2.15.0 · no quita el campo mientras escribe ni el botón mientras guarda */
     }
     revisar(); setInterval(revisar, 30000);
   }
@@ -277,10 +280,18 @@
     if (!cloud13()) { caja.innerHTML = '<div class="aviso-script">Para guardar los pedidos, actualice el Cloud a la versión 2.1.0 (Implementar → Nueva versión).</div>'; return; }
     if (!pedidos.length) caja.innerHTML = '<p class="nota">Cargando pedidos…</p>';
     await traerResumen();
-    var r = resumen || {};
-    $('kpiHoy').textContent = dinero(r.hoy); $('kpiMes').textContent = dinero(r.mes); $('kpiCobrar').textContent = r.por_cobrar || 0;
+    kpisPedidos();
     pintarPedidos2();
   };
+  function kpisPedidos() { var r = resumen || {}; $('kpiHoy').textContent = dinero(r.hoy); $('kpiMes').textContent = dinero(r.mes); $('kpiCobrar').textContent = r.por_cobrar || 0; }
+  /* 2.15.0 · la guía a medio escribir se recuerda aunque la lista se vuelva a pintar */
+  function escribiendoGuia() { var a = document.activeElement; return !!(a && a.matches && a.matches('[data-guia],[data-guia-emp]')); }
+  function recordarGuia(e) {
+    var t = e.target; if (!t || !t.matches || !t.matches('[data-guia],[data-guia-emp]')) return;
+    var n = t.getAttribute('data-guia') || t.getAttribute('data-guia-emp'), g = guiasP[n] = guiasP[n] || {};
+    g[t.hasAttribute('data-guia') ? 'guia' : 'emp'] = t.value;
+  }
+  document.addEventListener('input', recordarGuia); document.addEventListener('change', recordarGuia);
   function linkPedido(x) { return x.codigo ? urlTienda('pedido.html', { n: x.numero, c: x.codigo }) : ''; }
   function mensajeCliente(x) {
     var nombre = (x.cliente || '').split(' ')[0], t = nombreTienda(), link = linkPedido(x), total = dinero(x.total);
@@ -309,7 +320,8 @@
       var acc = [], vers = cloud2() ? 'verificado' : 'pagado';
       if (x.estado === 'nuevo') acc.push(['data-p2="' + vers + '"', x.pago === 'transferencia' ? 'Verificar pago' : 'Confirmar pedido', '']), acc.push(['data-p2="cancelado"', 'Cancelar', 'btn-secundario']);
       if (x.estado === 'verificado') acc.push(['data-p2="' + (cloud2() ? 'enviado' : 'entregado') + '"', cloud2() ? (retiro ? 'Listo para retirar' : 'Marcar enviado') : 'Marcar entregado', '']), acc.push(['data-p2="cancelado"', 'Cancelar', 'btn-secundario']);
-      if (x.estado === 'enviado') acc.push(['data-p2="entregado"', 'Marcar entregado', '']);
+      if (x.estado === 'enviado') { acc.push(['data-p2="entregado"', 'Marcar entregado', '']); if (cloud2()) acc.push(['data-p2="cancelado"', retiro ? 'No lo retiró' : 'No lo recibió', 'btn-secundario']); } /* 2.15.0 · la prenda vuelve al stock */
+      var gp = guiasP[x.numero] || {};
       if (x.estado === 'cancelado') acc.push(['data-p2="nuevo"', 'Reabrir', 'btn-secundario']);
       var wa = enlaceWa(x.telefono, mensajeCliente(x));
       return '<article class="ped-tarjeta"><div class="ped-cab">' + (f0 ? '<img src="' + esc(f0) + '" alt="" style="width:46px;height:58px;border-radius:10px;object-fit:cover">' : '<span class="pedido-ico">' + ico('pedidos') + '</span>') +
@@ -329,8 +341,8 @@
         (x.comprobante_url ? '<button type="button" class="ped-comprobante" data-comp="' + esc(x.numero) + '"><span class="comp-ico">' + ico('recibo') + '</span><span><b>Ver comprobante</b><br>Revisa que el monto sea ' + dinero(x.total) + (x.comprobante_ref ? '<br>N.º de transacción: <strong>' + esc(x.comprobante_ref) + '</strong>' : '') + '</span></button>' : '') +
         (paq && (x.ciudad || /^CI \d/.test(x.referencia || '')) ? '<div class="ped-direccion">' + ico('envio') + '<span>Paquetería a <b>' + esc(x.ciudad || '—') + '</b>' + (/^CI (\d{10,13})/.exec(x.referencia || '') ? ' · Recibe CI ' + esc(/^CI (\d{10,13})/.exec(x.referencia)[1]) : '') + '</span></div>' : '') +
         (x.guia ? '<div class="ped-direccion">' + ico('envio') + '<span>Guía: ' + esc(x.guia) + '</span></div>' : '') +
-        (x.estado === 'verificado' && !retiro && cloud2() ? (paq ? '<div class="ped-guia ped-guia-paq"><select data-guia-emp="' + esc(x.numero) + '" aria-label="Paquetería">' + ((window.Tienda && Tienda.PAQUETERIAS) || []).map(function (p) { return '<option>' + esc(p[0]) + '</option>'; }).join('') + '<option value="">Otra</option></select><input type="text" maxlength="40" placeholder="Número de guía" data-guia="' + esc(x.numero) + '"></div>'
-          : '<div class="ped-guia"><button type="button" class="btn-secundario btn-repartidor" data-repartidor="' + esc(x.numero) + '">' + ico('envio') + 'Enviar al repartidor por WhatsApp</button><input type="text" maxlength="60" placeholder="Número de guía (opcional)" data-guia="' + esc(x.numero) + '"></div>') : '') +
+        (x.estado === 'verificado' && !retiro && cloud2() ? (paq ? '<div class="ped-guia ped-guia-paq"><select data-guia-emp="' + esc(x.numero) + '" aria-label="Paquetería">' + ((window.Tienda && Tienda.PAQUETERIAS) || []).map(function (p) { return '<option' + (gp.emp === p[0] ? ' selected' : '') + '>' + esc(p[0]) + '</option>'; }).join('') + '<option value=""' + (gp.emp === '' ? ' selected' : '') + '>Otra</option></select><input type="text" maxlength="40" placeholder="Número de guía" value="' + esc(gp.guia || '') + '" data-guia="' + esc(x.numero) + '"></div>'
+          : '<div class="ped-guia"><button type="button" class="btn-secundario btn-repartidor" data-repartidor="' + esc(x.numero) + '">' + ico('envio') + 'Enviar al repartidor por WhatsApp</button><input type="text" maxlength="60" placeholder="Número de guía (opcional)" value="' + esc(gp.guia || '') + '" data-guia="' + esc(x.numero) + '"></div>') : '') +
         '<div class="ped-acc">' + acc.map(function (a) { return '<button type="button" class="' + a[2] + '" data-num="' + esc(x.numero) + '" ' + a[0] + '>' + a[1] + '</button>'; }).join('') +
         (wa ? '<a class="wa" href="' + esc(wa) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + '</div></article>';
     }).join('');
@@ -352,23 +364,33 @@
     }
     var b = e.target.closest('[data-p2]'); if (!b) return;
     var estado = b.getAttribute('data-p2'), num = b.getAttribute('data-num'), x = pedidos.filter(function (p) { return p.numero === num; })[0] || {};
-    if (estado === 'cancelado' && !(await UI.confirmar('¿Cancelar el pedido #' + num + '?\n\nSi ya estaba pagado, el stock vuelve a la tienda.', { si: 'Cancelar pedido', no: 'Volver', peligro: true }))) return;
+    var devuelto = estado === 'cancelado' && x.estado === 'enviado', rt = x.entrega === 'retiro';
+    if (devuelto && !(await UI.confirmar('¿El cliente no ' + (rt ? 'retiró' : 'recibió') + ' el pedido #' + num + '?\n\nEl pedido se cancela, la prenda vuelve al stock y se resta de lo vendido. ' + (rt ? '' : 'Hágalo cuando ya tenga la prenda de vuelta.') + (x.pago === 'transferencia' ? ' Este cliente ya pagó por transferencia: acuerde con él la devolución del dinero.' : ''), { si: 'Sí, cancelar', no: 'Volver', peligro: true }))) return;
+    if (estado === 'cancelado' && !devuelto && !(await UI.confirmar('¿Cancelar el pedido #' + num + '?\n\nSi ya estaba pagado, el stock vuelve a la tienda.', { si: 'Cancelar pedido', no: 'Volver', peligro: true }))) return;
     if ((estado === 'verificado' || estado === 'pagado') && x.pago === 'transferencia' && !x.comprobante_url && !(await UI.confirmar('El cliente aún no sube el comprobante\n\n¿Ya viste el dinero en tu cuenta del banco?', { si: 'Sí, ya lo vi' }))) return;
     if ((estado === 'verificado' || estado === 'pagado') && x.pago === 'transferencia' && x.comprobante_url && !(await UI.confirmar('Revise en su banco que llegaron ' + dinero(x.total) + '\n\nLa foto del comprobante no es el dinero: puede ser falsa o repetida.', { si: 'Sí, ya llegó' }))) return; /* 2.12.0 */
     var g = document.querySelector('[data-guia="' + num + '"]'), datos = { accion: 'estadoPedido', numero: num, estado: estado, avisar_stock: true };
     if (g && g.value.trim()) { var emp = document.querySelector('[data-guia-emp="' + num + '"]'); datos.guia = ((emp && emp.value ? emp.value + ' · ' : '') + g.value.trim().replace(/\s+/g, ' ')).slice(0, 60); } /* 2.12.0 · «Servientrega · 123…» */
-    b.disabled = true; b.textContent = 'Guardando…';
+    if (guardandoPedido) return; /* 2.15.0 · un cambio a la vez */
+    b = document.querySelector('[data-p2="' + estado + '"][data-num="' + num + '"]') || b; /* la lista pudo volver a pintarse mientras preguntaba */
+    b.disabled = true; b.textContent = 'Guardando…'; guardandoPedido = 1;
     try {
       var j = await (await fetch(API_URL, { method: 'POST', body: JSON.stringify(datos) })).json();
       if (!j.ok && j.falta_stock) { /* 2.13.0 · otro pedido se llevó las unidades: el dueño decide */
-        if (!(await UI.confirmar(j.mensaje + '\n\n¿Continuar de todos modos? Revise antes si puede cumplir o devolver el dinero.', { si: 'Sí, continuar', no: 'Volver', peligro: true }))) { pintarPedidos2(); return; }
+        if (!(await UI.confirmar(j.mensaje + '\n\n¿Continuar de todos modos? Revise antes si puede cumplir o devolver el dinero.', { si: 'Sí, continuar', no: 'Volver', peligro: true }))) return;
         datos.forzar = true;
         j = await (await fetch(API_URL, { method: 'POST', body: JSON.stringify(datos) })).json();
       }
       mostrarMensaje('mensajePedidos', j.mensaje || (j.ok ? 'Listo.' : 'No se pudo cambiar.'), j.ok ? 'ok' : 'error');
-      if (j.ok) { x.estado = estado === 'pagado' ? 'verificado' : estado; if (datos.guia) x.guia = datos.guia; pintarPedidos2(); if (typeof cargarProductosAdmin === 'function') cargarProductosAdmin(); traerResumen(); }
-      else b.disabled = false;
-    } catch (err) { mostrarMensaje('mensajePedidos', 'No se pudo conectar.', 'error'); b.disabled = false; }
+      if (j.ok) {
+        lecturaVale = ++lecturaN; if (window.panelOlvidar) panelOlvidar(); /* ni la respuesta guardada mientras viajaba el cambio */
+        x = pedidos.filter(function (p) { return p.numero === num; })[0] || x; /* el pedido de la lista de ahora, no el de antes de preguntar */
+        x.estado = estado === 'pagado' ? 'verificado' : estado; if (datos.guia) x.guia = datos.guia; delete guiasP[num];
+        if (typeof cargarProductosAdmin === 'function') cargarProductosAdmin();
+        traerResumen().then(function () { kpisPedidos(); if (!guardandoPedido && !escribiendoGuia()) pintarPedidos2(); });
+      }
+    } catch (err) { mostrarMensaje('mensajePedidos', 'No se pudo conectar.', 'error'); }
+    finally { guardandoPedido = 0; pintarPedidos2(); }
   });
 
   /* 2.13.0 · La referencia la escribe el cliente: solo un mapa conocido se presenta como «Ver en el mapa». */
